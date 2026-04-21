@@ -1,0 +1,34 @@
+{
+  "name": "che-things-mcp",
+  "version": "1.6.1",
+  "description": "Things 3 任務管理 MCP Server - 47 個工具支援完整 GTD 工作流程",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "things3",
+    "gtd",
+    "tasks",
+    "productivity",
+    "applescript",
+    "macos"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "che-things-mcp",
+    "shortDescription": "Things 3 任務管理 MCP Server - 47 個工具支援完整 GTD 工作流程",
+    "longDescription": "Things 3 任務管理 MCP Server - 47 個工具支援完整 GTD 工作流程",
+    "developerName": "Che Cheng",
+    "category": "productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "mcpServers": "./.mcp.json"
+}

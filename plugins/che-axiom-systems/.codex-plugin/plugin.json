@@ -1,0 +1,24 @@
+{
+  "name": "che-axiom-systems",
+  "version": "0.1.0",
+  "description": "",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "che-axiom-systems",
+    "shortDescription": "",
+    "longDescription": "",
+    "developerName": "Che Cheng",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/"
+}

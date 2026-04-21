@@ -1,0 +1,34 @@
+{
+  "name": "r-docs-guide",
+  "version": "1.0.0",
+  "description": "Auto-triggered Skills for querying R package documentation via WebFetch. Covers CRAN, tidyverse, Shiny, and general R packages. /r-docs-guide for cross-ecosystem lookup.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "r",
+    "rstats",
+    "cran",
+    "tidyverse",
+    "shiny",
+    "ggplot2",
+    "dplyr",
+    "documentation",
+    "packages"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "r-docs-guide",
+    "shortDescription": "Auto-triggered Skills for querying R package documentation via WebFetch. Covers CRAN, tidyverse, Shiny, and general R packages. /r-docs-guide for cross-ecosystem lookup.",
+    "longDescription": "Auto-triggered Skills for querying R package documentation via WebFetch. Covers CRAN, tidyverse, Shiny, and general R packages. /r-docs-guide for cross-ecosystem lookup.",
+    "developerName": "Che Cheng",
+    "category": "development",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/"
+}

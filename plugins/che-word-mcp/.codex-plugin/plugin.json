@@ -1,0 +1,31 @@
+{
+  "name": "che-word-mcp",
+  "version": "1.17.0",
+  "description": "Word MCP Server - Swift 原生 OOXML 操作，148 個工具，支援 Dual-Mode + Session 狀態管理",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "word",
+    "docx",
+    "ooxml",
+    "document",
+    "swift"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "che-word-mcp",
+    "shortDescription": "Word MCP Server - Swift 原生 OOXML 操作，148 個工具，支援 Dual-Mode + Session 狀態管理",
+    "longDescription": "Word MCP Server - Swift 原生 OOXML 操作，148 個工具，支援 Dual-Mode + Session 狀態管理",
+    "developerName": "Che Cheng",
+    "category": "productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}

@@ -1,8 +1,0 @@
-{
-  "name": "che-things-mcp",
-  "version": "1.6.1",
-  "description": "Things 3 任務管理 MCP Server - 47 個工具支援完整 GTD 工作流程",
-  "author": { "name": "Che Cheng" },
-  "license": "MIT",
-  "keywords": ["mcp", "things3", "gtd", "tasks", "productivity", "applescript", "macos"]
-}

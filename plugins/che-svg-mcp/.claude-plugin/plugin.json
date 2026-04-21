@@ -1,8 +1,0 @@
-{
-  "name": "che-svg-mcp",
-  "version": "0.1.0",
-  "description": "SVG MCP Server — Swift 原生 XML 操作，33 個工具，Session-based 向量圖形編輯",
-  "author": { "name": "Che Cheng" },
-  "license": "MIT",
-  "keywords": ["mcp", "svg", "vector", "graphics", "swift"]
-}

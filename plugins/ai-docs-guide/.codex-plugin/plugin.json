@@ -1,0 +1,37 @@
+{
+  "name": "ai-docs-guide",
+  "version": "1.4.0",
+  "description": "Auto-triggered Skills for querying Claude Code, OpenAI, Codex CLI, Gemini API, and Gemini CLI official documentation. Source-code-first strategy for CLI tools. /ai-docs-guide for cross-platform comparison.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "openai",
+    "codex",
+    "codex-cli",
+    "gemini",
+    "google",
+    "docs",
+    "documentation",
+    "api",
+    "mcp",
+    "settings"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "ai-docs-guide",
+    "shortDescription": "Auto-triggered Skills for querying Claude Code, OpenAI, Codex CLI, Gemini API, and Gemini CLI official documentation. Source-code-first strategy for CLI tools. /ai-docs-guide for cross-platform comparison.",
+    "longDescription": "Auto-triggered Skills for querying Claude Code, OpenAI, Codex CLI, Gemini API, and Gemini CLI official documentation. Source-code-first strategy for CLI tools. /ai-docs-guide for cross-platform comparison.",
+    "developerName": "Che Cheng",
+    "category": "productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

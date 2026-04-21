@@ -1,8 +1,0 @@
-{
-  "name": "cli-tools",
-  "description": "CLI tool lifecycle management — build, deploy, install, upgrade Swift CLI tools via GitHub Releases",
-  "version": "1.0.1",
-  "author": {
-    "name": "Che Cheng"
-  }
-}

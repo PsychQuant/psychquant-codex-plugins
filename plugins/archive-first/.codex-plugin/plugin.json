@@ -1,0 +1,25 @@
+{
+  "name": "archive-first",
+  "version": "2.1.0",
+  "description": "Protect files from AI-assisted deletion with the Archive-First strategy. PreToolUse hooks block destructive commands on archived/ paths. Toggle protection with archived-lock/archived-unlock.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "archive-first",
+    "shortDescription": "Protect files from AI-assisted deletion with the Archive-First strategy. PreToolUse hooks block destructive commands on archived/ paths. Toggle protection with archived-lock/archived-unlock.",
+    "longDescription": "Protect files from AI-assisted deletion with the Archive-First strategy. PreToolUse hooks block destructive commands on archived/ paths. Toggle protection with archived-lock/archived-unlock.",
+    "developerName": "Che Cheng",
+    "category": "productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./commands/",
+  "hooks": "./hooks/hooks.json"
+}

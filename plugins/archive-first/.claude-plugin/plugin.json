@@ -1,8 +1,0 @@
-{
-  "name": "archive-first",
-  "description": "Protect files from AI-assisted deletion with the Archive-First strategy. PreToolUse hooks block destructive commands on archived/ paths. Toggle protection with archived-lock/archived-unlock.",
-  "version": "2.1.0",
-  "author": {
-    "name": "Che Cheng"
-  }
-}

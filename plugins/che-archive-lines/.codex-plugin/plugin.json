@@ -1,0 +1,30 @@
+{
+  "name": "che-archive-lines",
+  "version": "1.0.0",
+  "description": "歸檔 LINE macOS 聊天記錄到文字檔",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "line",
+    "chat",
+    "archive",
+    "macos",
+    "automation"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "che-archive-lines",
+    "shortDescription": "歸檔 LINE macOS 聊天記錄到文字檔",
+    "longDescription": "歸檔 LINE macOS 聊天記錄到文字檔",
+    "developerName": "Che Cheng",
+    "category": "productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./commands/"
+}

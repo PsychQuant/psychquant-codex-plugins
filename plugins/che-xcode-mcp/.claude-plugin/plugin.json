@@ -1,8 +1,0 @@
-{
-  "name": "che-xcode-mcp",
-  "version": "1.0.0",
-  "description": "App Store Connect MCP Server — 103 tools across 16 domain managers covering the full ASC API + Xcode Organizer crash logs",
-  "author": { "name": "Che Cheng" },
-  "license": "MIT",
-  "keywords": ["mcp", "app-store-connect", "testflight", "xcode", "ios", "apple", "provisioning"]
-}

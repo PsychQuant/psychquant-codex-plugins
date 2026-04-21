@@ -1,0 +1,31 @@
+{
+  "name": "claude-config-guide",
+  "version": "1.0.0",
+  "description": "Auto-triggered Skill that forces Claude to WebFetch official docs before answering Claude Code configuration questions",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "config",
+    "settings",
+    "mcp",
+    "documentation"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "claude-config-guide",
+    "shortDescription": "Auto-triggered Skill that forces Claude to WebFetch official docs before answering Claude Code configuration questions",
+    "longDescription": "Auto-triggered Skill that forces Claude to WebFetch official docs before answering Claude Code configuration questions",
+    "developerName": "Che Cheng",
+    "category": "productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "parallel-ai-agents",
+  "version": "2.1.0",
+  "description": "平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "parallel-ai-agents",
+    "shortDescription": "平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果",
+    "longDescription": "平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果",
+    "developerName": "Che Cheng",
+    "category": "development",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/"
+}

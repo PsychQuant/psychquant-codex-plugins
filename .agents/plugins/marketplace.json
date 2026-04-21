@@ -1,0 +1,440 @@
+{
+  "name": "psychquant-codex-plugins",
+  "interface": {
+    "displayName": "PsychQuant Codex Plugins"
+  },
+  "plugins": [
+    {
+      "name": "mcp-tools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/mcp-tools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "plugin-tools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/plugin-tools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "issue-driven-dev",
+      "source": {
+        "source": "local",
+        "path": "./plugins/issue-driven-dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "che-apple-mail-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-apple-mail-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-apple-notes-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-apple-notes-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "r-shiny-debugger",
+      "source": {
+        "source": "local",
+        "path": "./plugins/r-shiny-debugger"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "che-archive-lines",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-archive-lines"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "ai-docs-guide",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ai-docs-guide"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "claude-config-guide",
+      "source": {
+        "source": "local",
+        "path": "./plugins/claude-config-guide"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-things-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-things-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-ical-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-ical-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-duckdb-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-duckdb-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "che-word-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-word-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "postgresql-guide",
+      "source": {
+        "source": "local",
+        "path": "./plugins/postgresql-guide"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "claude-switch",
+      "source": {
+        "source": "local",
+        "path": "./plugins/claude-switch"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-xcode-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-xcode-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "che-dropbox-ignore",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-dropbox-ignore"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-bot-toolkit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-bot-toolkit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "archive-first",
+      "source": {
+        "source": "local",
+        "path": "./plugins/archive-first"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "codex-batch",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-batch"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-svg-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-svg-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creative"
+    },
+    {
+      "name": "che-pixel-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-pixel-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creative"
+    },
+    {
+      "name": "che-telegram-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-telegram-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "perspective-writer",
+      "source": {
+        "source": "local",
+        "path": "./plugins/perspective-writer"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-creative-suite",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-creative-suite"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creative"
+    },
+    {
+      "name": "che-zotero-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-zotero-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "r-docs-guide",
+      "source": {
+        "source": "local",
+        "path": "./plugins/r-docs-guide"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "che-apple-dev",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-apple-dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "tool-finder",
+      "source": {
+        "source": "local",
+        "path": "./plugins/tool-finder"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "safari-browser",
+      "source": {
+        "source": "local",
+        "path": "./plugins/safari-browser"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-axiom-systems",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-axiom-systems"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "lean-prover",
+      "source": {
+        "source": "local",
+        "path": "./plugins/lean-prover"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "gifthub",
+      "source": {
+        "source": "local",
+        "path": "./plugins/gifthub"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "cli-tools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/cli-tools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "parallel-ai-agents",
+      "source": {
+        "source": "local",
+        "path": "./plugins/parallel-ai-agents"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Development"
+    },
+    {
+      "name": "macdoc",
+      "source": {
+        "source": "local",
+        "path": "./plugins/macdoc"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

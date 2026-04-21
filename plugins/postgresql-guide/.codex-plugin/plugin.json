@@ -1,0 +1,31 @@
+{
+  "name": "postgresql-guide",
+  "version": "1.0.0",
+  "description": "Auto-triggered Skill for querying PostgreSQL official documentation. Forces WebFetch instead of relying on memory.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "postgresql",
+    "postgres",
+    "sql",
+    "database",
+    "documentation"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "postgresql-guide",
+    "shortDescription": "Auto-triggered Skill for querying PostgreSQL official documentation. Forces WebFetch instead of relying on memory.",
+    "longDescription": "Auto-triggered Skill for querying PostgreSQL official documentation. Forces WebFetch instead of relying on memory.",
+    "developerName": "Che Cheng",
+    "category": "development",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

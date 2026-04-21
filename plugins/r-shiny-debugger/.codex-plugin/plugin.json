@@ -1,0 +1,30 @@
+{
+  "name": "r-shiny-debugger",
+  "version": "1.0.0",
+  "description": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "r",
+    "shiny",
+    "debug",
+    "testing",
+    "agent-browser"
+  ],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "r-shiny-debugger",
+    "shortDescription": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）",
+    "longDescription": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）",
+    "developerName": "Che Cheng",
+    "category": "development",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./commands/"
+}

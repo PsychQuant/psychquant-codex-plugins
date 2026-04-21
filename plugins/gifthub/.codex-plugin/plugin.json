@@ -1,0 +1,24 @@
+{
+  "name": "gifthub",
+  "version": "1.1.0",
+  "description": "GiftHub CLI integration — auto-detect .gfh.json, inject usage context, auto-install after build",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [],
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "interface": {
+    "displayName": "gifthub",
+    "shortDescription": "GiftHub CLI integration — auto-detect .gfh.json, inject usage context, auto-install after build",
+    "longDescription": "GiftHub CLI integration — auto-detect .gfh.json, inject usage context, auto-install after build",
+    "developerName": "Che Cheng",
+    "category": "development",
+    "capabilities": [
+      "Read",
+      "Write"
+    ]
+  },
+  "skills": "./skills/"
+}
