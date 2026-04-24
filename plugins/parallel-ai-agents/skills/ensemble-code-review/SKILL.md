@@ -2,7 +2,7 @@
 name: ensemble-code-review
 description: |
   Claude + Codex 雙 AI 獨立審閱程式碼，交叉比對找共識和盲點。
-  4 Claude teammates（architecture, correctness, security, devils-advocate）+ Codex GPT-5.4 獨立審一遍，最後合成比較表。
+  4 Claude teammates（architecture, correctness, security, devils-advocate）+ Codex GPT-5.5 獨立審一遍，最後合成比較表。
   Use when: 程式碼、技術文件、設計文件發布前需要嚴格審閱。
 argument-hint: "FILE_OR_DIR [--focus 'review focus'] e.g. 'src/auth/', 'packages/ocr-swift/ --focus API正確性'"
 allowed-tools:
@@ -24,7 +24,7 @@ allowed-tools:
 
 # /ensemble-review — Orchestrated Team + Codex 交叉審閱
 
-4 個 Claude teammates（orchestrated team）+ 1 個 Codex（gpt-5.4）各自獨立審閱，合成比較表找出共識和盲點。
+4 個 Claude teammates（orchestrated team）+ 1 個 Codex（gpt-5.5）各自獨立審閱，合成比較表找出共識和盲點。
 
 > **原理同 Ensemble OCR**：不同模型、不同角色的錯誤模式不重疊。4 個 Claude 以不同專業角度審閱且互相挑戰，Codex 提供跨模型盲驗。
 
@@ -39,7 +39,7 @@ allowed-tools:
 │   ├── security — injection、secrets、權限、輸入驗證（攻擊者視角）
 │   └── devils-advocate — 讀前 3 人結論，反駁「通過」判斷
 │
-└── Codex（gpt-5.4，完全獨立 process，跨模型盲驗）
+└── Codex（gpt-5.5，完全獨立 process，跨模型盲驗）
 
 → 5 份 findings 合併去重 → 比較表
 ```
@@ -47,7 +47,7 @@ allowed-tools:
 **為什麼 5 個？**
 - 4 個 Claude teammates 在同一個 team 裡**互相挑戰**（不是各自獨立報告）
 - Devil's Advocate 的工作是**試著證明其他 3 個的通過判斷是錯的**
-- Codex 是完全不同的模型家族（gpt-5.4），提供**跨模型盲驗**
+- Codex 是完全不同的模型家族（gpt-5.5），提供**跨模型盲驗**
 
 ## 執行流程
 
@@ -201,10 +201,14 @@ Agent:
 
 ```bash
 codex exec --full-auto \
-  -c 'model_reasoning_effort="high"' \
+  -c 'model="gpt-5.5"' \
+  -c 'model_reasoning_effort="xhigh"' \
+  -c 'service_tier="fast"' \
   -o "{output_file}" \
   "{codex_prompt}"
 ```
+
+> **Fast mode**: `service_tier="fast"` 預設開啟以加速回應。user 在等 ensemble 結果,速度 > credit 成本。
 
 Codex prompt 應包含：
 - 審閱範圍和 focus
@@ -235,7 +239,7 @@ Codex `exec` 完成後輸出會寫入 `-o` 指定的檔案，直接用 Read 讀�
 
 ### 審閱者
 - **Claude Team**: architecture, correctness, security, devils-advocate（orchestrated）
-- **Codex GPT-5.4**: 獨立盲驗
+- **Codex GPT-5.5**: 獨立盲驗
 
 ### 共識（≥2 個來源都指出）
 | # | 問題 | 嚴重性 | 來源 | 說明 |

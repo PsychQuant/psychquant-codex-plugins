@@ -1,18 +1,43 @@
-# Che's Claude Code Plugins
+# Che's Codex Plugins
 
-個人 Claude Code Plugin Marketplace，專注於學術研究與生產力工具。
+個人 Codex Plugin Marketplace，專注於學術研究與生產力工具。
 
-## 安裝
+## 在 Codex 安裝
+
+### Codex CLI / App（建議）
+
+實測可行流程（2026-04-21）：
+
+1. 在 Codex 打開 Plugins 目錄
+   - CLI：啟動 `codex` 後輸入 `/plugins`
+   - App：打開左側 Plugins
+2. 新增本 repo 作為 marketplace（local path 或 GitHub repo 皆可）
+3. 安裝目標 plugin，例如 `issue-driven-dev`
+4. **安裝完成後開新 thread**
+5. 在新 thread 直接描述任務，或明確指定 skill，例如 `issue-driven-dev:idd-list`
+
+### 手動設定（進階）
 
 ```bash
-# 添加 Marketplace
-/plugin marketplace add PsychQuant/psychquant-claude-plugins
+# ~/.codex/config.toml
+[plugins."issue-driven-dev@psychquant-codex-plugins"]
+enabled = true
 
-# 安裝 Plugin
-/plugin install mcp-tools@PsychQuant/psychquant-claude-plugins
-/plugin install che-things-mcp@PsychQuant/psychquant-claude-plugins
-/plugin install che-ical-mcp@PsychQuant/psychquant-claude-plugins
+[marketplaces.psychquant-codex-plugins]
+source_type = "local"
+source = "/absolute/path/to/psychquant-codex-plugins"
 ```
+
+### 安裝後本機會改什麼
+
+以 Codex CLI 透過 Plugins 目錄安裝 `issue-driven-dev` 為例，實測會出現這些狀態：
+
+- `~/.codex/config.toml` 新增或更新：
+  - `[plugins."issue-driven-dev@psychquant-codex-plugins"]`
+  - `[marketplaces.psychquant-codex-plugins]`
+- `~/.codex/plugins/cache/psychquant-codex-plugins/issue-driven-dev/<version>/` 會出現 materialized plugin cache
+
+**重要**：只有 `config.toml` 有 `enabled = true` 還不夠。若 cache 還沒 materialize，Codex runtime 仍可能回報「plugin is not installed」。
 
 ## Plugins
 
