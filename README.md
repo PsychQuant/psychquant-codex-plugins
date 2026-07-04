@@ -57,6 +57,7 @@ source = "/absolute/path/to/psychquant-codex-plugins"
 | **claude-switch** | Claude Code 模型切換 | - |
 | **che-bot-toolkit** | Bot 開發工具集 | - |
 | **che-xcode-mcp** | Xcode / App Store Connect | 80+ |
+| **x-twitter-scraper** | Xquik X/Twitter data workflow guide | - |
 
 ---
 
