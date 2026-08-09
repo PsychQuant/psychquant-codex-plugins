@@ -340,3 +340,7 @@ IDD pipeline stage 對照 superpowers counterpart。**pre-implementation staging
 3. 部署時 lock `~/.claude/plugins/cache/` permissions (chmod 700) 防 hostile write
 
 **Future hardening** (#41 reopen criteria): 若 multi-user / CI deployment 真實成本上升,evaluate hash verification step against marketplace-published plugin manifest。
+
+## Codex hook limitations
+
+Codex does not automatically run Claude hooks. At the start of an IDD workflow, follow `skills/idd-preflight/SKILL.md` manually. That preflight is the Codex replacement for the source `hooks/hooks.json` session check.

@@ -22,7 +22,7 @@ description: "編譯 LaTeX 專案後跑完整 layout 驗證流程 — detect_lay
 
 ## Workflow
 
-依序執行（用 `mcp__plugin_che-latex-mcp_che-latex-mcp__<tool>` 命名空間）：
+依序執行（用 `<runtime-discovered MCP namespace><tool>` 命名空間）：
 
 ### Step 1: 確認 PDF 存在
 

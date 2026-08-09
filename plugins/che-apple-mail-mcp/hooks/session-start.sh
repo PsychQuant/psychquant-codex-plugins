@@ -2,8 +2,8 @@
 # che-apple-mail-mcp SessionStart hook — detect stale MCP binary, kill PID for respawn.
 #
 # Resolves PsychQuant/che-apple-mail-mcp#76: wrapper version-check only fires at
-# spawn; in-memory binary never re-checks plugin.json. This hook compares wrapper-
-# written runtime state against current plugin.json version; if they differ and
+# spawn; in-memory binary never re-checks runtime.json. This hook compares wrapper-
+# written runtime state against current runtime.json version; if they differ and
 # the recorded PID is alive, SIGTERM (then SIGKILL after grace) so Claude Code
 # respawns MCP via wrapper, picking up the new binary.
 #
@@ -22,20 +22,20 @@ RUNTIME_FILE="$INSTALL_DIR/.${BINARY_NAME}.runtime.json"
 
 # Locate plugin root via hook's own path (PLUGIN_ROOT/hooks/session-start.sh).
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
 
 # Both files required.
 [ -f "$RUNTIME_FILE" ] || exit 0
-[ -f "$PLUGIN_JSON" ] || exit 0
+[ -f "$RUNTIME_JSON" ] || exit 0
 
 # Read versions. Runtime state records BINARY tag (per #77 fix to wrapper).
 # Plugin.json has two fields since #77: .version (plugin shell) and
-# .binary_version (binary tag). Hook must compare against .binary_version
+# .binaryVersion (binary tag). Hook must compare against .binaryVersion
 # when present, falling back to .version for plugins not yet migrated.
 # Without this fallback chain, the hook compares runtime binary tag against
 # plugin shell version and triggers spurious kill every session (see #73).
 RUNTIME_VERSION=$(jq -r '.version_at_spawn // ""' "$RUNTIME_FILE" 2>/dev/null)
-PLUGIN_VERSION=$(jq -r '.binary_version // .version // ""' "$PLUGIN_JSON" 2>/dev/null)
+PLUGIN_VERSION=$(jq -r '.binaryVersion // .version // ""' "$RUNTIME_JSON" 2>/dev/null)
 
 [ -z "$RUNTIME_VERSION" ] && exit 0
 [ -z "$PLUGIN_VERSION" ] && exit 0

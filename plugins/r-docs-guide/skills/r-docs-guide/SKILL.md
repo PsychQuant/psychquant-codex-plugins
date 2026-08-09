@@ -17,7 +17,7 @@ When the user asks about R packages, functions, or needs help with R programming
 
 ### Step 1: Identify the package or topic
 
-The user's query: $ARGUMENTS
+The user's query: the arguments supplied with the skill invocation
 
 ### Step 2: Determine the best documentation source
 

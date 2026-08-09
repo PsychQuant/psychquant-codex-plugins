@@ -121,20 +121,20 @@ This skill runs in one of two modes. Identify which one before Phase 0:
 
 ## Phase 0: Bootstrap Stage Task List（強制）
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 todo list，確保 7 個 phase 都有被追蹤：
+**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list，確保 7 個 phase 都有被追蹤：
 
 ```
-TaskCreate(name="phase0_determine_genre",          description="Phase 0: 判定本次要寫的文類，說出判定結果，載入對應的 genre facet；無對應 facet 則明說（見下方 Phase 0a）")
-TaskCreate(name="phase0_resolve_rules",            description="Phase 0: 對本次的 subject + genre 執行 resolve 並記下 outcome status（見 references/rules-resolution.md 的 Load gate）。未執行 resolve 不得起草")
-TaskCreate(name="phase1_understand_writer",        description="Phase 1: 讀 user 材料（含與收件人的往來歸檔原文）建立 voice model + 問情緒狀態")
-TaskCreate(name="phase3_simulate",                 description="Phase 3: 寫出 simulation 段落再開始 draft")
-TaskCreate(name="phase4_write_draft",              description="Phase 4: 初稿（Voice matching；文類特有的格律見已載入的 facet）")
-TaskCreate(name="phase5_antipatterns_check",       description="Phase 5: 過 core 的 anti-pattern checklist；facet 若有增補列與輸出格式，一併套用")
-TaskCreate(name="phase6_present_and_iterate",      description="Phase 6: 呈現草稿並解釋選擇，等 user 回饋；若編輯檔案 → delegate draft-learner (6b)")
-TaskCreate(name="phase7_persist_rules",            description="Phase 7: 徵詢後執行 persist 操作（見 references/rules-resolution.md 的 Named resolution contract）")
+Codex plan/task tracker add-item(name="phase0_determine_genre",          description="Phase 0: 判定本次要寫的文類，說出判定結果，載入對應的 genre facet；無對應 facet 則明說（見下方 Phase 0a）")
+Codex plan/task tracker add-item(name="phase0_resolve_rules",            description="Phase 0: 對本次的 subject + genre 執行 resolve 並記下 outcome status（見 references/rules-resolution.md 的 Load gate）。未執行 resolve 不得起草")
+Codex plan/task tracker add-item(name="phase1_understand_writer",        description="Phase 1: 讀 user 材料（含與收件人的往來歸檔原文）建立 voice model + 問情緒狀態")
+Codex plan/task tracker add-item(name="phase3_simulate",                 description="Phase 3: 寫出 simulation 段落再開始 draft")
+Codex plan/task tracker add-item(name="phase4_write_draft",              description="Phase 4: 初稿（Voice matching；文類特有的格律見已載入的 facet）")
+Codex plan/task tracker add-item(name="phase5_antipatterns_check",       description="Phase 5: 過 core 的 anti-pattern checklist；facet 若有增補列與輸出格式，一併套用")
+Codex plan/task tracker add-item(name="phase6_present_and_iterate",      description="Phase 6: 呈現草稿並解釋選擇，等 user 回饋；若編輯檔案 → delegate draft-learner (6b)")
+Codex plan/task tracker add-item(name="phase7_persist_rules",            description="Phase 7: 徵詢後執行 persist 操作（見 references/rules-resolution.md 的 Named resolution contract）")
 ```
 
-完成每一個 phase 立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一個 phase 立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：Phase 1-3 是「理解」階段，很容易被跳過直接 Phase 4 寫 draft。強制 TaskList 讓 skip 變得明顯。另外 Phase 7（persist rules）常被忘記，TaskList 收尾時就會提醒還沒做。
 

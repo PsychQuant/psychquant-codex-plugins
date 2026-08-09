@@ -22,21 +22,21 @@ Plugin 修改後有 5 個環節容易漏掉：
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list，每完成一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list，每完成一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ```
-TaskCreate(name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
-TaskCreate(name="detect_changes", description="Phase 1: 確認 plugin + git status + 最近 commits")
-TaskCreate(name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 AskUserQuestion")
-TaskCreate(name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
-TaskCreate(name="marketplace_update", description="Phase 3: claude plugin marketplace update")
-TaskCreate(name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
-TaskCreate(name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
+Codex plan/task tracker add-item(name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
+Codex plan/task tracker add-item(name="detect_changes", description="Phase 1: 確認 plugin + git status + 最近 commits")
+Codex plan/task tracker add-item(name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 ask the user directly and wait for the answer")
+Codex plan/task tracker add-item(name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
+Codex plan/task tracker add-item(name="marketplace_update", description="Phase 3: claude plugin marketplace update")
+Codex plan/task tracker add-item(name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
+Codex plan/task tracker add-item(name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
 ```
 
 **若 Phase 1.5 使用者選「順便更新」**，補加一筆：
 ```
-TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
+Codex plan/task tracker add-item(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
 ```
 
 **為什麼強制**：plugin-update 有 5 個常被漏掉的環節（marketplace.json 沒更新、沒 push、cache 沒 sync、plugin 沒 update、沒重啟），task list 讓每一步都有可見證據。
@@ -51,8 +51,8 @@ TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼
 
 | Marketplace | 路徑 | 類型 |
 |-------------|------|------|
-| `psychquant-claude-plugins` | `/Users/che/Developer/psychquant-claude-plugins` | Git (GitHub) |
-| `che-local-plugins` | `/Users/che/Library/CloudStorage/Dropbox/che_workspace/projects/che-claude-config/che-local-plugins` | 本地目錄 |
+| 目前 public marketplace | `git rev-parse --show-toplevel` | Git repository |
+| 使用者另行提供的 marketplace | `$ADDITIONAL_MARKETPLACE_ROOT` | 選用本地目錄 |
 
 根據用戶指定的 plugin 名稱，從上面的 marketplace 中找到對應的 repo 路徑。
 
@@ -144,12 +144,12 @@ if [ "$LOCAL_VERSION" != "$LATEST_VERSION" ]; then
 fi
 ```
 
-### Step 4: 行為決策 — AskUserQuestion 主動同步
+### Step 4: 行為決策 — ask the user directly and wait for the answer 主動同步
 
 偵測到依賴且不同步時，**主動問使用者要不要一起更新**，不只是 warn。
 plugin-update 是日常同步操作——連帶更新底層 binary 通常是想要的行為。
 
-**AskUserQuestion 格式**：
+**ask the user directly and wait for the answer 格式**：
 
 ```
 question: "此 plugin 依賴 $BINARY（$BINARY_TYPE），目前本機/release 不同步。要順便更新 binary 嗎？"
@@ -172,7 +172,7 @@ options:
 |------|------|
 | 無依賴（純 skill / rule plugin） | 跳過此 phase |
 | 有依賴且已同步 | 顯示 ✅，繼續 Phase 2 |
-| 有依賴但不同步 | **AskUserQuestion**：要順便更新 binary 嗎？ |
+| 有依賴但不同步 | **ask the user directly and wait for the answer**：要順便更新 binary 嗎？ |
 
 **為什麼 plugin-update 是 prompt-then-sync 而 plugin-deploy 是 block**：
 

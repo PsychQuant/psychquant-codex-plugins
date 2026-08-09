@@ -17,7 +17,7 @@ When the user works with any tidyverse package or asks about tidy data workflows
 
 ### Step 1: Identify the package and function
 
-The user's query: $ARGUMENTS
+The user's query: the arguments supplied with the skill invocation
 
 ### Step 2: WebFetch from the correct pkgdown site
 

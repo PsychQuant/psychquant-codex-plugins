@@ -25,16 +25,16 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="locate_target", description="Phase 0: 解析 GitHub URL + 確認目標 + 驗證存在")
-TaskCreate(name="clone_to_references", description="Phase 1: 建 references/ + .gitignore + clone + 驗證")
-TaskCreate(name="create_readme", description="Phase 2: 寫 references/README.md 記錄 ref repo 資訊")
-TaskCreate(name="auto_analyze", description="Phase 3: 快速掃描 ref + 比對自己的 MCP 專案")
+Codex plan/task tracker add-item(name="locate_target", description="Phase 0: 解析 GitHub URL + 確認目標 + 驗證存在")
+Codex plan/task tracker add-item(name="clone_to_references", description="Phase 1: 建 references/ + .gitignore + clone + 驗證")
+Codex plan/task tracker add-item(name="create_readme", description="Phase 2: 寫 references/README.md 記錄 ref repo 資訊")
+Codex plan/task tracker add-item(name="auto_analyze", description="Phase 3: 快速掃描 ref + 比對自己的 MCP 專案")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -70,7 +70,7 @@ MCP_PROJECT_DIR=~/Library/CloudStorage/Dropbox/che_workspace/projects/mcp/$2
 ls -d ~/Library/CloudStorage/Dropbox/che_workspace/projects/mcp/che-*/
 ```
 
-使用 `AskUserQuestion` 讓使用者選擇目標專案。
+使用 `ask the user directly and wait for the answer` 讓使用者選擇目標專案。
 
 ### Step 3: 驗證目標專案存在
 
@@ -256,7 +256,7 @@ mkdir -p "$MCP_PROJECT_DIR/docs"
 
 ### Step 3: 詢問是否執行升級
 
-使用 `AskUserQuestion` 詢問：
+使用 `ask the user directly and wait for the answer` 詢問：
 
 > 分析完成！發現 {N} 個可借鏡的功能。要怎麼處理？
 

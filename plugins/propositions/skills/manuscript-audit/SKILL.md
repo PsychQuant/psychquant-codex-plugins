@@ -71,7 +71,7 @@ Read `$MANUSCRIPT_ROOT/docs/audit/audit-YYYY-MM-DD.md`:
 - **Definite / Likely** → must fix, or make a conscious decision not to and record why
 - **Suspicious / FYI** → review; most are ignorable
 
-### Step 4: Per-finding triage (AskUserQuestion when the batch ≥ 10)
+### Step 4: Per-finding triage (ask the user directly and wait for the answer when the batch ≥ 10)
 
 | Severity | Action |
 |----------|--------|

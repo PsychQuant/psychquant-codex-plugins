@@ -28,7 +28,7 @@ If `MISSING`: proceed.
 
 ## Step 2: Does the user already have a TDX API key?
 
-This is the branch point. Ask with `AskUserQuestion`:
+This is the branch point. Ask with `ask the user directly and wait for the answer`:
 
 > 你已經有 TDX 的 `client_id` 和 `client_secret` 了嗎？
 

@@ -40,26 +40,26 @@ Aggregate report 在最後輸出（每個 issue 的 complexity 判定 + comment 
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 todo list:
+**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list:
 
 ```
-TaskCreate(name="read_issue", description="gh issue view #NNN 讀 title/body/labels/comments")
-TaskCreate(name="clarity_gate_check", description="Step 0.5 (v2.71.0+, #135): grep issue body for ### Clarity Surface unresolved rows; refuse if any per IC clarity axis hard-refuse rule (类比 PR Gate Check / idd-all-chain #119); backward compat: silent proceed if block absent (legacy pre-v2.71.0 issue)")
-TaskCreate(name="download_attachments", description="偵測 issue body/comments 的 attachment URL 全部下載到 .claude/.idd/attachments/issue-NNN/,寫 _manifest.json,parse(MCP-first: che-word-mcp / che-pdf-mcp / Read for images)。依 rules/process-attachments.md。忽略附件 = 忽略來源,違反鐵律。")
-TaskCreate(name="diagnose_by_type", description="依 issue type 做診斷: bug→RCA / feature→需求分析 / refactor→現狀分析 / docs→敘述性審查 / meeting→Phase A/B/C 審議 Strategy（見 Step 3 meeting-adapted Diagnosis）")
-TaskCreate(name="post_diagnosis_report", description="產出 Diagnosis Report 並 comment 到 issue(非只在對話中顯示)")
-TaskCreate(name="vagueness_precheck", description="Step 3.4 (v2.50+): Layer V Vagueness Pre-check — 用 .claude/rules/attribute-assessment.md 的 6-point Likert anchors 評 V1 + V4,trigger ≥ 4 跳 Hybrid 3-option (clarify/proceed/escalate),audit trail PATCH 到 Diagnosis comment。Unattended mode 自動 proceed + audit trail。#57: type=meeting 直接短路跳過整個 Layer V,不評 V1/V4")
-TaskCreate(name="complexity_assessment", description="Step 3.5: meeting-first 7-step routing 判定 Simple / Plan / Spectra(或 meeting 分支)並寫入 report 的 Complexity 欄位。序列: (1) type=meeting → (2) Layer 1 → (3) Layer V → (4) Spectra → (5) #129 硬閘 → (6) Layer P → (7) Simple 預設(v2.36+ Spectra rename;v2.50+ Layer V;#129 硬閘 + #57 meeting 分支)")
-TaskCreate(name="sister_concern_surfacing", description="Step 3.6: re-read posted Diagnosis content + scout session log for sister-concern markers (也有 / sister / 同樣的 / 另外 / etc); per IC_R011 file-by-default (v2.72.0+, see references/ic-r011-checkpoint.md §1.1); PATCH Diagnosis comment with `### Sister Concerns Filed` audit trail (per IC_R011 #528)")
-TaskCreate(name="confirm_and_route", description="與使用者確認診斷正確,依 complexity 顯示下一步命令")
-TaskCreate(name="auto_update_body", description="Step 5: 跑 /idd-update #NNN 同步 issue body Current Status phase → diagnosed（強制，常被漏；同 idd-close 2.18.1 模式）")
+Codex plan/task tracker add-item(name="read_issue", description="gh issue view #NNN 讀 title/body/labels/comments")
+Codex plan/task tracker add-item(name="clarity_gate_check", description="Step 0.5 (v2.71.0+, #135): grep issue body for ### Clarity Surface unresolved rows; refuse if any per IC clarity axis hard-refuse rule (类比 PR Gate Check / idd-all-chain #119); backward compat: silent proceed if block absent (legacy pre-v2.71.0 issue)")
+Codex plan/task tracker add-item(name="download_attachments", description="偵測 issue body/comments 的 attachment URL 全部下載到 .claude/.idd/attachments/issue-NNN/,寫 _manifest.json,parse(MCP-first: che-word-mcp / che-pdf-mcp / Read for images)。依 rules/process-attachments.md。忽略附件 = 忽略來源,違反鐵律。")
+Codex plan/task tracker add-item(name="diagnose_by_type", description="依 issue type 做診斷: bug→RCA / feature→需求分析 / refactor→現狀分析 / docs→敘述性審查 / meeting→Phase A/B/C 審議 Strategy（見 Step 3 meeting-adapted Diagnosis）")
+Codex plan/task tracker add-item(name="post_diagnosis_report", description="產出 Diagnosis Report 並 comment 到 issue(非只在對話中顯示)")
+Codex plan/task tracker add-item(name="vagueness_precheck", description="Step 3.4 (v2.50+): Layer V Vagueness Pre-check — 用 .claude/rules/attribute-assessment.md 的 6-point Likert anchors 評 V1 + V4,trigger ≥ 4 跳 Hybrid 3-option (clarify/proceed/escalate),audit trail PATCH 到 Diagnosis comment。Unattended mode 自動 proceed + audit trail。#57: type=meeting 直接短路跳過整個 Layer V,不評 V1/V4")
+Codex plan/task tracker add-item(name="complexity_assessment", description="Step 3.5: meeting-first 7-step routing 判定 Simple / Plan / Spectra(或 meeting 分支)並寫入 report 的 Complexity 欄位。序列: (1) type=meeting → (2) Layer 1 → (3) Layer V → (4) Spectra → (5) #129 硬閘 → (6) Layer P → (7) Simple 預設(v2.36+ Spectra rename;v2.50+ Layer V;#129 硬閘 + #57 meeting 分支)")
+Codex plan/task tracker add-item(name="sister_concern_surfacing", description="Step 3.6: re-read posted Diagnosis content + scout session log for sister-concern markers (也有 / sister / 同樣的 / 另外 / etc); per IC_R011 file-by-default (v2.72.0+, see references/ic-r011-checkpoint.md §1.1); PATCH Diagnosis comment with `### Sister Concerns Filed` audit trail (per IC_R011 #528)")
+Codex plan/task tracker add-item(name="confirm_and_route", description="與使用者確認診斷正確,依 complexity 顯示下一步命令")
+Codex plan/task tracker add-item(name="auto_update_body", description="Step 5: 跑 /idd-update #NNN 同步 issue body Current Status phase → diagnosed（強制，常被漏；同 idd-close 2.18.1 模式）")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。**TaskCreate 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 TaskCreate 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。**Codex plan/task tracker add-item 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 Codex plan/task tracker add-item 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
 
 特別提醒:**`post_diagnosis_report` 必須 comment 到 GitHub**,不是只在對話中回答。歷史上多次看到「診斷完但忘了 comment」→ 下次回來看不到脈絡。**`auto_update_body` 同樣常被漏跑** — 跟 idd-close 2.18.0 同樣的坑（narrative Auto-Update section 沒被升成強制 step），於 2.18.1 修正 idd-close、本次（2.19.0）一併修 idd-diagnose。
 
-**v2.32.0+ tagging 規則**：若 diagnosis comment 中要 @-tag 任何人（例如要通知 owner 看 root cause），**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → AskUserQuestion fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
+**v2.32.0+ tagging 規則**：若 diagnosis comment 中要 @-tag 任何人（例如要通知 owner 看 root cause），**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → ask the user directly and wait for the answer fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
 
 ---
 
@@ -319,7 +319,7 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
 > ### Strategy (meeting deliberation)
 > **Phase A（議程）** — 本次要談的議題清單
 > - {議題 1} / {議題 2} …
-> **Phase B（決策點）** — 需要拍板的決策 + 候選選項（可列舉時用 AskUserQuestion render）
+> **Phase B（決策點）** — 需要拍板的決策 + 候選選項（可列舉時用 ask the user directly and wait for the answer render）
 > - {決策點 1：候選 A / B / C} …
 > **Phase C（行動項）** — 每個決策對應的 follow-up action + owner
 > - [ ] {action item 1} …
@@ -346,7 +346,7 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
 
 Diagnosis 完成、Step 3.5 Complexity Assessment 之前,評估 issue 的「需求清晰度」。如果模糊到無法可靠 routing,先讓 user 表態:澄清 / 照做 / 升級 Plan。
 
-> **`type=meeting` short-circuit（round-2 verify HIGH fix — MUST）**：若 issue `type=meeting`，**跳過整個 Layer V（Step 3.4）**，不評 V1/V4、不觸發 vagueness gate，直接進 Step 3.5 走 meeting 分支。理由：Step 3.4 在 Step 3.5 **之前**執行 —— 若不在此短路，meeting issue 會先撞上 Layer V 的 AskUserQuestion（或 unattended 下被設 `Plan via Layer V`），Step 3.5 的 meeting-first 排序就形同虛設。meeting 的模糊性由 Phase A/B/C 議程本身釐清（#57：type=meeting self-clarifying），故 Layer V 對它是 dead weight。
+> **`type=meeting` short-circuit（round-2 verify HIGH fix — MUST）**：若 issue `type=meeting`，**跳過整個 Layer V（Step 3.4）**，不評 V1/V4、不觸發 vagueness gate，直接進 Step 3.5 走 meeting 分支。理由：Step 3.4 在 Step 3.5 **之前**執行 —— 若不在此短路，meeting issue 會先撞上 Layer V 的 ask the user directly and wait for the answer（或 unattended 下被設 `Plan via Layer V`），Step 3.5 的 meeting-first 排序就形同虛設。meeting 的模糊性由 Phase A/B/C 議程本身釐清（#57：type=meeting self-clarifying），故 Layer V 對它是 dead weight。
 
 **為何在 Step 3.5 之前**:Layer V 是 routing 決策的一階信號,放在 Step 3.5 之後等於 routing 已經做完才檢查 — 太晚。Layer 1 disqualifier 仍最優先(narrative / ad-hoc 強制 Simple,vagueness 不該推翻),所以 Step 3.4 在 Layer 1 之後、Layer 2/3/P 之前（**但 `type=meeting` 更優先，見上方 short-circuit**）。
 
@@ -387,9 +387,9 @@ max_score = max(V1, V4)
 
 `trigger == false` → 跳過 D,直接進 E(audit trail untriggered)再進 Step 3.5。
 
-#### D. Hybrid 3-option AskUserQuestion(僅在 trigger 時)
+#### D. Hybrid 3-option ask the user directly and wait for the answer(僅在 trigger 時)
 
-依 `max_score` 決定 default option(AskUserQuestion 第一選項):
+依 `max_score` 決定 default option(ask the user directly and wait for the answer 第一選項):
 
 | max_score | Default option       |
 |-----------|----------------------|
@@ -398,13 +398,13 @@ max_score = max(V1, V4)
 | 6         | `escalate to Plan`   |
 
 ```
-AskUserQuestion(
+ask the user directly and wait for the answer(
   question = "Layer V triggered (V1=$V1, V4=$V4). 模糊度 $max_score/6 — 怎麼處理?",
   options = [
     # 順序依 max_score 重排,把 default 放第一個
     {label: "clarify now",      description: "Claude 對 1-3 個不清楚的點 render 候選詮釋讓你挑（Foresay P1 — Read-Only for Humans;無法列舉的點 fallback 才用 free-text 問）→ append 到 issue body 'Clarification (added during diagnose)' 區塊 → 重跑 Layer V + Step 3.5"},
     {label: "proceed anyway",   description: "跳過 clarify,routing 進 Layer 2/3/P。trigger 事實寫入 audit trail"},
-    {label: "escalate to Plan", description: "verdict 直接設 Plan via Layer V,跳過 Step 3.5。Routing 進 /idd-plan EnterPlanMode 對齊"}
+    {label: "escalate to Plan", description: "verdict 直接設 Plan via Layer V,跳過 Step 3.5。Routing 進 /idd-plan maintain a reviewable implementation plan 對齊"}
   ]
 )
 ```
@@ -413,7 +413,7 @@ AskUserQuestion(
 
 **`clarify now`**:
 1. AI 根據 V1 / V4 評分理由,挑出 1–3 個最不清楚的點。**對每個點套用 Choice-First Decision Rendering doctrine**（見 `MANIFESTO.md`「Choice-first decision rendering」/ spec capability `choice-first-decision-rendering`）—— 此處是該 doctrine 在 vagueness-clarification 情境的一個 instance,規則的 single source of truth 在 doctrine,本步不另立規則：
-   - **可列舉** → 用 AskUserQuestion render 該點的候選詮釋（`1. X（推薦） 2. Y 3. Z`）。User *挑選*,不從白紙寫。
+   - **可列舉** → 用 ask the user directly and wait for the answer render 該點的候選詮釋（`1. X（推薦） 2. Y 3. Z`）。User *挑選*,不從白紙寫。
    - **無法列舉**（問題本質開放,AI 真的舉不出候選）→ fallback 才用 free-text 問,且須說明為何無法列舉（doctrine 的具名例外,不是預設）。
 2. 把 user 的選擇 / 回答組合成 markdown 區塊:
    ```markdown
@@ -435,7 +435,7 @@ AskUserQuestion(
 **`escalate to Plan`**:
 - 直接設 verdict = `Plan via Layer V`(會被 Step 3.5 的 verdict format 採納)
 - 跳過 Step 3.5 Layer 2/3/P 評估
-- Routing 直接進 `/idd-plan` 走 EnterPlanMode approval gate
+- Routing 直接進 `/idd-plan` 走 maintain a reviewable implementation plan approval gate
 
 #### E. Audit trail PATCH(無論是否 trigger 都要寫)
 
@@ -472,7 +472,7 @@ gh api -X PATCH "/repos/$GITHUB_REPO/issues/comments/$COMMENT_ID" -f body="$NEW_
 
 #### F. `idd-all` Unattended mode
 
-當 idd-diagnose 在 `idd-all` UNATTENDED MODE directive 下執行(透過 args 偵測),Step 3.4 仍評分 + 寫 audit trail,但**不**跳 AskUserQuestion。自動 apply `proceed anyway`,audit trail 寫:
+當 idd-diagnose 在 `idd-all` UNATTENDED MODE directive 下執行(透過 args 偵測),Step 3.4 仍評分 + 寫 audit trail,但**不**跳 ask the user directly and wait for the answer。自動 apply `proceed anyway`,audit trail 寫:
 
 ```
 [Layer V: V1=$V1 V4=$V4, clarify-default skipped under unattended mode, defaulting to proceed]
@@ -489,9 +489,9 @@ gh api -X PATCH "/repos/$GITHUB_REPO/issues/comments/$COMMENT_ID" -f body="$NEW_
 - **Catch-up**: /idd-clarify #$NUMBER — 人回場後重走 clarify，或確認 proceed 判斷正確後 dismiss
 ```
 
-`/idd-all` Phase 6 會掃 Diagnosis comments、把這些 record 聚合到 final report 的「## Action items (require human review)」（與 #137 的 Step-4.6 機制 isomorphic — 同 registry、同聚合出口）。**attended 行為零改動**：AskUserQuestion 路徑（A–E）不寫此 record；Layer V 未觸發（兩軸 ≤ 3）時 unattended 也不寫（non-noisy）。
+`/idd-all` Phase 6 會掃 Diagnosis comments、把這些 record 聚合到 final report 的「## Action items (require human review)」（與 #137 的 Step-4.6 機制 isomorphic — 同 registry、同聚合出口）。**attended 行為零改動**：ask the user directly and wait for the answer 路徑（A–E）不寫此 record；Layer V 未觸發（兩軸 ≤ 3）時 unattended 也不寫（non-noisy）。
 
-跟 Plan tier 在 unattended mode 也跳過 EnterPlanMode 同樣設計(user 不在現場,沒法 review prompt)。User 後續 review final report 仍能看到 audit trail 上的 trigger 記錄 + deferred record,可以手動重 route。
+跟 Plan tier 在 unattended mode 也跳過 maintain a reviewable implementation plan 同樣設計(user 不在現場,沒法 review prompt)。User 後續 review final report 仍能看到 audit trail 上的 trigger 記錄 + deferred record,可以手動重 route。
 
 ### Step 3.5: Complexity Assessment (3-tier: Simple / Plan / Spectra)
 
@@ -568,7 +568,7 @@ Diagnosis 完成 + Step 3.4 Vagueness Pre-check 結束後（`type=meeting` 已�
 - **觸及 risk-sensitive 邊界** — concurrency、migrations、backward-compat shims、security-critical paths、save-durability、ordering semantics、atomic operations、irreversible side effects
 - **Cross-file refactor 但無 external contract change** — 抽 shared logic 成 helper、拆 god-function、rename internal API used by ≥3 callers
 
-任一命中 → `Plan`。Plan path 在 diagnosis 和 TDD execution 之間插入 `EnterPlanMode` approval gate — user 在 plan-mode UI 看 Implementation Plan，approve 或修改後再進 implementation。
+任一命中 → `Plan`。Plan path 在 diagnosis 和 TDD execution 之間插入 `maintain a reviewable implementation plan` approval gate — user 在 plan-mode UI 看 Implementation Plan，approve 或修改後再進 implementation。
 
 #### Simple（default，沒命中以上任何條件）
 
@@ -598,7 +598,7 @@ Diagnosis 完成 + Step 3.4 Vagueness Pre-check 結束後（`type=meeting` 已�
 | Verdict | Next Step | Flow |
 |---------|-----------|------|
 | `Simple` | `/idd-implement #NNN` | diagnose → implement → verify → close |
-| `Plan` | `/idd-plan #NNN` | diagnose → plan (EnterPlanMode 審查 Implementation Plan → 使用者 approve via ExitPlanMode) → implement → verify → close |
+| `Plan` | `/idd-plan #NNN` | diagnose → plan (maintain a reviewable implementation plan 審查 Implementation Plan → 使用者 approve via ask the user to approve, revise, or abort the implementation plan) → implement → verify → close |
 | `Spectra` (default) | `/spectra-discuss` | diagnose → discuss → propose → apply → verify → close + archive |
 | `Spectra` (opt-out) | `/spectra-propose` | diagnose → propose → apply → verify → close + archive（僅當 ALL opt-out conditions 成立） |
 | `meeting`（**type 分流，非 complexity verdict** —— 在 Step 3.5 最優先分支、不經複雜度評分） | `/idd-plan #NNN`（meeting-adapted plan） | diagnose（Phase A/B/C Strategy）→ plan（meeting Plan body：議程 → 決策點 → 行動項；**不** chain to `/idd-implement`）→ close（decision→action mapping + meeting-specific gate，無 `/idd-verify` TDD pass） |
@@ -609,7 +609,7 @@ Diagnosis 完成 + Step 3.4 Vagueness Pre-check 結束後（`type=meeting` 已�
 >
 > **何時可 opt-out 跳過 discuss?** 當且僅當以下**全部**成立:使用者已在 issue body 或 diagnosis 對話中明確選定方向、無命名/範圍/trade-off 的 open questions、Strategy 沒有未決項、遵循既有 pattern 無新抽象。任一不成立,保留 discuss。
 >
-> **為什麼 Plan 用 EnterPlanMode?** Plan tier 的價值是「approval checkpoint before any tool that modifies state」。Claude Plan Mode 是這個約束的 first-class API — `EnterPlanMode` 鎖到 read-only tool set，user 必須對呈現的 plan 點 approve（透過 `ExitPlanMode`）才能繼續。比 AskUserQuestion 更強約束（後者只是 yes/no 確認，agent 仍可以「忘了」就動手）。
+> **為什麼 Plan 要有 reviewable checkpoint？** Plan tier 的價值是「approval checkpoint before any stateful operation」。agent 先呈現完整 plan，並在 user 明確選擇 approve、revise 或 abort 前自我約束為 read-only；此 workflow contract 不假設 host runtime 會自動強制。
 
 > **核心原則**：不是所有 issue 都需要 Plan / Spectra，但所有 Plan / Spectra 都值得有一個 issue。三層都是 IDD 的 special case — issue 始終是工作的入口和出口。
 >
@@ -699,7 +699,7 @@ Diagnosis comment 到 #NNN 後，進行兩階段確認:
 
 - 如果要調整 → 修改後用 `gh issue comment` 追加修正,然後回到這個 Stage 1 重新確認
 
-> **Choice-first decision surfacing**（套用 `MANIFESTO.md`「Choice-first decision rendering」doctrine / spec `choice-first-decision-rendering`）：當 diagnosis 的 Strategy / Conflict / Risks 浮出**需 stakeholder 拍板且可列舉**的決策（多個 valid approach、方向衝突、命名 / 範圍取捨等），Stage 1 **SHALL** 用 `AskUserQuestion` render 成候選選項（含推薦項）讓 user 挑,而非只用散文列出請 user 自行 articulate。選項空間真的開放（AI 舉不出候選）時才 fallback free-text,且須具名說明為何無法列舉。batch / aggregate diagnose 收尾列多個待拍板決策時同理。Unattended 下不 block,套用既有 unattended 慣例（取安全 non-blocking 預設、寫 audit trail；如 Layer V 的 `proceed anyway`,未必是推薦項）。
+> **Choice-first decision surfacing**（套用 `MANIFESTO.md`「Choice-first decision rendering」doctrine / spec `choice-first-decision-rendering`）：當 diagnosis 的 Strategy / Conflict / Risks 浮出**需 stakeholder 拍板且可列舉**的決策（多個 valid approach、方向衝突、命名 / 範圍取捨等），Stage 1 **SHALL** 用 `ask the user directly and wait for the answer` render 成候選選項（含推薦項）讓 user 挑,而非只用散文列出請 user 自行 articulate。選項空間真的開放（AI 舉不出候選）時才 fallback free-text,且須具名說明為何無法列舉。batch / aggregate diagnose 收尾列多個待拍板決策時同理。Unattended 下不 block,套用既有 unattended 慣例（取安全 non-blocking 預設、寫 audit trail；如 Layer V 的 `proceed anyway`,未必是推薦項）。
 
 #### Stage 2: Routing（根據 Complexity 選下一步）
 
@@ -714,12 +714,12 @@ Diagnosis comment 到 #NNN 後，進行兩階段確認:
   ```
   /issue-driven-dev:idd-plan #NNN
   ```
-- `idd-plan` 內部會呼叫 `EnterPlanMode`、呈現完整 Implementation Plan 給使用者審查、等 user 透過 `ExitPlanMode` approve 後才 chain 到 `idd-implement`。
+- `idd-plan` 內部會呼叫 `maintain a reviewable implementation plan`、呈現完整 Implementation Plan 給使用者審查、等 user 透過 `ask the user to approve, revise, or abort the implementation plan` approve 後才 chain 到 `idd-implement`。
 - 不要自動 invoke — 使用者應主導 pacing（同 Spectra 路徑慣例）。
 
 **如果 Complexity = `Spectra`**（含 backward-compat alias `SDD-warranted`）:
-- **必須**使用 **AskUserQuestion 工具**強制使用者在 `spectra-discuss` 和 `spectra-propose` 之間明確選擇,不可預設任一方向自動繼續
-- AskUserQuestion 的 question 和 options 範例:
+- **必須**使用 **ask the user directly and wait for the answer 工具**強制使用者在 `spectra-discuss` 和 `spectra-propose` 之間明確選擇,不可預設任一方向自動繼續
+- ask the user directly and wait for the answer 的 question 和 options 範例:
   ```
   question: "Spectra。預設走 spectra-discuss 對齊方向，要 opt-out 嗎？"
   options:
@@ -732,9 +732,9 @@ Diagnosis comment 到 #NNN 後，進行兩階段確認:
   - 選 `spectra-discuss` → 顯示:`/spectra-discuss` 並附上 topic 建議(例如 issue 標題或核心議題)
   - 選 `spectra-propose` → 顯示:`/spectra-propose`
 
-> **為什麼 Spectra 強制選擇而非給 default?** diagnose 階段 AI 常常高估 strategy 的確定性。若只給「建議」使用者容易忽略並直接跳 propose。AskUserQuestion 把這個決定明確化,避免「忘記走 discuss」。
+> **為什麼 Spectra 強制選擇而非給 default?** diagnose 階段 AI 常常高估 strategy 的確定性。若只給「建議」使用者容易忽略並直接跳 propose。ask the user directly and wait for the answer 把這個決定明確化,避免「忘記走 discuss」。
 >
-> **為什麼 Simple / Plan 不需要 AskUserQuestion?** 兩條路徑都只有一個合理 next command（idd-implement / idd-plan），沒有 opt-out 分支需要決定。
+> **為什麼 Simple / Plan 不需要 ask the user directly and wait for the answer?** 兩條路徑都只有一個合理 next command（idd-implement / idd-plan），沒有 opt-out 分支需要決定。
 >
 > **為什麼只顯示命令而不自動 invoke?** 使用者應該主導流程節奏。自動 invoke 下游 skills 會讓使用者失去對何時進入下一階段的 visibility 和控制。idd-diagnose 的職責到「告訴使用者下一步是什麼」為止,實際執行由使用者主導。
 
@@ -778,7 +778,7 @@ Diagnosis 確認後,依 Complexity 分流（v2.36.0+ 三路）:
 ```
 /issue-driven-dev:idd-plan #NNN
 ```
-`idd-plan` 內部會用 EnterPlanMode 把 Implementation Plan 呈現給使用者審查，approve 後才執行 TDD loop。
+`idd-plan` 內部會用 maintain a reviewable implementation plan 把 Implementation Plan 呈現給使用者審查，approve 後才執行 TDD loop。
 
 **Complexity = `Spectra` (default — discuss first)**:
 ```
@@ -791,6 +791,6 @@ Diagnosis 確認後,依 Complexity 分流（v2.36.0+ 三路）:
 /spectra-propose
 ```
 
-> Step 4 會透過 AskUserQuestion 強制使用者在 discuss / propose 之間選擇,避免漏走 discuss。
+> Step 4 會透過 ask the user directly and wait for the answer 強制使用者在 discuss / propose 之間選擇,避免漏走 discuss。
 >
 > **Backward compat**: 若舊 issue 的 Complexity 寫 `SDD-warranted`，視同 `Spectra` 處理。新 diagnosis 必須寫 `Spectra`。

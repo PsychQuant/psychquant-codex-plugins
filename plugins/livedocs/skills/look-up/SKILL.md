@@ -113,7 +113,7 @@ never installs).
 ## Explicit invocation (`/livedocs:look-up`)
 
 The user can invoke this skill directly: `/livedocs:look-up <target> [topic...]`.
-Invocation arguments (empty when the skill fired implicitly): $ARGUMENTS
+Invocation arguments (empty when the skill fired implicitly): the arguments supplied with the skill invocation
 
 Classify the **first** argument token into exactly one of four shapes — **URL**,
 **ecosystem-hint**, **Language**, **Package** — in this precedence order (CLI

@@ -58,19 +58,19 @@ idd-diagnose (Step 0.5 PR Gate)    ← refuse 進 diagnose 直到 unresolved row
 
 ### Step 0: Bootstrap Stage Task List(強制)
 
-**在動任何事之前**用 `TaskCreate` 建 stage-level task list:
+**在動任何事之前**用 `Codex plan/task tracker add-item` 建 stage-level task list:
 
 ```
-TaskCreate(name="parse_args", description="Step 1: 解析 #N + 可選 --status flag + --cwd flag")
-TaskCreate(name="resolve_target", description="Step 2: target repo 解析(per config-protocol)")
-TaskCreate(name="read_issue_body", description="Step 3: gh issue view #N 讀 body")
-TaskCreate(name="dispatch_by_mode", description="Step 4: 依 args 走 scan mode(無 --status)或 update mode(有 --status)")
-TaskCreate(name="scan_or_update", description="Step 5: scan mode → 三類 detect + compose;update mode → grep row + patch status")
-TaskCreate(name="patch_body", description="Step 6: gh issue edit #N --body 寫回 annotated body")
-TaskCreate(name="report_and_stop", description="Step 7: echo summary(N rows surfaced 或 row X marked Y)")
+Codex plan/task tracker add-item(name="parse_args", description="Step 1: 解析 #N + 可選 --status flag + --cwd flag")
+Codex plan/task tracker add-item(name="resolve_target", description="Step 2: target repo 解析(per config-protocol)")
+Codex plan/task tracker add-item(name="read_issue_body", description="Step 3: gh issue view #N 讀 body")
+Codex plan/task tracker add-item(name="dispatch_by_mode", description="Step 4: 依 args 走 scan mode(無 --status)或 update mode(有 --status)")
+Codex plan/task tracker add-item(name="scan_or_update", description="Step 5: scan mode → 三類 detect + compose;update mode → grep row + patch status")
+Codex plan/task tracker add-item(name="patch_body", description="Step 6: gh issue edit #N --body 寫回 annotated body")
+Codex plan/task tracker add-item(name="report_and_stop", description="Step 7: echo summary(N rows surfaced 或 row X marked Y)")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ### Step 1: Parse args
 
@@ -180,7 +180,7 @@ fi
 
 | Mode | Action |
 |------|--------|
-| Attended (`IS_UNATTENDED=false`) | proceed to Step 5a normal — emit `surfaced` rows + AskUserQuestion downstream |
+| Attended (`IS_UNATTENDED=false`) | proceed to Step 5a normal — emit `surfaced` rows + ask the user directly and wait for the answer downstream |
 | Unattended (`IS_UNATTENDED=true`) | Step 5a emits rows with `status=deferred` + `reason=<registry-cited literal>` instead of `surfaced` (see Step 5a unattended variant below) |
 
 `(category: state-field-update, scope: "### Clarity Surface" row status field — extended for unattended branch per #137)` per [`rules/append-vs-modify.md`](../../rules/append-vs-modify.md)。

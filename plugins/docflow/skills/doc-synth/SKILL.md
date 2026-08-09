@@ -35,17 +35,17 @@ description: "Semantic synthesis between 2+ document versions (not git-style lin
 ### Step 0: Bootstrap Stage Task List（強制）
 
 ```
-TaskCreate(name="parse_arguments", description="解析 N 個 source path + 目標輸出格式 + 任何 dimension hint")
-TaskCreate(name="validate_sources", description="檢查 N ≥ 2 個 source 存在 + 格式一致（.tex / .md / .ipynb / .docx）")
-TaskCreate(name="extract_dimensions", description="依格式 dispatch extractor 抽 dimension list（.tex \\section / .md headings / .ipynb cells / .docx sections via che-word-mcp）")
-TaskCreate(name="show_comparison_table", description="per-dimension 印 N 個 source side-by-side preview，user 看完才決定")
-TaskCreate(name="gather_take_decisions", description="AskUserQuestion 或 batch mode：每個 dimension take A / B / hybrid / custom")
-TaskCreate(name="synthesize_output", description="按 take decisions assemble 輸出 doc，每個 dimension 加 provenance comment")
-TaskCreate(name="validate_output", description="格式驗證（.tex 編譯 / .ipynb JSON valid / .md render check）")
-TaskCreate(name="write_provenance_log", description="輸出 sidecar `<output>.synth.json` 記錄完整 take decision log")
+Codex plan/task tracker add-item(name="parse_arguments", description="解析 N 個 source path + 目標輸出格式 + 任何 dimension hint")
+Codex plan/task tracker add-item(name="validate_sources", description="檢查 N ≥ 2 個 source 存在 + 格式一致（.tex / .md / .ipynb / .docx）")
+Codex plan/task tracker add-item(name="extract_dimensions", description="依格式 dispatch extractor 抽 dimension list（.tex \\section / .md headings / .ipynb cells / .docx sections via che-word-mcp）")
+Codex plan/task tracker add-item(name="show_comparison_table", description="per-dimension 印 N 個 source side-by-side preview，user 看完才決定")
+Codex plan/task tracker add-item(name="gather_take_decisions", description="ask the user directly and wait for the answer 或 batch mode：每個 dimension take A / B / hybrid / custom")
+Codex plan/task tracker add-item(name="synthesize_output", description="按 take decisions assemble 輸出 doc，每個 dimension 加 provenance comment")
+Codex plan/task tracker add-item(name="validate_output", description="格式驗證（.tex 編譯 / .ipynb JSON valid / .md render check）")
+Codex plan/task tracker add-item(name="write_provenance_log", description="輸出 sidecar `<output>.synth.json` 記錄完整 take decision log")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ### Step 1: Parse Arguments
 
@@ -79,7 +79,7 @@ for s in $SOURCES; do [ -f "$s" ] || abort "Source not found: $s"; done
 | `.tex` | `\section` / `\subsection` 之間的 chunk | regex on `\\(sub)*section\\{[^}]+\\}` |
 | `.md`  | `## H2` / `### H3` 之間的 chunk | regex on `^#+\s+(.+)$` |
 | `.ipynb` | individual cells（markdown + code） | parse JSON `cells[]` |
-| `.docx` | `Heading 1` / `Heading 2` 之間的 chunk | `mcp__plugin_che-word-mcp_word__get_all_sections` |
+| `.docx` | `Heading 1` / `Heading 2` 之間的 chunk | `call the installed MCP server's get_all_sections capability by its runtime-discovered tool name` |
 
 每個 source 抽完後得到 dimension list:
 
@@ -121,7 +121,7 @@ User 看完才決定 take。
 
 ### Step 5: Gather Take Decisions
 
-對每個 dimension，AskUserQuestion 四選一（或 batch mode 從 plan JSON 讀）：
+對每個 dimension，ask the user directly and wait for the answer 四選一（或 batch mode 從 plan JSON 讀）：
 
 | Option | 行為 |
 |---|---|
@@ -253,7 +253,7 @@ v1.0 主要設計 2-source merge（A vs B → output）。3+ source 場景有兩
 - 行為：per-dimension 列 N 個 source 內容，user 投票 / 多數決 / 挑選 winner
 - 未實作 — TODO
 
-**v1.0 default**：N=3+ 觸發時，AskUserQuestion 二選一（α / β）。選 β 時 fall back 到 N=2 sub-merges iteratively（先 merge A+B → 結果再 merge with C）並警告 user：β 的 v1 實作不完整。
+**v1.0 default**：N=3+ 觸發時，ask the user directly and wait for the answer 二選一（α / β）。選 β 時 fall back 到 N=2 sub-merges iteratively（先 merge A+B → 結果再 merge with C）並警告 user：β 的 v1 實作不完整。
 
 ## Edge Cases
 

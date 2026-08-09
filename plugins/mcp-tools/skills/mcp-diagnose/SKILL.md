@@ -15,17 +15,17 @@ description: "MCP Server 連線診斷（檢查連線、binary、基本呼叫） 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="setup_log_dir", description="建立 logs/mcptools/debug/ 目錄")
-TaskCreate(name="check_connection", description="Step 1: 檢查 MCP Server 連線狀態")
-TaskCreate(name="basic_functional_test", description="Step 2: 跑 3 個讀取類 tool 快速測試")
-TaskCreate(name="analyze_errors", description="Step 3: 錯誤訊息分析（若有）")
-TaskCreate(name="output_report", description="Step 4: 輸出診斷報告到 logs")
+Codex plan/task tracker add-item(name="setup_log_dir", description="建立 logs/mcptools/debug/ 目錄")
+Codex plan/task tracker add-item(name="check_connection", description="Step 1: 檢查 MCP Server 連線狀態")
+Codex plan/task tracker add-item(name="basic_functional_test", description="Step 2: 跑 3 個讀取類 tool 快速測試")
+Codex plan/task tracker add-item(name="analyze_errors", description="Step 3: 錯誤訊息分析（若有）")
+Codex plan/task tracker add-item(name="output_report", description="Step 4: 輸出診斷報告到 logs")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ## 診斷流程
 

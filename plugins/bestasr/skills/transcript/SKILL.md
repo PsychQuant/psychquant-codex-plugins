@@ -181,7 +181,7 @@ context biasing（＝top-down / prompt biasing：以領域知識偏引辨識，�
    - 既有 context：`--context-dir` 指定 > `./.bestasr/context/` > `~/.bestasr/context/`
      （bestASR 的三層解析，找到就自動用）
    - **沒有 context 但音訊同目錄或 cwd 有領域文件**（pdf / docx / pptx / csv / md /
-     txt 講義、投影片、名單、術語表）→ 用 AskUserQuestion 提示：「發現這些文件，
+     txt 講義、投影片、名單、術語表）→ 用 ask the user directly and wait for the answer 提示：「發現這些文件，
      要先蒸餾成 context 提升人名/術語辨識嗎？」使用者同意 → 跑
      `context-ingest` skill 產 `context.json`，再進轉錄。
 2. **轉錄中——自動帶入**：有 context 時 `bestasr transcribe` 自動注入
@@ -234,6 +234,6 @@ proofread 的 per-cue diff）。逐步提示是預設；一路走完是使用者
 > 「幫我做個逐字稿」（沒給來源）
 > → 先問有沒有來源、在哪
 
-## 完成後：bench 貢獻提醒（TaskCreate 鉤，#106 系列 Phase 1）
+## 完成後：bench 貢獻提醒（Codex plan/task tracker add-item 鉤，#106 系列 Phase 1）
 
-轉錄交付後，若這次工作產生了**新的 benchmark 量測**（例如使用者順手跑了 `bestasr benchmark`，或轉錄後做了人工校對、形成潛在 corpus 對），**`TaskCreate` 一個 task**：`Offer bench contribution for <audio>`。之後由 `bench-contribute` skill 接手：**先問使用者要不要上傳**（永不自動）。純轉錄、無量測無校對 → 不建 task，不打擾。
+轉錄交付後，若這次工作產生了**新的 benchmark 量測**（例如使用者順手跑了 `bestasr benchmark`，或轉錄後做了人工校對、形成潛在 corpus 對），**`Codex plan/task tracker add-item` 一個 task**：`Offer bench contribution for <audio>`。之後由 `bench-contribute` skill 接手：**先問使用者要不要上傳**（永不自動）。純轉錄、無量測無校對 → 不建 task，不打擾。

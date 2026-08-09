@@ -15,7 +15,7 @@ Scaffold 一個新的 Swift CLI 專案，包含完整的開發結構。
 
 ## Phase 0: 收集資訊
 
-如果沒有提供專案名稱，用 AskUserQuestion 詢問：
+如果沒有提供專案名稱，用 ask the user directly and wait for the answer 詢問：
 
 1. **專案名稱**（kebab-case）
 2. **Binary 名稱**（預設同專案名稱）
@@ -122,7 +122,7 @@ git commit -m "init: {binary-name} — {description}"
 
 ### 建立 GitHub Repo（可選）
 
-用 AskUserQuestion 詢問是否建立 GitHub repo：
+用 ask the user directly and wait for the answer 詢問是否建立 GitHub repo：
 
 ```bash
 gh repo create {owner}/{project-name} --public --source=. --push

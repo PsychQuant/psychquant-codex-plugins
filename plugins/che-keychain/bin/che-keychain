@@ -1,6 +1,6 @@
 #!/bin/bash
 # che-keychain — wrapper that ensures ~/bin/che-keychain is current vs the
-# binaryVersion declared in this plugin's plugin.json, then execs it.
+# binaryVersion declared in this plugin's runtime.json, then execs it.
 #
 # Why ~/bin/ rather than running from the plugin cache:
 # - Other tools (CheTransportMCP --setup, scripts, future MCPs) need to find
@@ -21,19 +21,13 @@ BINARY="$INSTALL_DIR/$INSTALL_NAME"
 VERSION_FILE="$INSTALL_DIR/.${INSTALL_NAME}.version"
 
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
 
-# Read binaryVersion (preferred) or version (fallback). Same dual-field pattern
-# the che-transport-mcp wrapper uses so shell-only plugin bumps don't trigger
-# spurious binary re-downloads.
+# Read the pinned binary release version from public runtime metadata.
 DESIRED_VERSION=""
-if [[ -f "$PLUGIN_JSON" ]]; then
-    DESIRED_VERSION=$(grep -oE '"binaryVersion":[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
+if [[ -f "$RUNTIME_JSON" ]]; then
+    DESIRED_VERSION=$(grep -oE '"binaryVersion":[[:space:]]*"[^"]+"' "$RUNTIME_JSON" 2>/dev/null \
         | head -1 | cut -d'"' -f4 || true)
-    if [[ -z "$DESIRED_VERSION" ]]; then
-        DESIRED_VERSION=$(grep -oE '"version":[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
-            | head -1 | cut -d'"' -f4 || true)
-    fi
 fi
 
 INSTALLED_VERSION=""

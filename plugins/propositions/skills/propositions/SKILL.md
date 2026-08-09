@@ -100,7 +100,7 @@ The dry-run lists, per prop, `main.tex:L<old> → L<new>`, plus counts: `updated
 `R1 match failed` (text not in main.tex at all — refresh cannot help, fix R1 first), and
 `anchor failed` (R1 passes but the windowed locator found no unique anchor — left untouched).
 
-Show the dry-run output, then **AskUserQuestion** before writing:
+Show the dry-run output, then **ask the user directly and wait for the answer** before writing:
 
 > "Refresh will update M props' `location`. K are R1-fail (unfixable here), J are anchor-fail
 > (left as-is). Apply?" → **apply** / **abort**

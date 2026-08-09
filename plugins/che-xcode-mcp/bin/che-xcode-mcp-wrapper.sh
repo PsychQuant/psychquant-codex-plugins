@@ -3,11 +3,11 @@
 # Also loads ASC credentials from ~/.appstoreconnect/config
 #
 # Design:
-# - Reads desired version from plugin.json (plugin's intended binary version)
+# - Reads desired version from runtime.json (plugin's intended binary version)
 # - Compares against ~/bin/.CheXcodeMCP.version sidecar
 # - Re-downloads when plugin has been updated but binary is stale
 # - Atomic file swap (.tmp + mv) so partial downloads never break things
-# - Falls back to releases/latest if plugin.json unreadable or pinned tag missing
+# - Falls back to releases/latest if runtime.json unreadable or pinned tag missing
 
 set -u
 
@@ -51,12 +51,12 @@ export ASC_PRIVATE_KEY_PATH
 # Locate plugin root via wrapper's own path (more reliable than $CLAUDE_PLUGIN_ROOT
 # which isn't guaranteed in MCP spawn env). Wrapper lives at PLUGIN_ROOT/bin/*.sh.
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
 
-# Read desired version from plugin.json (empty string on any failure → fallback to "latest").
+# Read desired version from runtime.json (empty string on any failure → fallback to "latest").
 DESIRED_VERSION=""
-if [[ -f "$PLUGIN_JSON" ]]; then
-    DESIRED_VERSION=$(grep -oE '"version":[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
+if [[ -f "$RUNTIME_JSON" ]]; then
+    DESIRED_VERSION=$(grep -oE '"binaryVersion":[[:space:]]*"[^"]+"' "$RUNTIME_JSON" 2>/dev/null \
         | head -1 | cut -d'"' -f4 || true)
 fi
 

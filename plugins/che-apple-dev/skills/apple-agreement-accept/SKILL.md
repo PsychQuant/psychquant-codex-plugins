@@ -78,7 +78,7 @@ safari-browser js --url-endswith "/account" '
    on the page are **marketing email opt-ins** — leave them unchecked.)
 2. **Transparency / consent**: this is a legal acceptance on the user's behalf.
    Surface *which* agreement (read the page heading) and **confirm before clicking
-   Agree** via AskUserQuestion — UNLESS the user has already explicitly authorized
+   Agree** via ask the user directly and wait for the answer — UNLESS the user has already explicitly authorized
    you to accept it.
 3. Click Agree (verify the ref is non-empty first — an empty ref silently no-ops):
    ```bash

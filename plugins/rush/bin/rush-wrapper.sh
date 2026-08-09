@@ -2,11 +2,11 @@
 # Version-aware auto-download wrapper for Rush.
 #
 # Pattern shared with sibling che-*-mcp plugins (e.g. che-ical-mcp):
-# - Reads desired version from plugin.json (single source of truth)
+# - Reads desired version from runtime.json (single source of truth)
 # - Compares against ~/bin/.Rush.version sidecar
 # - Re-downloads when plugin updated but binary stale
 # - Atomic file swap (.tmp + mv) so partial downloads never break things
-# - Falls back to releases/latest if plugin.json unreadable or pinned tag missing
+# - Falls back to releases/latest if runtime.json unreadable or pinned tag missing
 #
 # Unlike che-ical-mcp this binary has no TCC requirement (TDX is plain HTTPS);
 # user only needs to seed credentials via `make setup-tdx` in the source repo or
@@ -23,24 +23,14 @@ VERSION_FILE="$INSTALL_DIR/.${BINARY_NAME}.version"
 # Locate plugin root via wrapper's own path (more reliable than $CLAUDE_PLUGIN_ROOT
 # which isn't guaranteed in MCP spawn env). Wrapper lives at PLUGIN_ROOT/bin/*.sh.
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
 
-# Read the desired *binary* version from plugin.json.
-#
-# IMPORTANT: this is "binaryVersion", NOT "version". The plugin shell version
-# ("version") and the binary release version ("binaryVersion") are decoupled —
-# a shell-only update (new skill, doc fix) bumps "version" but must NOT make the
-# wrapper chase a binary release tag that doesn't exist. Falls back to "version"
-# for backward compatibility with plugin.json files predating the split, then to
-# "latest" if neither field is parseable.
+# Read the pinned binary release version from public runtime metadata. This is
+# deliberately separate from the shell plugin version in the Codex manifest.
 DESIRED_VERSION=""
-if [[ -f "$PLUGIN_JSON" ]]; then
-    DESIRED_VERSION=$(grep -oE '"binaryVersion":[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
+if [[ -f "$RUNTIME_JSON" ]]; then
+    DESIRED_VERSION=$(grep -oE '"binaryVersion":[[:space:]]*"[^"]+"' "$RUNTIME_JSON" 2>/dev/null \
         | head -1 | cut -d'"' -f4 || true)
-    if [[ -z "$DESIRED_VERSION" ]]; then
-        DESIRED_VERSION=$(grep -oE '"version":[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
-            | head -1 | cut -d'"' -f4 || true)
-    fi
 fi
 
 # Read currently installed version from sidecar (empty string if file missing/unreadable).

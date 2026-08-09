@@ -58,3 +58,7 @@ cp -r ./archived/my-project-20260310-143022 ./my-project
 ## Background
 
 Read the full rationale: [Your AI Coding Agent Will Delete Your Files: The Archive-First Defense](https://che-cheng.vercel.app/blog/vibe-coding-data-loss)
+
+## Codex hook limitations
+
+Codex does not automatically run Claude hooks. Before any operation that may write, move, or delete archived content, follow `skills/archive-first-preflight/SKILL.md` manually. That preflight is the Codex replacement for the source `hooks/hooks.json` guard.

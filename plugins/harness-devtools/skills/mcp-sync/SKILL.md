@@ -33,17 +33,17 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="detect_project", description="Phase 0: 確認 MCP 專案 + 取 binary 名 + 偵測三位置 binary")
-TaskCreate(name="consistency_check", description="Phase 1: hash + 架構比對 + 輸出一致性報告")
-TaskCreate(name="execute_sync", description="Phase 2: 從 source of truth 同步到其他位置")
-TaskCreate(name="repackage_mcpb", description="Phase 2.5: 刪舊 .mcpb + 重新打包 + 驗證")
-TaskCreate(name="post_sync_verify", description="Phase 3: 最終驗證")
+Codex plan/task tracker add-item(name="detect_project", description="Phase 0: 確認 MCP 專案 + 取 binary 名 + 偵測三位置 binary")
+Codex plan/task tracker add-item(name="consistency_check", description="Phase 1: hash + 架構比對 + 輸出一致性報告")
+Codex plan/task tracker add-item(name="execute_sync", description="Phase 2: 從 source of truth 同步到其他位置")
+Codex plan/task tracker add-item(name="repackage_mcpb", description="Phase 2.5: 刪舊 .mcpb + 重新打包 + 驗證")
+Codex plan/task tracker add-item(name="post_sync_verify", description="Phase 3: 最終驗證")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -171,7 +171,7 @@ Binary: {BINARY_NAME}
 
 ## Phase 2: 執行同步
 
-如果有任何不一致，使用 AskUserQuestion 詢問同步方式：
+如果有任何不一致，使用 ask the user directly and wait for the answer 詢問同步方式：
 
 **選項**：
 

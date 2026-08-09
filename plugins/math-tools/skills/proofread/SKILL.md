@@ -55,7 +55,7 @@ For each prop in `manuscript/propositions/main.jsonl`, emit one line, grouped by
 
 Add a git-blame hyperlink per line for the audit trail.
 
-### Step 2: Decide coverage (AskUserQuestion, 4 options)
+### Step 2: Decide coverage (ask the user directly and wait for the answer, 4 options)
 
 | Strategy | Use case | Time |
 |----------|----------|------|

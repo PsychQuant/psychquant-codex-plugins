@@ -83,7 +83,7 @@ Workflow({ name: "parallel-ai-agents:pai-ensemble", args: {
 findings 逐條回原文核對後才改。**不要照單全收**——審閱者同樣可能誤讀逐字稿，
 特別是逐字稿本身字錯率高的時候。改與不改都要能說出理由。
 
-## 與 `sinica-admin:meeting-minutes` 的分工
+## 與上游會議記錄 workflow 的分工
 
 | | 管什麼 |
 |---|---|

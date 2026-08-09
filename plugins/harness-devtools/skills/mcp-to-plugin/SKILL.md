@@ -21,25 +21,25 @@ Plugin 解決以上所有問題：wrapper script 從 Keychain 讀密鑰、hook �
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="gather_info", description="Phase 0: 識別 MCP server + 確認 plugin 參數 + 多 MCP 合併（若需）")
-TaskCreate(name="create_plugin_structure", description="Phase 1: 建目錄 + plugin.json + .mcp.json")
-TaskCreate(name="migrate_keychain_secrets", description="Phase 2: 儲存密鑰到 Keychain + 驗證 + 提醒使用者")
-TaskCreate(name="create_wrapper_script", description="Phase 3: 寫 bin/*-wrapper.sh（含 auto-download from release）")
-TaskCreate(name="create_session_hook", description="Phase 4: 寫 hooks/session-start.sh")
-TaskCreate(name="generate_commands", description="Phase 5: 建 commands/ 骨架")
-TaskCreate(name="sync_marketplace", description="更新 marketplace.json + 安裝")
+Codex plan/task tracker add-item(name="gather_info", description="Phase 0: 識別 MCP server + 確認 plugin 參數 + 多 MCP 合併（若需）")
+Codex plan/task tracker add-item(name="create_plugin_structure", description="Phase 1: 建目錄 + plugin.json + .mcp.json")
+Codex plan/task tracker add-item(name="migrate_keychain_secrets", description="Phase 2: 儲存密鑰到 Keychain + 驗證 + 提醒使用者")
+Codex plan/task tracker add-item(name="create_wrapper_script", description="Phase 3: 寫 bin/*-wrapper.sh（含 auto-download from release）")
+Codex plan/task tracker add-item(name="create_session_hook", description="Phase 4: 寫 hooks/session-start.sh")
+Codex plan/task tracker add-item(name="generate_commands", description="Phase 5: 建 commands/ 骨架")
+Codex plan/task tracker add-item(name="sync_marketplace", description="更新 marketplace.json + 安裝")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ---
 
 ## Phase 0: 蒐集資訊
 
-開始之前，需要確定以下資訊。如果能從 `~/.claude.json` 或專案目錄自動偵測就用偵測的，偵測不到的用 AskUserQuestion 問。
+開始之前，需要確定以下資訊。如果能從 `~/.claude.json` 或專案目錄自動偵測就用偵測的，偵測不到的用 ask the user directly and wait for the answer 問。
 
 ### Step 1: 識別 MCP Server
 
@@ -70,7 +70,7 @@ gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null  # GitHub repo
 
 ### Step 2: 確認 Plugin 參數
 
-用 AskUserQuestion 確認（如果無法自動偵測）：
+用 ask the user directly and wait for the answer 確認（如果無法自動偵測）：
 
 | 參數 | 說明 | 範例 |
 |------|------|------|

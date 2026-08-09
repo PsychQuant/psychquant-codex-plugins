@@ -25,7 +25,7 @@ The exact MCP tool names depend on how the server is registered:
 
 | Registration | Tool prefix |
 |---|---|
-| This plugin (bundled `.mcp.json`) | `mcp__plugin_plaud-mcp-connector_plaud__` |
+| This plugin (bundled `.mcp.json`) | `the runtime-discovered MCP namespace` |
 | `claude mcp add` / official installer | `mcp__plaud__` |
 
 Resolve the actual prefix once (any Plaud tool you can see), then reuse it. If no

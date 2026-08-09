@@ -21,7 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `attribution` 查發言與責任歸屬的依據（語者分離常不可靠，未確認即具名是嚴重問題）；
   `cross-document` 比對來函、開會通知、前次記錄，並檢查交叉參照是否指對位置。
   DA 盯三種安靜的偏移：個別發言寫成全體共識、條件句寫成確定句、會後才知道的事寫得像會中已知。
-- `ensemble-minutes-review` skill：載明與 `sinica-admin:meeting-minutes` 的分工
+- `ensemble-minutes-review` skill：載明與上游會議記錄 workflow 的分工
   （機械檢查歸 compile.sh、事實核對歸本 skill），以及無逐字稿時應拒絕執行而非降級。
 
 ### Fixed

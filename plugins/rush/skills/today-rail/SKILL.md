@@ -35,7 +35,7 @@ Extract:
 If either station name is ambiguous (matches multiple stations) or you can't be sure of the system, call:
 
 ```
-mcp__rush__rail_search_stations(query="<name>", system=<TRA|THSR|...>)
+call the installed Rush MCP server's rail_search_stations capability by its runtime-discovered tool name(query="<name>", system=<TRA|THSR|...>)
 ```
 
 Show the user the matches and ask them to pick if >1 result.
@@ -51,7 +51,7 @@ Wait for "對 / 好 / yes / 確認". Don't preemptively call.
 ### Step 4: Call `rail_find_trains`
 
 ```
-mcp__rush__rail_find_trains(from=<ID>, to=<ID>, system=<TRA|THSR>, date=YYYY-MM-DD)
+call the installed Rush MCP server's rail_find_trains capability by its runtime-discovered tool name(from=<ID>, to=<ID>, system=<TRA|THSR>, date=YYYY-MM-DD)
 ```
 
 ### Step 5: Filter + format
@@ -68,7 +68,7 @@ For each train show: train_no, 車種, 起站 dep, 迄站 arr, 行車時間, 票
 If user explicitly asks "誤點" / "delayed" / "real-time" or the train they're picking departs within the next hour, additionally call:
 
 ```
-mcp__rush__rail_status_train(train_no=<N>, system=<TRA|THSR>)
+call the installed Rush MCP server's rail_status_train capability by its runtime-discovered tool name(train_no=<N>, system=<TRA|THSR>)
 ```
 
 …and overlay delay info on the picked train.

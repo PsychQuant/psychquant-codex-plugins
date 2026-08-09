@@ -30,6 +30,9 @@ OFFICIAL_MARKETPLACE_CATEGORIES = {
     "Security",
     "Travel",
 }
+COMPONENT_FIELDS = {"name", "skills", "commands", "agents", "hooks", "mcpServers"}
+HOOK_TARGET_PREFIXES = {"skill", "preflight", "reference", "documented"}
+ORDINARY_WORD_TOKENS = {"educator", "errata", "peer-review", "proofread"}
 
 
 class DuplicateJsonKeyError(ValueError):
@@ -243,11 +246,238 @@ def validate_component_map(
         if name in component_names:
             errors.append(f"duplicate component mapping: {name}")
         component_names.add(name)
+        missing_fields = COMPONENT_FIELDS - entry.keys()
+        extra_fields = entry.keys() - COMPONENT_FIELDS
+        if missing_fields:
+            errors.append(
+                f"{name} component mapping missing fields: "
+                f"{', '.join(sorted(missing_fields))}"
+            )
+        if extra_fields:
+            errors.append(
+                f"{name} component mapping has unsupported fields: "
+                f"{', '.join(sorted(extra_fields))}"
+            )
+        validate_component_entry(root, name, entry, errors)
 
     for name in sorted(source_names - component_names):
         errors.append(f"missing component mapping: {name}")
     for name in sorted(component_names - source_names):
         errors.append(f"component mapping without source: {name}")
+    return errors
+
+
+def validate_string_list(
+    name: str, field: str, value: object, errors: list[str]
+) -> list[str] | None:
+    if not isinstance(value, list):
+        errors.append(f"{name} field {field} must be a list")
+        return None
+    strings: list[str] = []
+    seen: set[str] = set()
+    for item in value:
+        if not isinstance(item, str):
+            errors.append(f"{name} field {field} values must be strings")
+            continue
+        if item in seen:
+            errors.append(f"{name} duplicate {field} value: {item}")
+        seen.add(item)
+        strings.append(item)
+    return strings
+
+
+def validate_string_map(
+    name: str, field: str, value: object, errors: list[str]
+) -> dict[str, str] | None:
+    if not isinstance(value, dict):
+        errors.append(f"{name} field {field} must be an object")
+        return None
+    mapping: dict[str, str] = {}
+    for key, target in value.items():
+        if not isinstance(key, str) or not isinstance(target, str):
+            errors.append(f"{name} field {field} keys and values must be strings")
+            continue
+        mapping[key] = target
+    return mapping
+
+
+def direct_skill_names(plugin_root: Path, errors: list[str], plugin_name: str) -> set[str]:
+    names: set[str] = set()
+    for skill_file in sorted(plugin_root.glob("skills/*/SKILL.md")):
+        try:
+            text = skill_file.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as error:
+            errors.append(f"unable to read {plugin_name} skill: {error}")
+            continue
+        match = re.match(r"\A---\s*\n(.*?)\n---\s*(?:\n|\Z)", text, re.DOTALL)
+        if match is None:
+            errors.append(f"{plugin_name} malformed skill frontmatter: {skill_file.parent.name}")
+            continue
+        name_match = re.search(r"(?m)^name:\s*['\"]?([^'\"\n]+?)['\"]?\s*$", match.group(1))
+        if name_match is None:
+            errors.append(f"{plugin_name} skill missing frontmatter name: {skill_file.parent.name}")
+            continue
+        skill_name = name_match.group(1).strip()
+        if skill_name in names:
+            errors.append(f"{plugin_name} duplicate skill name: {skill_name}")
+        names.add(skill_name)
+        if skill_name != skill_file.parent.name:
+            errors.append(
+                f"{plugin_name} skill path/name mismatch: "
+                f"{skill_file.parent.name} != {skill_name}"
+            )
+    return names
+
+
+def safe_relative_path(plugin_root: Path, relative: str) -> Path | None:
+    candidate = Path(relative)
+    if candidate.is_absolute() or ".." in candidate.parts:
+        return None
+    resolved_root = plugin_root.resolve()
+    resolved = (plugin_root / candidate).resolve()
+    try:
+        resolved.relative_to(resolved_root)
+    except ValueError:
+        return None
+    return resolved
+
+
+def markdown_anchor_exists(path: Path, anchor: str) -> bool:
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return False
+    for heading in re.findall(r"(?m)^#{1,6}\s+(.+?)\s*$", text):
+        plain = re.sub(r"[`*_~]", "", heading).strip().lower()
+        slug = re.sub(r"[^\w\- ]", "", plain, flags=re.UNICODE)
+        slug = re.sub(r"[\s-]+", "-", slug).strip("-")
+        if slug == anchor.lower():
+            return True
+    return False
+
+
+def validate_skill_target(
+    plugin_name: str,
+    kind: str,
+    target: str,
+    skills: set[str],
+    errors: list[str],
+) -> None:
+    if not target.startswith("skill:"):
+        errors.append(f"{plugin_name} {kind} has unsupported target: {target}")
+        return
+    skill_name = target.split(":", 1)[1]
+    if skill_name not in skills:
+        errors.append(f"{plugin_name} missing {kind} skill target: {skill_name}")
+
+
+def validate_component_entry(
+    root: Path, name: str, entry: dict, errors: list[str]
+) -> None:
+    plugin_root = root / "plugins" / name
+    actual_skills = direct_skill_names(plugin_root, errors, name)
+    listed_skills = validate_string_list(name, "skills", entry.get("skills"), errors)
+    if listed_skills is not None:
+        for skill_name in listed_skills:
+            if skill_name not in actual_skills:
+                errors.append(f"{name} missing listed skill: {skill_name}")
+
+    commands = validate_string_map(name, "commands", entry.get("commands"), errors)
+    if commands is not None:
+        for target in commands.values():
+            validate_skill_target(name, "command", target, actual_skills, errors)
+
+    agents = validate_string_map(name, "agents", entry.get("agents"), errors)
+    if agents is not None:
+        for target in agents.values():
+            validate_skill_target(name, "agent", target, actual_skills, errors)
+
+    hooks = validate_string_map(name, "hooks", entry.get("hooks"), errors)
+    if hooks is not None:
+        for hook_name, target in hooks.items():
+            if ":" not in target:
+                errors.append(f"{name} hook {hook_name} has unsupported target: {target}")
+                continue
+            prefix, value = target.split(":", 1)
+            if prefix not in HOOK_TARGET_PREFIXES or not value:
+                errors.append(f"{name} hook {hook_name} has unsupported target: {target}")
+            elif prefix in {"skill", "preflight"}:
+                if value not in actual_skills:
+                    errors.append(f"{name} missing hook skill target: {value}")
+            elif prefix == "reference":
+                path = safe_relative_path(plugin_root, value)
+                if path is None or not path.is_file():
+                    errors.append(f"{name} missing hook reference target: {value}")
+            else:
+                document, separator, anchor = value.partition("#")
+                path = safe_relative_path(plugin_root, document)
+                if (
+                    document != "README.md"
+                    or path is None
+                    or not path.is_file()
+                    or not separator
+                    or not anchor
+                    or not markdown_anchor_exists(path, anchor)
+                ):
+                    errors.append(f"{name} missing documented hook target: {value}")
+
+    mcp_servers = validate_string_list(
+        name, "mcpServers", entry.get("mcpServers"), errors
+    )
+    if mcp_servers is not None:
+        mcp_path = plugin_root / ".mcp.json"
+        mcp_payload: dict | None = None
+        if mcp_path.is_file():
+            mcp_payload = load_json_object(
+                mcp_path, f"plugins/{name}/.mcp.json", errors
+            )
+        servers = mcp_payload.get("mcpServers") if mcp_payload is not None else {}
+        if not isinstance(servers, dict):
+            errors.append(f"{name} .mcp.json field mcpServers must be an object")
+            servers = {}
+        for server in mcp_servers:
+            if server not in servers:
+                errors.append(f"{name} missing MCP server target: {server}")
+
+
+def denylisted_identifier_in_line(line: str, token: str) -> bool:
+    escaped = re.escape(token)
+    namespace_patterns = (
+        rf"(?:marketplace|plugin|repository|repo)\s*[:=]\s*{escaped}(?:\b|:)",
+        rf"(?:^|[\s'\"`]){escaped}:[A-Za-z0-9_.-]+",
+        rf"[A-Za-z0-9_.-]+:{escaped}(?:\b|:)",
+    )
+    if token.lower() in ORDINARY_WORD_TOKENS:
+        return re.search(namespace_patterns[0], line, re.IGNORECASE) is not None
+    path_and_repo_patterns = (
+        rf"(?:^|[/\\]){escaped}(?:[/\\]|$)",
+        rf"[A-Za-z0-9_.-]+/{escaped}(?:\b|/)",
+    )
+    return any(
+        re.search(pattern, line, re.IGNORECASE)
+        for pattern in namespace_patterns + path_and_repo_patterns
+    )
+
+
+def validate_public_content(root: Path, denylist: set[str]) -> list[str]:
+    errors: list[str] = []
+    if not denylist:
+        return errors
+    plugins_root = root / "plugins"
+    for path in sorted(plugins_root.rglob("*")):
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        for line_number, line in enumerate(text.splitlines(), 1):
+            for token in sorted(denylist):
+                if denylisted_identifier_in_line(line, token):
+                    relative = path.relative_to(root).as_posix()
+                    errors.append(
+                        f"denylisted public content: {relative}:{line_number}: {token}"
+                    )
     return errors
 
 
@@ -269,6 +499,7 @@ def audit_repository(root: Path, denylist: set[str] | None = None) -> list[str]:
         errors.extend(validate_sources(root, sources))
     if components is not None and sources is not None:
         errors.extend(validate_component_map(root, components, sources))
+    errors.extend(validate_public_content(root, denylist))
     return sorted(errors)
 
 

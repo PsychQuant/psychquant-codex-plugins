@@ -1,7 +1,7 @@
 {
   "name": "macdoc",
   "version": "1.2.0",
-  "description": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理。v1.2.0: session-start hook 自動安裝 signed CLI binary（arm64）。",
+  "description": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理。Codex 使用者依 README 手動執行 pinned binary preflight。",
   "author": {
     "name": "Che Cheng"
   },
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "MacDoc",
     "shortDescription": "Convert documents, run OCR, and process subtitles on macOS.",
-    "longDescription": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理。v1.2.0: session-start hook 自動安裝 signed CLI binary（arm64）。",
+    "longDescription": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理。Codex 使用者依 README 手動執行 pinned binary preflight；來源 event metadata 僅供參考。",
     "developerName": "Che Cheng",
     "category": "Productivity",
     "capabilities": [

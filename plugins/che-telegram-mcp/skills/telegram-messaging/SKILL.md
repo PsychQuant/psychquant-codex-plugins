@@ -23,7 +23,7 @@ If a tool call fails with "server not connected" or similar, the corresponding s
 
 ## Path A: `telegram-all` (Personal Account, TDLib)
 
-Tool names: `mcp__plugin_che-telegram-mcp_telegram-all__<tool>`
+Tool names: `<runtime-discovered MCP namespace><tool>`
 
 ### Auth — one-time setup
 
@@ -104,7 +104,7 @@ Send a message:
 
 ## Path B: `telegram-bot` (Bot API)
 
-Tool names: `mcp__plugin_che-telegram-mcp_telegram-bot__<tool>`
+Tool names: `<runtime-discovered MCP namespace><tool>`
 
 ### What the bot can / cannot do
 

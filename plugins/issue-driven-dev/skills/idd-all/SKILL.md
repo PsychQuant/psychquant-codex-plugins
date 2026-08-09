@@ -1,6 +1,6 @@
 ---
 name: idd-all
-description: "自動串連 IDD 完整 workflow（issue → diagnose → implement → verify），按 pr_policy 解析 path 與 interaction 兩軸：PR + unattended（自動化、/loop friendly）或 direct-commit + attended（HITL、user 在 keyboard，sub-skill AskUserQuestion 自然 fire）。停在 verified 等 user 自己 close（永不 auto-close）。 Use when: 想一次跑完整條 IDD pipeline、信任 6-AI verify 會抓錯、希望 fire-and-forget；HITL 模式則用於 solo repo 想被 sub-skill 諮詢的情境。 防止的失敗：手動跑 5 個 idd-* skill 太繁瑣、忘記中間某一步、orchestration 一致性。 Use when the user asks for idd-all or needs this workflow's documented capabilities."
+description: "自動串連 IDD 完整 workflow（issue → diagnose → implement → verify），按 pr_policy 解析 path 與 interaction 兩軸：PR + unattended（自動化、/loop friendly）或 direct-commit + attended（HITL、user 在 keyboard，sub-skill ask the user directly and wait for the answer 自然 fire）。停在 verified 等 user 自己 close（永不 auto-close）。 Use when: 想一次跑完整條 IDD pipeline、信任 6-AI verify 會抓錯、希望 fire-and-forget；HITL 模式則用於 solo repo 想被 sub-skill 諮詢的情境。 防止的失敗：手動跑 5 個 idd-* skill 太繁瑣、忘記中間某一步、orchestration 一致性。 Use when the user asks for idd-all or needs this workflow's documented capabilities."
 ---
 
 # /idd-all — 自動 IDD Pipeline
@@ -12,9 +12,9 @@ description: "自動串連 IDD 完整 workflow（issue → diagnose → implemen
 > Orchestrator skill 的 contract:**便利不能犧牲安全,attended 與否是模式而非預設**。
 >
 > - **Two-axis mode resolution**: idd-all 在 Phase 0.5 從 `pr_policy` config + `--pr/--no-pr` flag 解析 `(path, interaction)` tuple — 兩軸從同一 source 推導,避免 duplicate config surface。完整 algorithm 見 [pr-flow.md](../../references/pr-flow.md)。
->   - `(PR, unattended)`: 強制 feature branch、push、開 PR;sub-skill 收到 `UNATTENDED MODE` directive 抑制 `AskUserQuestion`。**v2.40.0 既有 caller(如 `/loop`)的 default 行為**。
->   - `(direct-commit, attended)`: 留在當前 branch、不 push、不開 PR;sub-skill 不收 unattended hint,native attended 行為(`AskUserQuestion`、`EnterPlanMode`、`Park/Apply` prompt)自然 fire。HITL 場景。
-> - **Attended assumes user in session**: attended interaction 模式下,idd-all **不**對 sub-skill `AskUserQuestion` / `EnterPlanMode` prompt 設任何 silent timeout。user 沒回應就一直等。Attended mode = user 在 keyboard 是契約前提;若 user 預期不在,該選 unattended。
+>   - `(PR, unattended)`: 強制 feature branch、push、開 PR;sub-skill 收到 `UNATTENDED MODE` directive 抑制 `ask the user directly and wait for the answer`。**v2.40.0 既有 caller(如 `/loop`)的 default 行為**。
+>   - `(direct-commit, attended)`: 留在當前 branch、不 push、不開 PR;sub-skill 不收 unattended hint,native attended 行為(`ask the user directly and wait for the answer`、`maintain a reviewable implementation plan`、`Park/Apply` prompt)自然 fire。HITL 場景。
+> - **Attended assumes user in session**: attended interaction 模式下,idd-all **不**對 sub-skill `ask the user directly and wait for the answer` / `maintain a reviewable implementation plan` prompt 設任何 silent timeout。user 沒回應就一直等。Attended mode = user 在 keyboard 是契約前提;若 user 預期不在,該選 unattended。
 > - **Branch behavior follows path**: PR mode 從 default branch 開 `idd/<N>-<slug>` feature branch;direct-commit mode 留在 user 當前 checkout 的 branch(可能是 main、可能是 feature branch、可能是 wip/foo)。
 > - **Verify is the terminal phase regardless of mode**: 不論 PR 或 direct-commit,idd-all 都停在 Phase 6 report,**永不**自動跑 `idd-close`。Closing summary 含 root cause + solution narrative,該由人寫才有審計價值。
 > - **Fail-safe escalation**: 遇到 ambiguity 寧可 abort,絕不亂猜 — 但 SDD path 預設是「文件化 assumption 後繼續」(見 Phase 3b),不是 abort。Abort 是最後手段。
@@ -51,21 +51,21 @@ idd-all 不取代 atomic skills,而是包它們。每個 phase 仍透過 `Skill(
 
 ### Step 0: Bootstrap Stage Task List(強制)
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list:
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list:
 
 ```
-TaskCreate(name="preflight", description="Phase 0: 解析 args(含 --pr/--no-pr/--review/--cwd)、gh auth、resolve target repo")
-TaskCreate(name="parse_review_flag", description="Phase 0: 解析 --review flag → $REVIEW_FLAG (Phase 6 terminal report 切換 verify-gated default vs awaiting human acceptance; per #102 Foresay doctrine)")
-TaskCreate(name="resolve_mode", description="Phase 0.5: 從 pr_policy + flag + fork detection 解析 (path, interaction) tuple,印 notice line。PR mode 才檢查 git clean + on-default-branch + 建 feature branch;direct-commit mode 留在當前 branch。")
-TaskCreate(name="ensure_issue", description="Phase 1: 若 from-scratch 則跑 idd-issue; from-issue 則 verify issue 存在")
-TaskCreate(name="diagnose", description="Phase 2: 跑 idd-diagnose,讀回 complexity 判定")
-TaskCreate(name="implement_or_sdd", description="Phase 3: Simple/Plan → idd-implement; Spectra → spectra-discuss → spectra-propose → spectra-apply。Args 含 UNATTENDED MODE 與否依 Phase 0.5 解析的 interaction 軸決定。")
-TaskCreate(name="verify_loop", description="Phase 4: idd-verify; blocking findings 處理(unattended 自動修復最多 2 round, attended 把控制交回 user); follow-ups → 開新 issue")
-TaskCreate(name="open_pr", description="Phase 5: PR mode → git push + gh pr create(body 含 Refs #N, 不含 Closes); direct-commit mode → skip,進 Phase 6")
-TaskCreate(name="report_and_stop", description="Phase 6: 依 mode 顯示對應 next-step(PR → review/merge/close; direct-commit → review last N commits/close)。永不 auto-invoke idd-close。")
+Codex plan/task tracker add-item(name="preflight", description="Phase 0: 解析 args(含 --pr/--no-pr/--review/--cwd)、gh auth、resolve target repo")
+Codex plan/task tracker add-item(name="parse_review_flag", description="Phase 0: 解析 --review flag → $REVIEW_FLAG (Phase 6 terminal report 切換 verify-gated default vs awaiting human acceptance; per #102 Foresay doctrine)")
+Codex plan/task tracker add-item(name="resolve_mode", description="Phase 0.5: 從 pr_policy + flag + fork detection 解析 (path, interaction) tuple,印 notice line。PR mode 才檢查 git clean + on-default-branch + 建 feature branch;direct-commit mode 留在當前 branch。")
+Codex plan/task tracker add-item(name="ensure_issue", description="Phase 1: 若 from-scratch 則跑 idd-issue; from-issue 則 verify issue 存在")
+Codex plan/task tracker add-item(name="diagnose", description="Phase 2: 跑 idd-diagnose,讀回 complexity 判定")
+Codex plan/task tracker add-item(name="implement_or_sdd", description="Phase 3: Simple/Plan → idd-implement; Spectra → spectra-discuss → spectra-propose → spectra-apply。Args 含 UNATTENDED MODE 與否依 Phase 0.5 解析的 interaction 軸決定。")
+Codex plan/task tracker add-item(name="verify_loop", description="Phase 4: idd-verify; blocking findings 處理(unattended 自動修復最多 2 round, attended 把控制交回 user); follow-ups → 開新 issue")
+Codex plan/task tracker add-item(name="open_pr", description="Phase 5: PR mode → git push + gh pr create(body 含 Refs #N, 不含 Closes); direct-commit mode → skip,進 Phase 6")
+Codex plan/task tracker add-item(name="report_and_stop", description="Phase 6: 依 mode 顯示對應 next-step(PR → review/merge/close; direct-commit → review last N commits/close)。永不 auto-invoke idd-close。")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 `idd-all` 內部呼叫的 atomic skill 會各自建自己的 stage TaskList(那是它們的責任),idd-all 的 task list 只追 phase-level 進度。
 
@@ -77,7 +77,7 @@ TaskCreate(name="report_and_stop", description="Phase 6: 依 mode 顯示對應 n
 
 | 輸入 | Mode | 行為 |
 |------|------|------|
-| `/idd-all` | interactive | AskUserQuestion: 建新 issue 還是用既有 issue? |
+| `/idd-all` | interactive | ask the user directly and wait for the answer: 建新 issue 還是用既有 issue? |
 | `/idd-all #19` | from-issue | 直接從 #19 進 diagnose,mode 由 Phase 0.5 解析 |
 | `/idd-all #19 --pr` | from-issue, force PR | 強制 (PR, unattended) — v2.40.0 既有行為,/loop friendly |
 | `/idd-all #19 --no-pr` | from-issue, force HITL | 強制 (direct-commit, attended) — user 在 keyboard,sub-skill 自然問問題 |
@@ -209,7 +209,7 @@ fi
 
 - **from-issue mode**(`/idd-all #19`): 確認 issue #19 存在且 OPEN(`gh issue view 19 -R "$GITHUB_REPO" --json state -q .state`); 若 state=CLOSED → abort
 - **from-scratch mode**: skip 到 Phase 1 跑 idd-issue
-- **interactive mode**: AskUserQuestion 兩選一
+- **interactive mode**: ask the user directly and wait for the answer 兩選一
 
 #### Step 0.5: Resolve Mode + Conditional Branch Setup
 
@@ -224,14 +224,14 @@ fi
 4. Fork detected (gh repo view --json isFork)     → (PR, unattended)  [override config]
 5. pr_policy: always                              → (PR, unattended)
 6. pr_policy: never                               → (direct-commit, attended)
-7. pr_policy: ask (explicitly set)                → AskUserQuestion (Claude tool)
+7. pr_policy: ask (explicitly set)                → ask the user directly and wait for the answer (Claude tool)
 7.5 third-party clone + pr_policy absent (#192)   → (direct-commit, attended)  [no push access → local; overrides only the absent default]
 8. pr_policy absent (config 缺 / 整個 config 不存在) → (PR, unattended)  [v2.40.0 backward-compat default]
 ```
 
-> **Step 1 (v2.55+ #44, `--in-chain` chain context)**: `/idd-all-chain` 在 Phase 0 已建好 cluster branch 並透過 `--in-chain` 呼叫 sub `/idd-all`。第 4 種 mode tuple `(direct-commit, unattended)` 確保 sub-skill 不再建自己的 feature branch (Phase 0.5 PR mode skip)、不開自己的 PR (Phase 5.5 skip)、不 fire AskUserQuestion (UNATTENDED MODE directive)。**`--in-chain` 與 `--pr` / `--no-pr` 互斥**(在 Step 0.2 parse-time abort)。
+> **Step 1 (v2.55+ #44, `--in-chain` chain context)**: `/idd-all-chain` 在 Phase 0 已建好 cluster branch 並透過 `--in-chain` 呼叫 sub `/idd-all`。第 4 種 mode tuple `(direct-commit, unattended)` 確保 sub-skill 不再建自己的 feature branch (Phase 0.5 PR mode skip)、不開自己的 PR (Phase 5.5 skip)、不 fire ask the user directly and wait for the answer (UNATTENDED MODE directive)。**`--in-chain` 與 `--pr` / `--no-pr` 互斥**(在 Step 0.2 parse-time abort)。
 >
-> **Step 7 vs Step 8 distinction (Task: P1 finding 3, proposal "no backward incompat")**: 顯式 `"pr_policy": "ask"` = user 明確要被問 → 用 AskUserQuestion Claude tool。Config 完全沒寫(field 缺或 file 不存在)= /loop 等舊 caller 場景 → 默認 PR mode 維持 v2.40.0 行為,不卡住自動化。
+> **Step 7 vs Step 8 distinction (Task: P1 finding 3, proposal "no backward incompat")**: 顯式 `"pr_policy": "ask"` = user 明確要被問 → 用 ask the user directly and wait for the answer Claude tool。Config 完全沒寫(field 缺或 file 不存在)= /loop 等舊 caller 場景 → 默認 PR mode 維持 v2.40.0 行為,不卡住自動化。
 
 ```bash
 # 讀 pr_policy from cascading config
@@ -290,7 +290,7 @@ else
         ;;
       ask)
         # 6. Explicit ask — break out of bash flow.
-        # AskUserQuestion is a Claude tool, NOT a shell command.
+        # ask the user directly and wait for the answer is a Claude tool, NOT a shell command.
         # See "Phase 0.5 ask-policy interaction" prose below.
         : "Phase 0.5 ask-policy escape — see prose below"
         ;;
@@ -304,7 +304,7 @@ fi
 
 **Phase 0.5 ask-policy interaction** (prose — NOT a shell-callable function; this is what the Claude agent does when `pr_policy == "ask"` and no flag was passed):
 
-When the resolution chain reaches the explicit `ask` case, the idd-all agent MUST invoke the **AskUserQuestion** tool (a Claude Code tool, not a CLI). Question template:
+When the resolution chain reaches the explicit `ask` case, the idd-all agent MUST invoke the **ask the user directly and wait for the answer** tool (a Claude Code tool, not a CLI). Question template:
 
 > "Path for `idd-all #${N}`?"
 > - **PR** — feature branch + push + open PR + sub-skills run unattended (`/loop` friendly, public review path)
@@ -314,7 +314,7 @@ Based on the user's selection, set:
 - PR → `PATH_AXIS="PR"; INTERACTION="unattended"; REASON="pr_policy=ask, user picked PR"`
 - direct-commit → `PATH_AXIS="direct-commit"; INTERACTION="attended"; REASON="pr_policy=ask, user picked direct-commit"`
 
-> **Why prose instead of bash**: `AskUserQuestion` is a tool the LLM agent invokes, not a binary on `$PATH`. Embedding `ANSWER=$(AskUserQuestion ...)` in the bash block was a category error caught in #1 verify (P0 finding 2). The agent reads the bash up to the `ask)` case label, then handles the question turn at the agent level, then resumes bash with the assigned variables.
+> **Why prose instead of bash**: `ask the user directly and wait for the answer` is a tool the LLM agent invokes, not a binary on `$PATH`. Embedding `ANSWER=$(ask the user directly and wait for the answer ...)` in the bash block was a category error caught in #1 verify (P0 finding 2). The agent reads the bash up to the `ask)` case label, then handles the question turn at the agent level, then resumes bash with the assigned variables.
 
 ```bash
 # Resolved-tuple notice (mandatory — print before any state-mutating action)
@@ -360,10 +360,10 @@ if [ "$PATH_AXIS" = "PR" ]; then
       | cut -c1-40)
   BRANCH="idd/${N}-${SLUG}"
 
-  # #3 fix: branch-already-exists is now a real AskUserQuestion handoff,
+  # #3 fix: branch-already-exists is now a real ask the user directly and wait for the answer handoff,
   # not a no-op `:` followed by guaranteed-fail `git checkout -b`.
   if git -C "$CWD" show-ref --verify --quiet "refs/heads/$BRANCH"; then
-    # The agent invokes AskUserQuestion (Claude tool — see Phase 0.5 ask-policy
+    # The agent invokes ask the user directly and wait for the answer (Claude tool — see Phase 0.5 ask-policy
     # prose for the same pattern). Three options:
     #   (a) Checkout existing — continue work on the prior branch
     #   (b) Use suffix — try BRANCH-2, BRANCH-3, ... until unused
@@ -516,7 +516,7 @@ print(m.group(1).strip() if m else 'UNKNOWN')
 | Complexity 值 | 下一步 |
 |--------------|--------|
 | `Simple` | Phase 3a: idd-implement |
-| `Plan` | Phase 3a: idd-implement(unattended → Plan deliberation 跳過;attended → Plan tier `EnterPlanMode` approval gate 自然 fire) |
+| `Plan` | Phase 3a: idd-implement(unattended → Plan deliberation 跳過;attended → Plan tier `maintain a reviewable implementation plan` approval gate 自然 fire) |
 | `Plan via Layer V` (v2.50+) | 視同 `Plan` 處理 — verdict 是 user 在 idd-diagnose Step 3.4 選 escalate 觸發,routing 行為跟 bare `Plan` 一致 |
 | `Spectra` | Phase 3b: spectra-discuss → spectra-propose → spectra-apply(unattended → 一輪收斂;attended → multi-turn 對話自然進行) |
 | `SDD-warranted` (legacy alias) | 視同 `Spectra` 處理(v2.36.0+ backward compat) |
@@ -524,13 +524,13 @@ print(m.group(1).strip() if m else 'UNKNOWN')
 
 **Parser 對 `Plan via Layer V` 的處理**(v2.50+):上面 grep 抓 `### Complexity\n(.+?)\n` 會抓到整行 `Plan via Layer V`,在 routing dispatch 時必須提取 canonical tier。實作:`canonical_tier = COMPLEXITY.split(' via ')[0].strip()`,得 `Plan`,routing 同 bare `Plan`。Backward compat:bare `Plan` / `Simple` / `Spectra` / `SDD-warranted` 都不含 ` via `,split 後仍是原值。
 
-> **Layer V under (PR, unattended) — v2.50+**: Layer V Vagueness Pre-check (idd-diagnose Step 3.4) 在 unattended 仍評分 + 寫 audit trail,但 trigger 時自動 apply `proceed anyway` 不跳 AskUserQuestion。final report 應 surface `idd-diagnose` audit trail 中含 `[Layer V: V1=N V4=M, clarify-default skipped under unattended mode, defaulting to proceed]` 的 issue,讓 user 後續可以手動重 route。
+> **Layer V under (PR, unattended) — v2.50+**: Layer V Vagueness Pre-check (idd-diagnose Step 3.4) 在 unattended 仍評分 + 寫 audit trail,但 trigger 時自動 apply `proceed anyway` 不跳 ask the user directly and wait for the answer。final report 應 surface `idd-diagnose` audit trail 中含 `[Layer V: V1=N V4=M, clarify-default skipped under unattended mode, defaulting to proceed]` 的 issue,讓 user 後續可以手動重 route。
 >
-> **Plan tier under (PR, unattended)**: Plan tier 的核心價值是 user approval via `EnterPlanMode`/`ExitPlanMode`。unattended 沒有 user 在 review plan,所以 Plan path 直接跳到 idd-implement,**在 final report 標記 `[Plan tier deliberation skipped under unattended mode]`**。
+> **Plan tier under (PR, unattended)**: Plan tier 的核心價值是 user approval via `maintain a reviewable implementation plan`/`ask the user to approve, revise, or abort the implementation plan`。unattended 沒有 user 在 review plan,所以 Plan path 直接跳到 idd-implement,**在 final report 標記 `[Plan tier deliberation skipped under unattended mode]`**。
 >
-> **Plan tier under (direct-commit, attended)**: 不傳 unattended hint,idd-implement 進 Plan tier、`EnterPlanMode` 呈現 plan 給 user,user `ExitPlanMode` approve 後才繼續。這是 attended mode 的設計目的之一。
+> **Plan tier under (direct-commit, attended)**: 不傳 unattended hint,idd-implement 進 Plan tier、`maintain a reviewable implementation plan` 呈現 plan 給 user,user `ask the user to approve, revise, or abort the implementation plan` approve 後才繼續。這是 attended mode 的設計目的之一。
 >
-> **SDD path under (PR, unattended)**: 三步 chain `spectra-discuss → spectra-propose → spectra-apply`,每步傳 `UNATTENDED MODE` directive 抑制 `AskUserQuestion`,一輪收斂、不停 Park。
+> **SDD path under (PR, unattended)**: 三步 chain `spectra-discuss → spectra-propose → spectra-apply`,每步傳 `UNATTENDED MODE` directive 抑制 `ask the user directly and wait for the answer`,一輪收斂、不停 Park。
 >
 > **SDD path under (direct-commit, attended)**: 三步同樣 chain,但**完全不傳** unattended hint。`spectra-discuss` 多輪節奏、`spectra-propose` Step 10 Park/Apply 問題、`spectra-apply` Step 4 continue-confirmation 都自然 fire。這是 HITL 的核心場景。
 
@@ -550,16 +550,16 @@ elif [ "$PATH_AXIS" = "direct-commit" ]; then
 fi
 
 if [ "$INTERACTION" = "unattended" ]; then
-  # Inline directive — sub-skill suppresses AskUserQuestion / EnterPlanMode prompts
+  # Inline directive — sub-skill suppresses ask the user directly and wait for the answer / maintain a reviewable implementation plan prompts
   IMPL_ARGS="$IMPL_ARGS
 
-UNATTENDED MODE — called by /idd-all orchestrator. Suppress AskUserQuestion. If complexity is Plan, skip the EnterPlanMode approval gate and proceed straight to TDD; mark in your final comment that Plan deliberation was skipped."
+UNATTENDED MODE — called by /idd-all orchestrator. Suppress ask the user directly and wait for the answer. If complexity is Plan, skip the maintain a reviewable implementation plan approval gate and proceed straight to TDD; mark in your final comment that Plan deliberation was skipped."
 fi
 
 Skill(skill="issue-driven-dev:idd-implement", args="$IMPL_ARGS")
 ```
 
-> **Why conditional, not unconditional `UNATTENDED MODE`** (Task 4.1, Requirement: "Attended interaction permits sub-skill questions"): when interaction = `attended`, idd-all MUST NOT inject the directive — `idd-implement`'s native attended-by-default behavior (Plan tier `EnterPlanMode`, mid-implementation `AskUserQuestion`) is precisely what the HITL user wants.
+> **Why conditional, not unconditional `UNATTENDED MODE`** (Task 4.1, Requirement: "Attended interaction permits sub-skill questions"): when interaction = `attended`, idd-all MUST NOT inject the directive — `idd-implement`'s native attended-by-default behavior (Plan tier `maintain a reviewable implementation plan`, mid-implementation `ask the user directly and wait for the answer`) is precisely what the HITL user wants.
 
 **`--cwd` flag is mandatory when forwarded from idd-all**: 確保 idd-implement 在跟 idd-all 同一個 local clone 跑(否則 sub-skill 跑在 session cwd,branch/commit 會 land 錯地方)。
 
@@ -575,7 +575,7 @@ idd-all 走 SDD path 時,**必須**串完三步:`spectra-discuss` → `spectra-p
 
 **每步的 args 構造依 `INTERACTION` 軸條件化**(Task 4.2, Requirement: "Attended interaction permits sub-skill questions"):
 
-> - `INTERACTION=unattended` → 每個 spectra-* args 都附加 **`UNATTENDED MODE` directive block**(下方範例的 attended-only 區段;sub-skill 看到直接抑制 `AskUserQuestion`)
+> - `INTERACTION=unattended` → 每個 spectra-* args 都附加 **`UNATTENDED MODE` directive block**(下方範例的 attended-only 區段;sub-skill 看到直接抑制 `ask the user directly and wait for the answer`)
 > - `INTERACTION=attended` → **完全不傳** unattended hint。`spectra-discuss` 多輪節奏、`spectra-propose` Step 10 Park/Apply 問題、`spectra-apply` Step 4 continue-confirmation 都 native fire,user 在 keyboard 自然回應
 >
 > idd-all 不修改 spectra 任何檔案 — 全程用 args 傳指示(或不傳)override sub-skill 的 attended 預設。
@@ -618,7 +618,7 @@ if [ "$INTERACTION" = "unattended" ]; then
 UNATTENDED MODE — called by /idd-all orchestrator.
 
 Discipline overrides for this invocation:
-- Converge in ONE round. Do NOT use AskUserQuestion to pace the discussion across multiple turns.
+- Converge in ONE round. Do NOT use ask the user directly and wait for the answer to pace the discussion across multiple turns.
 - If you have a strong recommendation among 2-3 options, pick it and state your reasoning.
 - If multiple viable approaches exist, choose the one with the smallest blast radius and document the trade-off.
 - End your output with a single line: 'Conclusion: <chosen approach in one sentence>' so the orchestrator can pass it to spectra-propose.
@@ -644,7 +644,7 @@ else:  # INTERACTION == "attended"
     # a free-form multi-turn conclusion. Try in order:
     #   1. Last 'Conclusion:' line if user/sub-skill happened to write one
     #   2. Last paragraph of the final spectra-discuss message (heuristic — typical wrap-up)
-    #   3. Otherwise: AskUserQuestion the user "請用一句話總結 spectra-discuss 達成的方向"
+    #   3. Otherwise: ask the user directly and wait for the answer the user "請用一句話總結 spectra-discuss 達成的方向"
     #      Reason: in attended mode the user is in session, so a clarifying question is
     #      acceptable here (and ideal — the user is the one steering the discussion).
     conclusion = (
@@ -654,7 +654,7 @@ else:  # INTERACTION == "attended"
     )
 ```
 
-> **Why fallback chain instead of just AskUserQuestion**: the heuristic-then-ask order avoids interrupting the user when they (or spectra-discuss itself) already wrapped up cleanly. AskUserQuestion is the safety net, not the default. This is consistent with the spec's "attended assumes user in session" — the cost of one clarifying question is much lower than passing an empty conclusion to spectra-propose.
+> **Why fallback chain instead of just ask the user directly and wait for the answer**: the heuristic-then-ask order avoids interrupting the user when they (or spectra-discuss itself) already wrapped up cleanly. ask the user directly and wait for the answer is the safety net, not the default. This is consistent with the spec's "attended assumes user in session" — the cost of one clarifying question is much lower than passing an empty conclusion to spectra-propose.
 
 #### Step 3b.3: Propose
 
@@ -671,7 +671,7 @@ if [ "$INTERACTION" = "unattended" ]; then
 UNATTENDED MODE — called by /idd-all orchestrator.
 
 Discipline overrides for this invocation:
-- Skip ALL AskUserQuestion checkpoints. Make reasonable decisions and document them inline in the proposal/design artifacts.
+- Skip ALL ask the user directly and wait for the answer checkpoints. Make reasonable decisions and document them inline in the proposal/design artifacts.
 - Step 10 'Park or Apply' question: SUPPRESS. Do NOT call spectra park. Do NOT call /spectra-apply (your guardrail at L267 still applies). Just end the workflow after artifact validation succeeds.
 - If a 'plan file' check (Step 1.x) finds an existing plan, use it without asking.
 - If context is insufficient, prefer making a documented assumption over asking — write the assumption explicitly in proposal.md so it can be challenged later.
@@ -701,14 +701,14 @@ UNATTENDED MODE — called by /idd-all orchestrator.
 
 Discipline overrides for this invocation:
 - Skip Step 4 continue-confirmation. Proceed directly through implementation tasks.
-- If validation reveals ambiguity that would normally trigger AskUserQuestion: document the assumption in tasks.md (mark with 'ASSUMPTION:'), proceed with the most conservative interpretation, and surface it in the verify phase.
+- If validation reveals ambiguity that would normally trigger ask the user directly and wait for the answer: document the assumption in tasks.md (mark with 'ASSUMPTION:'), proceed with the most conservative interpretation, and surface it in the verify phase.
 - Every commit MUST reference (#${N}) — same convention as idd-implement.
 - All commits land on the branch from Phase 0.5 ('${BRANCH}')."
 fi
 # Attended mode: APPLY_ARGS contains ONLY the change-name + issue ref.
 # Per spec idd-pr-hitl-modes requirement "Attended interaction permits sub-skill questions":
 # idd-all SHALL NOT inject any directive when interaction=attended. spectra-apply's
-# native attended-by-default behavior (Step 4 continue-confirmation, AskUserQuestion
+# native attended-by-default behavior (Step 4 continue-confirmation, ask the user directly and wait for the answer
 # on ambiguity) fires unmodified.
 
 Skill(skill="spectra-apply", args="$APPLY_ARGS")
@@ -755,7 +755,7 @@ fi
 | Situation | Action |
 |---|---|
 | `spectra-discuss` doesn't emit `Conclusion:` (unattended) | Re-prompt once with explicit format requirement; if still missing, abort with branch preserved |
-| `spectra-discuss` doesn't emit `Conclusion:` (attended) | Fall back through last-paragraph heuristic → AskUserQuestion the user; never abort just for missing line |
+| `spectra-discuss` doesn't emit `Conclusion:` (attended) | Fall back through last-paragraph heuristic → ask the user directly and wait for the answer the user; never abort just for missing line |
 | `spectra-propose` doesn't emit a `Change:` line | Same as above |
 | `spectra-propose` hits a hard stop (e.g. spec validation fail it can't auto-fix) | Abort, preserve artifacts, instruct user to run `/spectra-propose` manually |
 | `spectra-apply` reports tasks remaining unfinished | Continue to Phase 4 (verify) — verify will surface incompleteness |
@@ -775,7 +775,7 @@ VERIFY_ARGS="#$N --cwd $CWD"
 if [ "$INTERACTION" = "unattended" ]; then
   VERIFY_ARGS="$VERIFY_ARGS
 
-UNATTENDED MODE — called by /idd-all orchestrator. Do not pause for AskUserQuestion; emit findings to the verify comment as usual."
+UNATTENDED MODE — called by /idd-all orchestrator. Do not pause for ask the user directly and wait for the answer; emit findings to the verify comment as usual."
 fi
 ```
 
@@ -981,7 +981,7 @@ EOF
 fi
 ```
 
-**Trigger condition**:per-invocation;若無 auto-deferred rows → section 不 emit(non-noisy)。 attended mode 通常無 auto-deferred(`/idd-clarify` Step 4.8.A detection 預設 attended → 寫 `surfaced` rows + AskUserQuestion),unattended chain (`/loop` / `IDD_ALL_UNATTENDED=1`) 才會 surface。
+**Trigger condition**:per-invocation;若無 auto-deferred rows → section 不 emit(non-noisy)。 attended mode 通常無 auto-deferred(`/idd-clarify` Step 4.8.A detection 預設 attended → 寫 `surfaced` rows + ask the user directly and wait for the answer),unattended chain (`/loop` / `IDD_ALL_UNATTENDED=1`) 才會 surface。
 
 **Multi-issue scope**:`SPAWNED_ISSUES` 變數涵蓋 idd-all-chain 的 spawn manifest 或 cluster mode 的所有 #N(per [`references/spawn-manifest.md`](../../references/spawn-manifest.md));single-issue invocation 只 scan root。
 
@@ -998,7 +998,7 @@ fi
 | Not on default branch (PR mode only) | Phase 0.5 abort,提示 `git -C $CWD checkout $DEFAULT`(direct-commit mode 留 user 當前 branch) |
 | gh auth 沒設定 | Phase 0.3 abort,提示 gh auth login |
 | Issue #N 不存在 / CLOSED | Phase 0 abort |
-| Branch 已存在 | Phase 0 AskUserQuestion(checkout / -2 suffix / abort) |
+| Branch 已存在 | Phase 0 ask the user directly and wait for the answer(checkout / -2 suffix / abort) |
 | Diagnose 判定 UNKNOWN complexity | Phase 2 abort,提示手動跑 idd-diagnose |
 | spectra-discuss 沒 emit `Conclusion:` line(unattended hint 失敗)| Re-prompt 一次;再失敗 abort,branch 保留 |
 | spectra-propose 沒 emit `Change:` line | 同上 |
@@ -1072,7 +1072,7 @@ Next: review PR https://github.com/owner/repo/pull/87, merge after acceptance, t
 Phase 0.5 印 `→ Path: direct-commit (attended) — pr_policy=never`,sub-skill args **不帶** unattended hint。
 
 中間流程:
-- Phase 2 diagnose 判定 `Plan` → Phase 3a `idd-implement` 進 Plan tier、`EnterPlanMode` 把 plan 呈現給 user → user `ExitPlanMode` approve 後才繼續 TDD
+- Phase 2 diagnose 判定 `Plan` → Phase 3a `idd-implement` 進 Plan tier、`maintain a reviewable implementation plan` 把 plan 呈現給 user → user `ask the user to approve, revise, or abort the implementation plan` approve 後才繼續 TDD
 - Phase 4 verify 找到 1 個 P3 finding → 不 auto-fix(attended mode trade-off),直接 surface 給 user
 
 ```

@@ -44,7 +44,8 @@ PY_PKGS=$(command -v pip3 >/dev/null 2>&1 && pip3 list --format=freeze 2>/dev/nu
 ### Step 2: 呼叫 claude -p
 
 ```bash
-claude -p "任務：$ARGUMENTS
+USER_REQUEST='<insert the user\'s explicit request>'
+claude -p "任務：$USER_REQUEST
 
 請掃描你所有可用的工具，列出完成這個任務可能會用到的。
 用繁體中文回答。

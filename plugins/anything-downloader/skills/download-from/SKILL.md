@@ -11,7 +11,7 @@ description: "從任何影音網址下載檔案到本機 —— 查詢下載配�
 
 ## 任務追蹤（必做）
 
-動手前用 `TaskCreate` 建下列任務，逐步 `TaskUpdate`：
+動手前用 `Codex plan/task tracker add-item` 建下列任務，逐步 `Codex plan/task tracker update-item`：
 
 1. 比對語料庫，判定命中或未命中
 2. 執行（照配方 或 跑探測階梯）

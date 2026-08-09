@@ -33,13 +33,13 @@ description: "對 issue 知識庫（issues + comments + linked PRs，open+closed
 ### Step 0: Bootstrap Stage Task List（強制）
 
 ```
-TaskCreate(name="parse_and_gate", description="解析問題 + --repo/--limit；decide-to-search gate（greeting/meta 不搜；無問題 → 從對話 context 推、推不出要求明確問題）")
-TaskCreate(name="retrieve", description="idd-find backend 檢索（gh search issues 主 + gh issue list --search fallback，--state all 全語料）→ top-N 候選")
-TaskCreate(name="read_full", description="對 top-N 命中 gh issue view --json body,comments 抓全文；linked PR 視需要 gh pr view")
-TaskCreate(name="compose_answer", description="grounded 合成：blockquote 原問題 + claim 必附引用 + source priority + 分歧 surface + ### Referenced Issues")
+Codex plan/task tracker add-item(name="parse_and_gate", description="解析問題 + --repo/--limit；decide-to-search gate（greeting/meta 不搜；無問題 → 從對話 context 推、推不出要求明確問題）")
+Codex plan/task tracker add-item(name="retrieve", description="idd-find backend 檢索（gh search issues 主 + gh issue list --search fallback，--state all 全語料）→ top-N 候選")
+Codex plan/task tracker add-item(name="read_full", description="對 top-N 命中 gh issue view --json body,comments 抓全文；linked PR 視需要 gh pr view")
+Codex plan/task tracker add-item(name="compose_answer", description="grounded 合成：blockquote 原問題 + claim 必附引用 + source priority + 分歧 surface + ### Referenced Issues")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ### Step 1: Parse + decide-to-search gate
 

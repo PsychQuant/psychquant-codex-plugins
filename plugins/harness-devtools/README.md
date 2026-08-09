@@ -105,3 +105,7 @@ Skill 寫法參考 Anthropic 官方 plugin 開發工具包：
 ## History
 
 v1.0.0 之前的 commit history 見 [`PsychQuant/psychquant-claude-plugins`](https://github.com/PsychQuant/psychquant-claude-plugins)（遷移基準 `cfb8849`）。三個前身的最終版本：`plugin-tools` 1.18.0、`mcp-tools` 1.16.0、`cli-tools` 1.1.2。
+
+## Codex hook limitations
+
+Codex does not automatically run Claude hooks. Before completing a harness change, follow `skills/harness-preflight/SKILL.md` manually. That preflight is the Codex replacement for the source `hooks/hooks.json` checks.

@@ -17,7 +17,7 @@ When the user wants to compare or look up information across multiple AI provide
 
 ### Step 1: Identify the topic
 
-The user's query: $ARGUMENTS
+The user's query: the arguments supplied with the skill invocation
 
 ### Step 2: WebFetch from all three providers IN PARALLEL
 

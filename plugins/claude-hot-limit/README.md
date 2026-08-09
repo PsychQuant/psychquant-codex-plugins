@@ -166,3 +166,7 @@ echo '{"tool_name":"Workflow","tool_input":{}}' | \
 3. **hot** — bucket 燙、撞節流（debug 時的主題）
 
 一個防止 fan-out「尺度逼近上限」的安全工具，叫一個以「尺度逼近上限」聞名的梗命名。
+
+## Codex hook limitations
+
+Codex does not automatically run Claude hooks. Before a fan-out or retry burst, follow `skills/pacing-preflight/SKILL.md` manually. That preflight is the Codex replacement for the source `hooks/hooks.json` pacing guard.

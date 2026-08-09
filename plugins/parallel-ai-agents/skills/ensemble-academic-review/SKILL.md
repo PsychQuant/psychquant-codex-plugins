@@ -125,17 +125,17 @@ Arguments:
 
 ### Phase 0.5: Mix 模式的 Task 建立（僅 mix 模式）
 
-用 TaskCreate 建立所有輪次的 tasks，作為進度追蹤：
+用 Codex plan/task tracker add-item 建立所有輪次的 tasks，作為進度追蹤：
 
 ```
-TaskCreate: "Round 1/N: independent review"
-TaskCreate: "Round 2/N: hybrid review"
-TaskCreate: "Round 3/N: independent review"
+Codex plan/task tracker add-item: "Round 1/N: independent review"
+Codex plan/task tracker add-item: "Round 2/N: hybrid review"
+Codex plan/task tracker add-item: "Round 3/N: independent review"
 ...
-TaskCreate: "Final: merge all rounds"
+Codex plan/task tracker add-item: "Final: merge all rounds"
 ```
 
-每完成一輪就 TaskUpdate 為 completed，然後開始下一輪。
+每完成一輪就 Codex plan/task tracker update-item 為 completed，然後開始下一輪。
 **每一輪都是完整的 Phase 1-4 流程，不可偷工減料。**
 
 ### Phase 1: 讀取文件 + 準備 context
@@ -505,7 +505,7 @@ Codex prompt 應包含：
 
 將本輪結果寫入 `review-round-{N}.md`（與論文同目錄），然後：
 - independent / hybrid 單輪模式：這就是最終輸出
-- mix 模式：TaskUpdate 標記本輪完成，繼續下一輪
+- mix 模式：Codex plan/task tracker update-item 標記本輪完成，繼續下一輪
 
 ### Phase 5: Mix 模式的輪次循環
 
@@ -516,10 +516,10 @@ for round in 1..N:
     else:
         run Phase 1-4 as hybrid (prior = all previous rounds)
 
-    TaskUpdate: "Round {round}/{N}" → completed
+    Codex plan/task tracker update-item: "Round {round}/{N}" → completed
     Write review-round-{round}.md
 
-TaskUpdate: "Final: merge all rounds" → in_progress
+Codex plan/task tracker update-item: "Final: merge all rounds" → in_progress
 ```
 
 ### Phase 5b: `--auto-iterate` 模式的自治收斂迴圈(v2.3.0+, #34)
@@ -719,7 +719,7 @@ Default 起始 focus = (none) — 不設,讓 reviewer 自主探;同一 focus 重
 ### mix 模式專屬
 
 - **每一輪都是完整的 Phase 1-4**。不可偷工減料、跳過 Codex、或減少 reviewer。
-- **用 TaskCreate/TaskUpdate 追蹤每輪進度**。讓使用者看到即時狀態。
+- **用 Codex plan/task tracker add-item/Codex plan/task tracker update-item 追蹤每輪進度**。讓使用者看到即時狀態。
 - **每輪結果獨立寫入 `review-round-{N}.md`**。不可覆蓋前輪。
 - **最終合併必須包含「收斂判斷」**:新發現數是否遞減。如果最後一輪仍有大量新發現,建議使用者再跑一輪。
 - **前輪結論可以被後輪推翻**。independent 輪的獨立審閱者如果得出不同結論,標記衝突供使用者判斷。

@@ -1069,7 +1069,7 @@ for m in pattern.finditer(body):
 3. **決定目標路徑**：
    - `"data"` → `{data_dir}/{original_filename}`
    - `"document"` → `{documents_dir}/{email_md_stem}/{original_filename}`
-   
+
    其中 `email_md_stem` 是該封信的 Markdown 檔名去掉 `.md`（例如 `2026-04-08_Re--Taxometric-Analysis`）。
 
 4. **下載**：呼叫 `mcp__plugin_che-apple-mail-mcp_mail__save_attachment` 將附件存到目標路徑。

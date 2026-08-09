@@ -13,7 +13,7 @@ Apple Mail MCP server for macOS,加上 Foresay-derived confirmation protocol + I
 - TaskCreate 把每個 phase 變成 UI 可見的 binary state,跳過會留下 incomplete task 顯眼
 
 兩處強制 bootstrap:
-- `commands/archive-mail.md` Step 0 → 10 個 stage tasks (resolve_filter_and_paths / phase1_disambiguation / load_indices_and_config / search_emails / filter_and_scan_false_positives / phase2_3_preview_and_confirm / fetch_and_write_markdown / download_and_classify_attachments / update_indices / report_and_audit)
+- `skills/archive-mail/SKILL.md` Step 0 → 10 個 stage tasks (resolve_filter_and_paths / phase1_disambiguation / load_indices_and_config / search_emails / filter_and_scan_false_positives / phase2_3_preview_and_confirm / fetch_and_write_markdown / download_and_classify_attachments / update_indices / report_and_audit)
 - `skills/confirmation-protocol/SKILL.md` → 4 個 phase tasks (disambiguation / search_preview / operation_confirmation / execute_or_iterate)
 
 可 skip 的 phase(明確 filter 跳 Phase 1)也要 `TaskUpdate completed` + 在 description append skip 原因,不可只是不做。
@@ -322,4 +322,4 @@ mcp__plugin_che-apple-mail-mcp_mail__archive_email     ← 不存在,archive 走
 
 - `core/protocol.yaml` — Foresay Confirmation Protocol spec（https://github.com/kiki830621/foresay）
 - `docs/concept.md` — Foresay whitepaper（同上 repo）
-- `commands/archive-mail.md` — Archive workflow(含 confirmation phases)
+- `skills/archive-mail/SKILL.md` — Archive workflow(含 confirmation phases)

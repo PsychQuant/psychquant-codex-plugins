@@ -18,34 +18,34 @@ description: "建立新的 Claude Code Plugin，含完整目錄結構、marketpl
 
 ### Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="parse_arguments", description="解析 $ARGUMENTS 決定 New/Convert mode")
-TaskCreate(name="gather_info", description="AskUserQuestion 蒐集 plugin name / description / category / skills")
-TaskCreate(name="locate_marketplace", description="找到 plugin marketplace repo（psychquant 或 local）")
-TaskCreate(name="create_directory_structure", description="mkdir plugins/{name}/{.claude-plugin,skills,...}")
-TaskCreate(name="create_plugin_json", description="寫 .claude-plugin/plugin.json")
-TaskCreate(name="create_or_convert_skills", description="New: 建空 skills / Convert: 從 .claude/skills 轉換")
-TaskCreate(name="generate_claude_md", description="寫 plugin CLAUDE.md 列出所有組件")
-TaskCreate(name="sync_marketplace_json", description="加入 marketplace.json 的 plugins 陣列")
-TaskCreate(name="commit_push", description="git add + commit + push marketplace repo")
-TaskCreate(name="install_plugin", description="claude plugin install {name}@marketplace")
-TaskCreate(name="create_github_issue", description="（可選）建追蹤 issue 紀錄這個 plugin 的 roadmap")
+Codex plan/task tracker add-item(name="parse_arguments", description="解析 the arguments supplied with the skill invocation 決定 New/Convert mode")
+Codex plan/task tracker add-item(name="gather_info", description="ask the user directly and wait for the answer 蒐集 plugin name / description / category / skills")
+Codex plan/task tracker add-item(name="locate_marketplace", description="找到 plugin marketplace repo（psychquant 或 local）")
+Codex plan/task tracker add-item(name="create_directory_structure", description="mkdir plugins/{name}/{.claude-plugin,skills,...}")
+Codex plan/task tracker add-item(name="create_plugin_json", description="寫 .claude-plugin/plugin.json")
+Codex plan/task tracker add-item(name="create_or_convert_skills", description="New: 建空 skills / Convert: 從 .claude/skills 轉換")
+Codex plan/task tracker add-item(name="generate_claude_md", description="寫 plugin CLAUDE.md 列出所有組件")
+Codex plan/task tracker add-item(name="sync_marketplace_json", description="加入 marketplace.json 的 plugins 陣列")
+Codex plan/task tracker add-item(name="commit_push", description="git add + commit + push marketplace repo")
+Codex plan/task tracker add-item(name="install_plugin", description="claude plugin install {name}@marketplace")
+Codex plan/task tracker add-item(name="create_github_issue", description="（可選）建追蹤 issue 紀錄這個 plugin 的 roadmap")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ### Step 0.5: Parse Arguments
 
 ```
-$ARGUMENTS 格式：
+the arguments supplied with the skill invocation 格式：
 - "my-plugin" → New mode
 - "convert codex-review" → Convert mode（從 .claude/skills/codex-review 轉換）
 - "convert codex-review issue" → Convert mode（合併多個 skill 成一個 plugin）
 ```
 
-### Step 1: Gather Info (AskUserQuestion)
+### Step 1: Gather Info (ask the user directly and wait for the answer)
 
 問以下問題（缺的才問）：
 
@@ -115,7 +115,7 @@ allowed-tools:
   - Write
   - Edit
   - Bash
-  - AskUserQuestion
+  - ask the user directly and wait for the answer
 ---
 
 # {Skill Title}

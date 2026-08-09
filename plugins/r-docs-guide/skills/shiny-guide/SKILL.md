@@ -17,7 +17,7 @@ When the user builds or debugs Shiny applications.
 
 ### Step 1: Identify the topic
 
-The user's query: $ARGUMENTS
+The user's query: the arguments supplied with the skill invocation
 
 ### Step 2: WebFetch from the correct source
 

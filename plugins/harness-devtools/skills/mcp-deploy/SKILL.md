@@ -21,19 +21,19 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list：
 
 ```
-TaskCreate(name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 識別語言 + 讀當前版本 + 確認新版本號")
-TaskCreate(name="compile_binary", description="Phase 1: 編譯（Swift/Python/TS），Swift 要做 universal binary + codesign")
-TaskCreate(name="update_version_and_package", description="Phase 2: manifest.json + CHANGELOG + README + 打包 .mcpb + 驗證格式")
-TaskCreate(name="publish_to_github", description="Phase 3: git commit/push + gh release create + curl upload assets（大 binary 必須 curl）")
-TaskCreate(name="verify_binary_consistency", description="Phase 3.5 (Swift only)：hash 比對 + 架構確認")
-TaskCreate(name="publish_plugin", description="Phase 4 (可選)：發布為 Claude Code Plugin，更新 marketplace.json + cache 同步")
-TaskCreate(name="report_completion", description="Phase 5: 輸出版本資訊、Release URL、下一步提示")
+Codex plan/task tracker add-item(name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 識別語言 + 讀當前版本 + 確認新版本號")
+Codex plan/task tracker add-item(name="compile_binary", description="Phase 1: 編譯（Swift/Python/TS），Swift 要做 universal binary + codesign")
+Codex plan/task tracker add-item(name="update_version_and_package", description="Phase 2: manifest.json + CHANGELOG + README + 打包 .mcpb + 驗證格式")
+Codex plan/task tracker add-item(name="publish_to_github", description="Phase 3: git commit/push + gh release create + curl upload assets（大 binary 必須 curl）")
+Codex plan/task tracker add-item(name="verify_binary_consistency", description="Phase 3.5 (Swift only)：hash 比對 + 架構確認")
+Codex plan/task tracker add-item(name="publish_plugin", description="Phase 4 (可選)：發布為 Claude Code Plugin，更新 marketplace.json + cache 同步")
+Codex plan/task tracker add-item(name="report_completion", description="Phase 5: 輸出版本資訊、Release URL、下一步提示")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：mcp-deploy 有 5+ phases、每個 phase 有多個 step（總共 ~30 sub-steps），沒 task list 很容易漏步——特別是 Phase 3.5 binary consistency check 和 Phase 4 Phase 4 的 plugin sync（兩者都是 silent failure 的常見點）。
 
@@ -74,7 +74,7 @@ cat mcpb/manifest.json | grep '"version"'
 ### Step 4: 確認版本號
 
 如果提供了 `$1`，使用該版本號。
-否則使用 AskUserQuestion 詢問新版本號。
+否則使用 ask the user directly and wait for the answer 詢問新版本號。
 
 **版本號規則**（Semantic Versioning）：
 - `MAJOR.MINOR.PATCH`
@@ -243,7 +243,7 @@ chmod +x mcpb/server/run.sh
 - 修復描述
 ```
 
-使用 AskUserQuestion 詢問這個版本的變更摘要。
+使用 ask the user directly and wait for the answer 詢問這個版本的變更摘要。
 
 ### Step 4: 更新 README.md 版本歷史
 
@@ -276,7 +276,7 @@ chmod +x mcpb/server/run.sh
 
 如果此版本新增了重要功能或 breaking change，除了 Version History 表格外，還需更新 README 中的功能說明。
 
-使用 AskUserQuestion 確認：
+使用 ask the user directly and wait for the answer 確認：
 > 這個版本有需要更新 README 功能文檔的重大變更嗎？
 > - 是（新增工具參數 / response format 變更 / 新功能）
 > - 否（只是 bug fix 或小改動，Version History 就夠了）
@@ -363,7 +363,7 @@ HOMEPAGE=$(gh repo view --json homepageUrl -q .homepageUrl)
 發現問題時，詢問使用者要不要順手 `gh repo edit` 更新：
 
 ```bash
-AskUserQuestion "Repo metadata 和 README 不一致，要順便更新嗎？"
+ask the user directly and wait for the answer "Repo metadata 和 README 不一致，要順便更新嗎？"
   - 是，現在更新（我提供新 description + topics 草案）
   - 否，deploy 後手動處理
   - Dry run 看草案再決定
@@ -471,7 +471,7 @@ git push origin main
 
 ### Step 4: 建立 GitHub Release
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 1. Release 標題（預設：`v{version}`）
 2. Release 說明（可從 CHANGELOG.md 複製）
 
@@ -584,7 +584,7 @@ gh repo edit {owner}/{repo} --description "{updated-description}"
 
 ### Step 5: 本地安裝（可選）
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 > 是否要將 binary 安裝到 ~/bin？（如果使用 plugin wrapper 的自動下載機制，可以跳過）
 
 如果選擇「是」：
@@ -643,7 +643,7 @@ lipo -info ~/bin/$BINARY_NAME
 
 ## Phase 4: 發布為 Claude Code Plugin（可選）
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 > 是否要同時發布為 Claude Code Plugin？
 
 如果選擇「否」，跳到 Phase 5。
@@ -667,7 +667,7 @@ PLUGIN_DIR="$PLUGINS_REPO/plugins/{project-name}"
 MARKETPLACE_JSON="$PLUGINS_REPO/.claude-plugin/marketplace.json"
 ```
 
-**如果 `PLUGINS_REPO` 找不到**，使用 AskUserQuestion 詢問 plugins marketplace repo 的本地路徑。
+**如果 `PLUGINS_REPO` 找不到**，使用 ask the user directly and wait for the answer 詢問 plugins marketplace repo 的本地路徑。
 
 ### Step 1: 確認 Plugin 目錄存在
 

@@ -58,7 +58,7 @@ echo "Binary: $BINARY_NAME"
 
 ### Step 4: 確認新版本號
 
-如果提供了 `$1`，使用該版本。否則用 AskUserQuestion 詢問，預設 patch bump。
+如果提供了 `$1`，使用該版本。否則用 ask the user directly and wait for the answer 詢問，預設 patch bump。
 
 ---
 
@@ -93,7 +93,7 @@ echo "Binary: $BINARY_NAME"
   - ...
   ```
 
-在沒有 `[Unreleased]` 的情況下，用 AskUserQuestion 詢問變更摘要。
+在沒有 `[Unreleased]` 的情況下，用 ask the user directly and wait for the answer 詢問變更摘要。
 
 ### Step 3: 更新 README.md（如適用）
 

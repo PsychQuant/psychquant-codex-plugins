@@ -2,7 +2,7 @@
 
 > Canonical contract for detection helpers used by `/idd-close` Step 6.5 (Distribution Sync chain) and any future skill that needs to know whether a repo ships its changes to a user-facing distribution channel.
 
-**Source**: `idd-close-distribution-sync` change for issue #45 — close-tier checkpoint that complements `che-claude-config/rules/common-release-flow.md` (release-tier).
+**Source**: `idd-close-distribution-sync` change for issue #45 — close-tier checkpoint that complements the coordinator's release-flow policy (release-tier).
 
 ## Purpose
 
@@ -220,7 +220,7 @@ When `infer_distribution_type` returns `plugin+mcp` or `plugin+cli`, **chain BOT
 
 **Rationale (v1)**: ordering binary-first is correctness-safe regardless of whether `plugin-update` cascades. If cascade exists (per `common-plugins.md` claim), calling binary-deploy first means `plugin-update`'s Phase 1.5 detection sees the already-bumped binary and skips its own cascade prompt (idempotent). If cascade doesn't exist or has changed, calling both ensures both shells stay in sync — exact anti-pattern #45 was designed to prevent.
 
-**Why not v2 superset rule yet**: the original Plan tier proposed "chain `plugin-update` only" relying on Phase 1.5 cascade per `che-claude-config/rules/common-plugins.md`. PsychQuant/issue-driven-development#66 audit was filed during /idd-plan to verify this claim empirically before relying on it. Until #66 confirms cascade behavior matches doc claim, **v1 default is "chain both" for safety**.
+**Why not v2 superset rule yet**: the original Plan tier proposed "chain `plugin-update` only" relying on a coordinator cascade policy. PsychQuant/issue-driven-development#66 audit was filed during /idd-plan to verify this claim empirically before relying on it. Until #66 confirms cascade behavior matches the policy, **v1 default is "chain both" for safety**.
 
 **Future v2 (post-#66 audit)**: if #66 confirms `plugin-update` v1.11+ Phase 1.5 reliably cascades to `mcp-deploy` / `cli-deploy`, this contract may change to "chain `plugin-update` only" superset rule. v2 contract would document explicit cascade dependency on `plugin-update` v1.11+ and include version check.
 
@@ -278,7 +278,7 @@ If a user's wrapper uses unlisted keyword (e.g. `wget`, `npm install`, `brew ins
 ## Cross-references
 
 - `idd-close/SKILL.md` Step 6.5 — primary consumer of this contract
-- `che-claude-config/rules/common-release-flow.md` — complementary release-tier trigger (post-release marketplace sync)
+- coordinator release-flow policy — complementary release-tier trigger (post-release marketplace sync)
 - `references/ic-r011-checkpoint.md` — canonical 3-option AskUserQuestion pattern that Step 6.5 conforms to
 - `references/config-protocol.md` `find_idd_config` — same walk-up convention used by `is_plugin_marketplace_member`
 - PsychQuant/issue-driven-development#66 — audit of `common-plugins.md` plugin-update Phase 1.5 cascade claim that D3 superset rule depends on

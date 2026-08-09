@@ -39,7 +39,7 @@ description: "對話中出現可長期成立的原則、偏好、經驗法則或
 
 讀 `domains/INDEX.md` 推薦最合適的 domain；本地來源（cwd `axioms/`）的 domain 也納入候選；都不合適 → 提議新 domain 名稱。
 
-### Step 3: 詢問（一題四選，AskUserQuestion）
+### Step 3: 詢問（一題四選，ask the user directly and wait for the answer）
 
 1. **快速記為候選**（預設推薦）— 幾秒鐘，不中斷手上工作
 2. **現在完整 ASBE 化** — 委派 axiom-create（雙層表達 + violations/compliant 範例）

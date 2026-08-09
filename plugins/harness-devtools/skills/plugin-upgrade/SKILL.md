@@ -21,25 +21,25 @@ description: "分析現有 plugin 的結構和能力，找出缺少的組件、�
 
 ### Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="parse_arguments", description="Step 0: 解析 plugin-name 和 --source（若有）")
-TaskCreate(name="locate_plugin", description="Step 1: 找到 marketplace 下的 plugin 目錄")
-TaskCreate(name="scan_structure", description="Step 2: 掃描 skills/agents/rules/hooks/commands/CLAUDE.md")
-TaskCreate(name="check_hook_format", description="Step 3: 驗證 hooks 格式（plugin.json 不該含 hooks）")
-TaskCreate(name="scan_related_projects", description="Step 4: 掃 --source 的 .claude/ 目錄找可匯入資源")
-TaskCreate(name="present_report", description="Step 5: 顯示 upgrade report，列出問題和可匯入清單")
-TaskCreate(name="execute_fixes", description="Step 6: 使用者選擇修復範圍（全部/🔴/逐一/只看報告）")
-TaskCreate(name="fix_hook_format", description="Step 7: 轉換 plugin.json hooks → hooks/hooks.json（若需要）")
-TaskCreate(name="import_rules", description="Step 8: 從 source 匯入 rules")
-TaskCreate(name="import_skills", description="Step 9: 從 source 匯入相關 skills（使用者選）")
-TaskCreate(name="update_claude_md", description="Step 10: 重新生成 CLAUDE.md 反映所有組件")
-TaskCreate(name="version_bump", description="Step 11: 根據變更幅度 bump 版本")
-TaskCreate(name="deploy", description="Step 12: 呼叫 plugin-update（git commit/push + marketplace update）")
+Codex plan/task tracker add-item(name="parse_arguments", description="Step 0: 解析 plugin-name 和 --source（若有）")
+Codex plan/task tracker add-item(name="locate_plugin", description="Step 1: 找到 marketplace 下的 plugin 目錄")
+Codex plan/task tracker add-item(name="scan_structure", description="Step 2: 掃描 skills/agents/rules/hooks/commands/CLAUDE.md")
+Codex plan/task tracker add-item(name="check_hook_format", description="Step 3: 驗證 hooks 格式（plugin.json 不該含 hooks）")
+Codex plan/task tracker add-item(name="scan_related_projects", description="Step 4: 掃 --source 的 .claude/ 目錄找可匯入資源")
+Codex plan/task tracker add-item(name="present_report", description="Step 5: 顯示 upgrade report，列出問題和可匯入清單")
+Codex plan/task tracker add-item(name="execute_fixes", description="Step 6: 使用者選擇修復範圍（全部/🔴/逐一/只看報告）")
+Codex plan/task tracker add-item(name="fix_hook_format", description="Step 7: 轉換 plugin.json hooks → hooks/hooks.json（若需要）")
+Codex plan/task tracker add-item(name="import_rules", description="Step 8: 從 source 匯入 rules")
+Codex plan/task tracker add-item(name="import_skills", description="Step 9: 從 source 匯入相關 skills（使用者選）")
+Codex plan/task tracker add-item(name="update_claude_md", description="Step 10: 重新生成 CLAUDE.md 反映所有組件")
+Codex plan/task tracker add-item(name="version_bump", description="Step 11: 根據變更幅度 bump 版本")
+Codex plan/task tracker add-item(name="deploy", description="Step 12: 呼叫 plugin-update（git commit/push + marketplace update）")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ### Step 0.5: Parse Arguments
 
@@ -175,7 +175,7 @@ cat "$SOURCE_DIR/settings.json" 2>/dev/null
 要自動修復所有問題嗎？
 ```
 
-### Step 6: Execute Fixes (AskUserQuestion)
+### Step 6: Execute Fixes (ask the user directly and wait for the answer)
 
 問用戶：
 1. 修復所有問題（推薦）
@@ -231,7 +231,7 @@ done
 ### Step 9: Import Skills from Source
 
 只匯入與 plugin 功能相關的 skills（不是全部）。
-用 AskUserQuestion 讓用戶選擇要匯入哪些。
+用 ask the user directly and wait for the answer 讓用戶選擇要匯入哪些。
 
 ```bash
 mkdir -p "$PLUGIN_DIR/skills"

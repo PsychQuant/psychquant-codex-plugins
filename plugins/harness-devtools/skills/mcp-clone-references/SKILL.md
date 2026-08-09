@@ -22,18 +22,18 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="detect_project", description="Phase 0: 確認 MCP 專案 + 推斷搜尋關鍵字")
-TaskCreate(name="search_competitors", description="Phase 1: GitHub 搜尋 + 補充搜尋 + 讓使用者選")
-TaskCreate(name="setup_references_folder", description="Phase 2: 建 references/ + .gitignore")
-TaskCreate(name="clone_selected_repos", description="Phase 3: 逐一 clone + 驗證")
-TaskCreate(name="competitor_analysis", description="Phase 4 (可選): 分析競品")
-TaskCreate(name="report", description="Phase 5: 完成報告")
+Codex plan/task tracker add-item(name="detect_project", description="Phase 0: 確認 MCP 專案 + 推斷搜尋關鍵字")
+Codex plan/task tracker add-item(name="search_competitors", description="Phase 1: GitHub 搜尋 + 補充搜尋 + 讓使用者選")
+Codex plan/task tracker add-item(name="setup_references_folder", description="Phase 2: 建 references/ + .gitignore")
+Codex plan/task tracker add-item(name="clone_selected_repos", description="Phase 3: 逐一 clone + 驗證")
+Codex plan/task tracker add-item(name="competitor_analysis", description="Phase 4 (可選): 分析競品")
+Codex plan/task tracker add-item(name="report", description="Phase 5: 完成報告")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -105,7 +105,7 @@ gh search repos "{keyword} model context protocol" --sort stars --limit 10 ...
 請選擇要 clone 的 repos（輸入編號，用逗號分隔，例如 `1,2,4`）：
 ```
 
-使用 `AskUserQuestion` 讓使用者選擇。
+使用 `ask the user directly and wait for the answer` 讓使用者選擇。
 
 **排除自己的 repo**：如果搜尋結果包含當前專案，自動排除。
 
@@ -165,7 +165,7 @@ ls -la references/
 
 ### 詢問使用者是否要執行分析
 
-使用 `AskUserQuestion` 詢問：
+使用 `ask the user directly and wait for the answer` 詢問：
 
 > 已 clone {N} 個 repos。要執行自動競品分析嗎？
 > - 是，分析所有 repos
@@ -216,7 +216,7 @@ done
 ```bash
 # 先確認
 echo "將刪除 references/ 下所有 clone 的 repos"
-# AskUserQuestion 確認
+# ask the user directly and wait for the answer 確認
 rm -rf references/*/
 # 保留 .gitignore
 ```

@@ -17,7 +17,7 @@ When the user needs to find the right R package for a task, or wants to explore 
 
 ### Step 1: Identify the domain or task
 
-The user's query: $ARGUMENTS
+The user's query: the arguments supplied with the skill invocation
 
 ### Step 2: WebFetch relevant sources
 

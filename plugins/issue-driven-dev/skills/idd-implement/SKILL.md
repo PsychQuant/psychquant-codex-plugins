@@ -50,24 +50,24 @@ description: "按照 diagnosis 的策略實作，嚴格控制 scope。 只改 is
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 stage-level todo list(與 Step 2.5 的 per-Strategy-item TaskList 不同層):
+**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 stage-level todo list(與 Step 2.5 的 per-Strategy-item TaskList 不同層):
 
 ```
-TaskCreate(name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
-TaskCreate(name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy")
-TaskCreate(name="check_attachments", description="確認 .claude/.idd/attachments/issue-NNN/ 存在且 _manifest.json 涵蓋當下 issue attachment list;偵測新增 attachment 補 fetch。manifest 缺漏 → 警告並引導使用者重跑 idd-diagnose,不 auto-repair。依 rules/process-attachments.md。")
-TaskCreate(name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan 並 comment 到 issue")
-TaskCreate(name="bootstrap_strategy_tasklist", description="Step 2.5: Simple complexity → 為每個 - [ ] bullet 建 TaskCreate; SDD → 跳過(spectra-apply 管)")
-TaskCreate(name="execute_tdd_loop", description="Step 3: pre-flight superpowers（check-plugin-presence.sh 三參數，缺席 fail-fast）→ 對每個 strategy item invoke superpowers:test-driven-development 完成 TDD 執行 → commit (#NNN) → TaskUpdate completed（#209 delegation）")
-TaskCreate(name="scope_guard", description="實作中發現不相關問題 → 開新 issue,不混入本 #NNN")
-TaskCreate(name="sync_checklist_and_summary", description="Step 5: 把最終 checklist 狀態寫回 Implementation Complete comment")
-TaskCreate(name="open_pr_if_pr_path", description="Phase 5.5: PR path 才執行 — git push + gh pr create with Refs #NNN body")
-TaskCreate(name="sister_bug_sweep", description="Step 5.7: review session log + reproduction trace, identify sister bugs / refactor opportunities / TODOs encountered; AskUserQuestion 3-option per canonical references/ic-r011-checkpoint.md; PATCH Implementation Complete comment with `### Sister Bugs Filed` audit trail (per IC_R011 #526)")
+Codex plan/task tracker add-item(name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
+Codex plan/task tracker add-item(name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy")
+Codex plan/task tracker add-item(name="check_attachments", description="確認 .claude/.idd/attachments/issue-NNN/ 存在且 _manifest.json 涵蓋當下 issue attachment list;偵測新增 attachment 補 fetch。manifest 缺漏 → 警告並引導使用者重跑 idd-diagnose,不 auto-repair。依 rules/process-attachments.md。")
+Codex plan/task tracker add-item(name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan 並 comment 到 issue")
+Codex plan/task tracker add-item(name="bootstrap_strategy_tasklist", description="Step 2.5: Simple complexity → 為每個 - [ ] bullet 建 Codex plan/task tracker add-item; SDD → 跳過(spectra-apply 管)")
+Codex plan/task tracker add-item(name="execute_tdd_loop", description="Step 3: pre-flight superpowers（check-plugin-presence.sh 三參數，缺席 fail-fast）→ 對每個 strategy item invoke superpowers:test-driven-development 完成 TDD 執行 → commit (#NNN) → Codex plan/task tracker update-item completed（#209 delegation）")
+Codex plan/task tracker add-item(name="scope_guard", description="實作中發現不相關問題 → 開新 issue,不混入本 #NNN")
+Codex plan/task tracker add-item(name="sync_checklist_and_summary", description="Step 5: 把最終 checklist 狀態寫回 Implementation Complete comment")
+Codex plan/task tracker add-item(name="open_pr_if_pr_path", description="Phase 5.5: PR path 才執行 — git push + gh pr create with Refs #NNN body")
+Codex plan/task tracker add-item(name="sister_bug_sweep", description="Step 5.7: review session log + reproduction trace, identify sister bugs / refactor opportunities / TODOs encountered; ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH Implementation Complete comment with `### Sister Bugs Filed` audit trail (per IC_R011 #526)")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
-**v2.32.0+ tagging 規則**：若 Implementation Plan / Implementation Complete comment 中要 @-tag reviewer 或 stakeholder，**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → AskUserQuestion fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
+**v2.32.0+ tagging 規則**：若 Implementation Plan / Implementation Complete comment 中要 @-tag reviewer 或 stakeholder，**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → ask the user directly and wait for the answer fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
 
 > **兩層 task 的關係**:
 > - **Stage-level TaskList(此 Step 0)** — 追蹤 idd-implement 本身的 6 個 execution steps
@@ -130,7 +130,7 @@ esac
 3. gh repo view --json isFork    → 若 true,強制 PR path(無法 push 到 upstream)
 4. config.pr_policy = "always"   → PR path
 5. config.pr_policy = "never"    → direct-commit path
-6. config.pr_policy = "ask" / 缺省 → AskUserQuestion(同 conversation 內 cache 答案)
+6. config.pr_policy = "ask" / 缺省 → ask the user directly and wait for the answer(同 conversation 內 cache 答案)
 ```
 
 ```bash
@@ -193,7 +193,7 @@ elif [ "$PR_POLICY" = "always" ]; then
 elif [ "$PR_POLICY" = "never" ]; then
     PATH_CHOICE="no-pr"
 else
-    # ask via AskUserQuestion
+    # ask via ask the user directly and wait for the answer
     PATH_CHOICE=$(ask_user "Open a PR for #$NUMBER?" \
         "PR path (feature branch + push + gh pr create)" \
         "Direct-commit path (commit to current branch, no PR)")
@@ -229,7 +229,7 @@ else
 fi
 ```
 
-If branch already exists from a prior aborted run: AskUserQuestion (checkout / `${EXPECTED}-2` suffix / abort).
+If branch already exists from a prior aborted run: ask the user directly and wait for the answer (checkout / `${EXPECTED}-2` suffix / abort).
 
 > **Concurrent-session isolation (#947)**: the `abort` branch above is the floor — it refuses rather than yanking when the tree is on another branch. **Prefer an isolated `git worktree`** for PR-path branch acquisition so concurrent `/idd` sessions never share one tree (set `CWD` to the worktree; the existing `git -C "$CWD"` plumbing routes the rest of the flow). And **never** manually `git stash` / `git checkout` a shared tree that may hold another session's WIP to "make room" — that is the silent-data-loss path reproduced in #941↔#942 (the yank was an agentic manual action, not this documented flow). Full rule: [`references/pr-flow.md`](../../references/pr-flow.md) → "Concurrent-session isolation". **Single canonical mechanism（#169 統一）**: `scripts/idd-worktree.sh create <N>`（issue-keyed `.claude/worktrees/idd-<N>/`, gitignored, `create`/`cleanup`/`list` + `idd-close` auto-GC）— pr-flow 的 snippet 已改呼叫同一 helper，兩處不再是「different ergonomic tiers」而是同一入口；見 [`references/worktree-isolation.md`](../../references/worktree-isolation.md) (#167/#169)。
 
@@ -361,7 +361,7 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
 | Canonical tier | 行為 |
 |-----------|------|
 | `Simple` | ✅ 本 step 啟動 TaskList 追蹤每個 checklist item |
-| `Plan` (含 `Plan via Layer V`) | ✅ 同 Simple — TaskList 啟動。**注意**：使用者通常透過 `/idd-plan #NNN` 呼叫進來，approval gate 已在 idd-plan 處理完，本 skill 直接走 TDD loop。若使用者直接呼叫 `/idd-implement` 而 Complexity=Plan，**先提示**「Complexity 判定為 Plan，建議改走 `/idd-plan #NNN` 進入 approval gate；繼續直接 implement 等於跳過 Plan tier 的 deliberation 價值」並用 AskUserQuestion 確認 continue/abort。`Plan via Layer V` 同樣行為(routing 一致),只是 verdict 標記提示這是 Layer V 觸發 |
+| `Plan` (含 `Plan via Layer V`) | ✅ 同 Simple — TaskList 啟動。**注意**：使用者通常透過 `/idd-plan #NNN` 呼叫進來，approval gate 已在 idd-plan 處理完，本 skill 直接走 TDD loop。若使用者直接呼叫 `/idd-implement` 而 Complexity=Plan，**先提示**「Complexity 判定為 Plan，建議改走 `/idd-plan #NNN` 進入 approval gate；繼續直接 implement 等於跳過 Plan tier 的 deliberation 價值」並用 ask the user directly and wait for the answer 確認 continue/abort。`Plan via Layer V` 同樣行為(routing 一致),只是 verdict 標記提示這是 Layer V 觸發 |
 | `Spectra` | ⏭ 跳過本 step（由 `spectra-apply` 管 `openspec/changes/<name>/tasks.md`）|
 | `SDD-warranted` (legacy alias) | ⏭ 跳過本 step — 視同 `Spectra` 處理（v2.36.0+ backward compat）|
 | _(missing / unclear)_ | ✅ 預設當 Simple，啟動 TaskList（保守作法）|
@@ -369,8 +369,8 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
 **Simple / Plan case 執行**：
 
 1. 從 Implementation Plan（Step 2 剛 comment 的）擷取每個 `- [ ]` bullet 當 task subject
-2. 對每個 bullet 呼叫 `TaskCreate`，subject 用 bullet 第一行、description 用完整 bullet（含子項）
-3. 保留 task IDs 的映射表（`bullet_index → task_id`），之後用來 `TaskUpdate`
+2. 對每個 bullet 呼叫 `Codex plan/task tracker add-item`，subject 用 bullet 第一行、description 用完整 bullet（含子項）
+3. 保留 task IDs 的映射表（`bullet_index → task_id`），之後用來 `Codex plan/task tracker update-item`
 
 > **為什麼用 harness-level TaskList 而不是只靠 comment checkbox?**
 > Comment checkbox 是**紀錄**，TaskList 是**即時狀態**。TaskList 讓進度在 UI 可視化、session 中斷不會丟狀態、完成一項就打勾。兩者並存：TaskList 是工作中的 source of truth，`## Implementation Complete` comment 是工作後的不可變紀錄。
@@ -390,7 +390,7 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
 
 每個變更項依序執行：
 
-0. **TaskUpdate → `in_progress`**（開始做這一項之前）
+0. **Codex plan/task tracker update-item → `in_progress`**（開始做這一項之前）
 
 1. **TDD 執行 = `superpowers:test-driven-development`（canonical process source）**
 
@@ -416,13 +416,13 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
    git commit -m "fix: {description} (#NNN)"
    ```
 
-3. **TaskUpdate → `completed`**（確認該項真的做完了才打勾）
+3. **Codex plan/task tracker update-item → `completed`**（確認該項真的做完了才打勾）
 
 **鐵律**：
 
 - 測試還在 red → 不能 `completed`
 - 只改了一半、等使用者確認 → 維持 `in_progress`
-- 完全不做了（scope 調整、won't fix）→ 用 `TaskUpdate` 改 subject 加 `[SKIP]` 前綴，維持 `pending` 或改 `deleted`；之後在 `## Implementation Complete` comment 裡寫成 `- [~]` 或 `- [-]`（見 CLAUDE.md Checklist Conventions）
+- 完全不做了（scope 調整、won't fix）→ 用 `Codex plan/task tracker update-item` 改 subject 加 `[SKIP]` 前綴，維持 `pending` 或改 `deleted`；之後在 `## Implementation Complete` comment 裡寫成 `- [~]` 或 `- [-]`（見 CLAUDE.md Checklist Conventions）
 
 ### Step 4: Scope 守衛
 

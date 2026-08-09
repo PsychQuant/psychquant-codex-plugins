@@ -1,6 +1,6 @@
 ---
 name: mcp-upgrade
-description: "Use only when the user explicitly asks to run mcp-upgrade or perform its named state-changing action; never trigger automatically. 分析既有 MCP Server 專案並提出升級建議，四個維度：依賴套件版本、MCP protocol 版本、專案結構、可加的新功能。彙整成報告後用 AskUserQuestion 讓你挑選，**核可的項目才動手改**（編輯 Package.swift、跑 swift package update / npm update / pip install --upgrade 等）。可用 focus-area 參數聚焦單一面向。 依賴版本與 protocol 版本是兩件事：前者是函式庫（swift-sdk 0.12.0），後者是 spec 本身（YYYY-MM-DD），升一個不保證升另一個。protocol 版本一律現查官方文檔，不寫死在 skill 裡。 與鄰近 skill 的分工：想看別人怎麼實作再決定要不要抄，用 mcp-clone（已知 repo）或 mcp-clone-references（要先搜尋）；本 skill 不建新專案（用 mcp-new-app）、不發布（用 mcp-deploy）。"
+description: "Use only when the user explicitly asks to run mcp-upgrade or perform its named state-changing action; never trigger automatically. 分析既有 MCP Server 專案並提出升級建議，四個維度：依賴套件版本、MCP protocol 版本、專案結構、可加的新功能。彙整成報告後用 ask the user directly and wait for the answer 讓你挑選，**核可的項目才動手改**（編輯 Package.swift、跑 swift package update / npm update / pip install --upgrade 等）。可用 focus-area 參數聚焦單一面向。 依賴版本與 protocol 版本是兩件事：前者是函式庫（swift-sdk 0.12.0），後者是 spec 本身（YYYY-MM-DD），升一個不保證升另一個。protocol 版本一律現查官方文檔，不寫死在 skill 裡。 與鄰近 skill 的分工：想看別人怎麼實作再決定要不要抄，用 mcp-clone（已知 repo）或 mcp-clone-references（要先搜尋）；本 skill 不建新專案（用 mcp-new-app）、不發布（用 mcp-deploy）。"
 ---
 
 # MCP Upgrade - 專案升級建議
@@ -26,19 +26,19 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="project_analysis", description="Phase 0: 確認專案位置 + 識別語言/框架 + 收集資訊")
-TaskCreate(name="dependency_analysis", description="Phase 1: 依賴分析（過時、安全漏洞、版本差距）")
-TaskCreate(name="protocol_version_check", description="Phase 1.5: MCP protocol 版本檢查（語言無關）——現查官方 current 版本、偵測專案宣告（硬編碼 / 靠 SDK / 未宣告）、跨 breaking change 時列出四個必要項")
-TaskCreate(name="structure_analysis", description="Phase 2: 目錄結構 + 程式碼品質 + Binary 一致性（Swift only）")
-TaskCreate(name="feature_analysis", description="Phase 3: 現有工具 + API 能力對比 + 建議新功能")
-TaskCreate(name="generate_upgrade_report", description="Phase 4: 彙整報告，列出所有建議 + 優先級")
-TaskCreate(name="await_approval_and_execute", description="Phase 5: AskUserQuestion 讓使用者挑選後執行")
+Codex plan/task tracker add-item(name="project_analysis", description="Phase 0: 確認專案位置 + 識別語言/框架 + 收集資訊")
+Codex plan/task tracker add-item(name="dependency_analysis", description="Phase 1: 依賴分析（過時、安全漏洞、版本差距）")
+Codex plan/task tracker add-item(name="protocol_version_check", description="Phase 1.5: MCP protocol 版本檢查（語言無關）——現查官方 current 版本、偵測專案宣告（硬編碼 / 靠 SDK / 未宣告）、跨 breaking change 時列出四個必要項")
+Codex plan/task tracker add-item(name="structure_analysis", description="Phase 2: 目錄結構 + 程式碼品質 + Binary 一致性（Swift only）")
+Codex plan/task tracker add-item(name="feature_analysis", description="Phase 3: 現有工具 + API 能力對比 + 建議新功能")
+Codex plan/task tracker add-item(name="generate_upgrade_report", description="Phase 4: 彙整報告，列出所有建議 + 優先級")
+Codex plan/task tracker add-item(name="await_approval_and_execute", description="Phase 5: ask the user directly and wait for the answer 讓使用者挑選後執行")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -501,7 +501,7 @@ up-to-date 或未宣告（完全靠 SDK）時，本段只留一行結論，不�
 
 ### Step 1: 詢問用戶
 
-使用 AskUserQuestion 詢問要執行哪些項目：
+使用 ask the user directly and wait for the answer 詢問要執行哪些項目：
 
 **選項**：
 - [ ] 更新依賴
@@ -567,7 +567,7 @@ npm run build
 
 ### Step 4: 串接部署（可選）
 
-如果有執行任何升級項目，使用 AskUserQuestion 詢問：
+如果有執行任何升級項目，使用 ask the user directly and wait for the answer 詢問：
 
 > 升級完成！是否要繼續部署新版本？
 
@@ -576,7 +576,7 @@ npm run build
 - **否，稍後部署** - 結束 upgrade 流程
 
 如果選擇「是」：
-1. 使用 AskUserQuestion 詢問新版本號（建議根據變更類型：功能 → MINOR+1，修復 → PATCH+1）
+1. 使用 ask the user directly and wait for the answer 詢問新版本號（建議根據變更類型：功能 → MINOR+1，修復 → PATCH+1）
 2. 呼叫 Skill tool 執行 `mcp-deploy {version}`
 
 ```

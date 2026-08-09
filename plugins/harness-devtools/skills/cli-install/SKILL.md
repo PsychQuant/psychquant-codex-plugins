@@ -16,7 +16,7 @@ description: "從 GitHub Release 下載 CLI binary 安裝到 ~/bin/，含 chmod 
 
 ## Phase 0: 解析參數
 
-如果沒有提供 repo，用 AskUserQuestion 詢問。
+如果沒有提供 repo，用 ask the user directly and wait for the answer 詢問。
 
 ```bash
 REPO="{owner/repo}"
@@ -47,7 +47,7 @@ echo "$RELEASE_INFO" | grep '"name"' | head -10
 ```
 
 找到 binary asset（排除 `.mcpb`、`.zip`、`.tar.gz`）。
-如果有多個 binary，用 AskUserQuestion 讓使用者選。
+如果有多個 binary，用 ask the user directly and wait for the answer 讓使用者選。
 
 ---
 

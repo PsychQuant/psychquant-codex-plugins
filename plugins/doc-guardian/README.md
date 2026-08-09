@@ -140,3 +140,7 @@ echo '{"enabled": false}' > .claude/doc-guardian.json
 ## License
 
 MIT
+
+## Codex hook limitations
+
+Codex does not automatically run Claude hooks. Before completion, follow `skills/doc-guardian-preflight/SKILL.md` manually. That preflight is the Codex replacement for the source `hooks/hooks.json` document checks.

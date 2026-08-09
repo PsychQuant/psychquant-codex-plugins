@@ -81,29 +81,29 @@ Fork 有兩種相反的使用情境：
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
+**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
 
 ```
-TaskCreate(name="detect_target_repo", description="Step 0.5: 解析 target — --target flag → walked-up config → predicate pre-resolve → fork/third-party detection (順序: fork E2 → third-party E-TP → E1)")
-TaskCreate(name="read_source", description="讀取來源(docx → mcp__che-word-mcp 讀文字 + 列圖片)")
-TaskCreate(name="seed_from_discussion", description="Step 1.7 (v2.95+, #221): 僅當 --from-discussion <url|number> — GraphQL 讀 discussion（含 node id）→ 以 ## Provenance（URL + author + opening post verbatim blockquote）seed 草稿 body → 走正常 pipeline；建案後 back-reference 回文 draft-and-confirm（unattended = draft-only 絕不 post，印於 Step 5 report）")
-TaskCreate(name="gather_info", description="Step 2: 蒐集 title / type / priority / description")
-TaskCreate(name="reresolve_target", description="Step 2.5: 用 title/labels 重評 content predicates,若新匹配 != tentative_default 則問使用者要不要切")
-TaskCreate(name="resolve_mentions", description="若有 --mention 或 description 含 @xxx，強制走 rules/tagging-collaborators.md 協定（v2.32.0+）")
-TaskCreate(name="privacy_scrub_gate", description="Step 0.6: 依 repo visibility 解析 $SCRUB_LEVEL (third-party=enforce / own-public=warn / private=light)；每次 egress 前對 drafted body 跑 rules/privacy-scrubbing.md 的 LLM 語意自審，並一律經 scripts/gh-egress.sh --scrub-attested 派送（不直接 gh issue，#202）")
-TaskCreate(name="create_issue", description="Step 3: gh issue create — Single mode / Group mode / Bundle mode(--parent / --blocked-by / --bundle-mode,見 Step 3.B),body 含已驗證的 @login；經 scripts/gh-egress.sh 派送（#202），有 mention 時帶 --mention-attested <resolved-logins>（#117 mention net；未帶會被 refuse）")
-TaskCreate(name="resolve_parent_link", description="Step 3.B: 若 --parent <N> set,驗證 #N 在 target repo + idempotent PATCH parent body task list(見 references/bundle-flags.md § Edit Algorithm)")
-TaskCreate(name="apply_blocked_by", description="Step 3.B: 若 --blocked-by <M>[,...] set,三層 fallback chain — body blockquote(unconditional)+ GraphQL addBlockedByDependency(嘗試)+ parent annotation(若 --parent co-used)")
-TaskCreate(name="orchestrate_bundle_mode", description="Step 3.B: 若 --bundle-mode <ordered|unordered> set,建 epic + N children + 自動套用 --parent + (ordered 時)Blocked-by 鏈;與 group 模式互斥")
-TaskCreate(name="attach_images", description="上傳圖片到 attachments release 並編輯 issue body 嵌入(若有)")
-TaskCreate(name="create_milestone", description="來源為文件時自動建立 milestone 並指派(見 Step 4.5)")
-TaskCreate(name="clarity_surface", description="Step 4.6: delegate to /idd-clarify $NEW_ISSUE_NUMBER per IC clarity axis (skip in --multi-finding mode); failure → emit 'deferred' placeholder block + continue to Step 4.7 (per #135 v4 composable primitive design)")
-TaskCreate(name="linked_context_sister_sweep", description="Step 4.7: scan body draft + linked attachments + recent session conversation for sibling-concern markers (also / additionally / 另外 / 順便 / etc); if hits AskUserQuestion 3-option per canonical references/ic-r011-checkpoint.md; PATCH just-created issue body with `### Linked-Context Siblings Filed` audit trail (advisory, non-blocking, per IC_R011 #529)")
-TaskCreate(name="tag_baseline", description="Step 3.6 (#85): if config auto_tag.enabled (default on), tag idd-{N}-baseline at the local default-branch HEAD (rollback anchor) + git push push_remote. Idempotent (tag exists → skip + note); graceful-skip on push failure (never abort). Skip when auto_tag.enabled=false.")
-TaskCreate(name="report_and_stop", description="回報 issue number/URL(group 模式列全部 + cross-link),停下等使用者決定下一步")
+Codex plan/task tracker add-item(name="detect_target_repo", description="Step 0.5: 解析 target — --target flag → walked-up config → predicate pre-resolve → fork/third-party detection (順序: fork E2 → third-party E-TP → E1)")
+Codex plan/task tracker add-item(name="read_source", description="讀取來源(docx → mcp__che-word-mcp 讀文字 + 列圖片)")
+Codex plan/task tracker add-item(name="seed_from_discussion", description="Step 1.7 (v2.95+, #221): 僅當 --from-discussion <url|number> — GraphQL 讀 discussion（含 node id）→ 以 ## Provenance（URL + author + opening post verbatim blockquote）seed 草稿 body → 走正常 pipeline；建案後 back-reference 回文 draft-and-confirm（unattended = draft-only 絕不 post，印於 Step 5 report）")
+Codex plan/task tracker add-item(name="gather_info", description="Step 2: 蒐集 title / type / priority / description")
+Codex plan/task tracker add-item(name="reresolve_target", description="Step 2.5: 用 title/labels 重評 content predicates,若新匹配 != tentative_default 則問使用者要不要切")
+Codex plan/task tracker add-item(name="resolve_mentions", description="若有 --mention 或 description 含 @xxx，強制走 rules/tagging-collaborators.md 協定（v2.32.0+）")
+Codex plan/task tracker add-item(name="privacy_scrub_gate", description="Step 0.6: 依 repo visibility 解析 $SCRUB_LEVEL (third-party=enforce / own-public=warn / private=light)；每次 egress 前對 drafted body 跑 rules/privacy-scrubbing.md 的 LLM 語意自審，並一律經 scripts/gh-egress.sh --scrub-attested 派送（不直接 gh issue，#202）")
+Codex plan/task tracker add-item(name="create_issue", description="Step 3: gh issue create — Single mode / Group mode / Bundle mode(--parent / --blocked-by / --bundle-mode,見 Step 3.B),body 含已驗證的 @login；經 scripts/gh-egress.sh 派送（#202），有 mention 時帶 --mention-attested <resolved-logins>（#117 mention net；未帶會被 refuse）")
+Codex plan/task tracker add-item(name="resolve_parent_link", description="Step 3.B: 若 --parent <N> set,驗證 #N 在 target repo + idempotent PATCH parent body task list(見 references/bundle-flags.md § Edit Algorithm)")
+Codex plan/task tracker add-item(name="apply_blocked_by", description="Step 3.B: 若 --blocked-by <M>[,...] set,三層 fallback chain — body blockquote(unconditional)+ GraphQL addBlockedByDependency(嘗試)+ parent annotation(若 --parent co-used)")
+Codex plan/task tracker add-item(name="orchestrate_bundle_mode", description="Step 3.B: 若 --bundle-mode <ordered|unordered> set,建 epic + N children + 自動套用 --parent + (ordered 時)Blocked-by 鏈;與 group 模式互斥")
+Codex plan/task tracker add-item(name="attach_images", description="上傳圖片到 attachments release 並編輯 issue body 嵌入(若有)")
+Codex plan/task tracker add-item(name="create_milestone", description="來源為文件時自動建立 milestone 並指派(見 Step 4.5)")
+Codex plan/task tracker add-item(name="clarity_surface", description="Step 4.6: delegate to /idd-clarify $NEW_ISSUE_NUMBER per IC clarity axis (skip in --multi-finding mode); failure → emit 'deferred' placeholder block + continue to Step 4.7 (per #135 v4 composable primitive design)")
+Codex plan/task tracker add-item(name="linked_context_sister_sweep", description="Step 4.7: scan body draft + linked attachments + recent session conversation for sibling-concern markers (also / additionally / 另外 / 順便 / etc); if hits ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH just-created issue body with `### Linked-Context Siblings Filed` audit trail (advisory, non-blocking, per IC_R011 #529)")
+Codex plan/task tracker add-item(name="tag_baseline", description="Step 3.6 (#85): if config auto_tag.enabled (default on), tag idd-{N}-baseline at the local default-branch HEAD (rollback anchor) + git push push_remote. Idempotent (tag exists → skip + note); graceful-skip on push failure (never abort). Skip when auto_tag.enabled=false.")
+Codex plan/task tracker add-item(name="report_and_stop", description="回報 issue number/URL(group 模式列全部 + cross-link),停下等使用者決定下一步")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。中途若發現要分更多 sub-tasks(例如批次建 10+ issues),用 `TaskCreate` 補加。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。中途若發現要分更多 sub-tasks(例如批次建 10+ issues),用 `Codex plan/task tracker add-item` 補加。
 
 **為什麼**:確保文件來源等多要點情境,「建 issue」→「建 milestone」→「上傳圖片」→「指派 issues」等步驟不會漏掉。歷史上看到「建完 issue 忘了建 milestone」的錯誤(見 idd-issue 2.18.0 之前的 5 個 source-file labels 全部沒 milestone 的 incident)。
 
@@ -181,7 +181,7 @@ tentative_default =
 當 walked-up config 有 `candidates` 或 `groups` 且 `ask_each_time: true`:
 
 ```
-AskUserQuestion 列出每個 candidate 和 group 的 label,讓使用者選
+ask the user directly and wait for the answer 列出每個 candidate 和 group 的 label,讓使用者選
 - preselect = Step 0.5.C 算出的 tentative_default
 - 顯示「(auto-matched by predicate)」標籤在被 predicate 命中的選項旁邊
 ```
@@ -224,7 +224,7 @@ fi
 
 **解析順序（決策,first match wins）:E2 fork → E-TP third-party → E1。** fork 也是別人 upstream,但有自己的語意,必須**先判**,否則 third-party 會把 fork 誤吞 → double-prompt。
 
-**E2. `IS_FORK=true` 且 `UPSTREAM` 存在**（最先判） → **強制使用 `AskUserQuestion` 呈現三選項**：
+**E2. `IS_FORK=true` 且 `UPSTREAM` 存在**（最先判） → **強制使用 `ask the user directly and wait for the answer` 呈現三選項**：
 
 | 選項 | target | 適合情境 |
 |------|--------|---------|
@@ -234,7 +234,7 @@ fi
 
 「Both」模式：等同於建立一個 ad-hoc group(primary=upstream, tracking=origin)。Step 3 會走 group flow。
 
-**E-TP. `IS_FORK=false` 且 `IS_THIRD_PARTY=true`**（clone 別人的 repo、你無 push 權,#192） → **強制使用 `AskUserQuestion` 呈現三選項**：
+**E-TP. `IS_FORK=false` 且 `IS_THIRD_PARTY=true`**（clone 別人的 repo、你無 push 權,#192） → **強制使用 `ask the user directly and wait for the answer` 呈現三選項**：
 
 | 選項 | target | 寫入 |
 |------|--------|------|
@@ -361,16 +361,16 @@ privacy scrubbing 是疊在上面的新語意層。
 |-------------|--------|--------|
 | `.docx` / `.doc` | `mcp__che-word-mcp__get_document_text(source_path)` | `mcp__che-word-mcp__list_images` → `mcp__che-word-mcp__export_image(image_id, output_path)` 逐張存檔 |
 | `.pdf` | `pdftotext` 或 `mcp__che-word-mcp` 開啟（若可） | `pdfimages -all input.pdf prefix` 抽全部嵌入圖 |
-| Telegram chat range | `mcp__plugin_che-telegram-mcp_telegram-all__get_chat_history(chat_id, limit)` 或 `dump_chat_to_markdown` | 列舉 chat 中所有 `[photo]` / `[document]` / `[video]` placeholder → 嘗試 MCP `download_file`（若存在）→ 否則**明列檔名 + 必要請求**讓使用者用 Telegram client 手動存檔到指定路徑後 skill 接手 upload |
-| Apple Mail / 郵件 | `mcp__plugin_che-apple-mail-mcp_mail__get_email(message_id)` | `list_attachments` → `save_attachment(filename, output_path)` |
-| Apple Notes | `mcp__plugin_che-apple-notes-mcp_notes__get_note` | 同上 export 全部 inline 圖 |
+| Telegram chat range | `call the installed MCP server's get_chat_history capability by its runtime-discovered tool name(chat_id, limit)` 或 `dump_chat_to_markdown` | 列舉 chat 中所有 `[photo]` / `[document]` / `[video]` placeholder → 嘗試 MCP `download_file`（若存在）→ 否則**明列檔名 + 必要請求**讓使用者用 Telegram client 手動存檔到指定路徑後 skill 接手 upload |
+| Apple Mail / 郵件 | `call the installed MCP server's get_email capability by its runtime-discovered tool name(message_id)` | `list_attachments` → `save_attachment(filename, output_path)` |
+| Apple Notes | `call the installed MCP server's get_note capability by its runtime-discovered tool name` | 同上 export 全部 inline 圖 |
 | Pasted image (`[Image: source: ~/.claude/image-cache/...]`) | n/a — image-only | **立即** `cp` 到 `/tmp/idd-issue-attachments/issue_pending_XXXXXX.png` (via `mktemp`) 在 *讀到 annotation 的同一 tool turn* — see "Pasted-image immediate-persistence" below (v2.70.0+, #112) |
 | 直接貼文字（無附件） | argument 直接帶文字 | n/a |
 | 混合（文字 + 圖片貼上） | argument 帶文字 + `[Image:...]` annotation | **每張 pasted image 都套用 Pasted-image immediate-persistence**;使用者額外提供的 file path 直接納入 Step 4 上傳清單 |
 
 #### Pasted-image immediate-persistence (v2.70.0+, #112)
 
-**Why this step**: Claude Code's `~/.claude/image-cache/<session-id>/` is per-session + cleared by context compaction / session lifecycle / session-id rollover (continued session under fresh id). Step 1 → Step 4 separation (read annotation in Step 1, upload in Step 4) spans `AskUserQuestion` + Step 2.5/2.6 + Step 3 `gh issue create` + Step 4 upload — easily long enough for the cache to be evicted between turns. When this hits, Step 4's `gh release upload <image-cache-path>` fails because `ls` returns nothing; the user has to re-paste, violating the *spirit* of Step 1's data-preservation hard rule.
+**Why this step**: Claude Code's `~/.claude/image-cache/<session-id>/` is per-session + cleared by context compaction / session lifecycle / session-id rollover (continued session under fresh id). Step 1 → Step 4 separation (read annotation in Step 1, upload in Step 4) spans `ask the user directly and wait for the answer` + Step 2.5/2.6 + Step 3 `gh issue create` + Step 4 upload — easily long enough for the cache to be evicted between turns. When this hits, Step 4's `gh release upload <image-cache-path>` fails because `ls` returns nothing; the user has to re-paste, violating the *spirit* of Step 1's data-preservation hard rule.
 
 **Rule (SHALL)**: when Step 1 encounters a `[Image: source: <path>]` annotation in the prompt, **`cp` the image to a stable staging path within the SAME tool turn** that first sees the annotation. Do NOT defer to Step 4. The staged path joins Step 4's upload list; the original `~/.claude/image-cache/` path is no longer referenced after Step 1.
 
@@ -516,7 +516,7 @@ echo "  3) 全部存好後告訴我「ok」，skill 會接手 upload + 嵌入 is
 3. **Seed 草稿 body**：開頭插入 `## Provenance` 段 — Discussion URL + author + category + **opening post 的 verbatim blockquote**（原文引用紀律：逐行 `>`）；title 預設沿用 discussion title（Step 2 可改）
 4. **正常 pipeline**：其餘照 Step 2 起流程走（type / priority / privacy gate / gh-egress）— seeding 不繞過任何既有 gate
 5. **Back-reference 回文（建案成功後）**：draft 回文 `Filed as <issue-url> — follow-up there.`，**draft-and-confirm**：
-   - **attended**：AskUserQuestion 確認 → 才跑 reference 的 `addDiscussionComment` mutation
+   - **attended**：ask the user directly and wait for the answer 確認 → 才跑 reference 的 `addDiscussionComment` mutation
    - **unattended**：**絕不 auto-post** — 草稿印在 Step 5 report 標 `suggested reply (not posted)`，人事後自行貼
 
 ### Step 2: 蒐集資訊
@@ -527,7 +527,7 @@ echo "  3) 全部存好後告訴我「ok」，skill 會接手 upload + 嵌入 is
 2. **Type** — bug / feature / refactor / docs / meeting（`meeting` = 使用者驅動的審議 / 決策工作，不是 code change — 走專屬的 diagnose Strategy / plan skip-chain / decision→action closing，見 [`rules/sdd-integration.md`](../../rules/sdd-integration.md) 與 idd-diagnose Step 3.5）
 3. **Priority** — P0（立即）/ P1（本週）/ P2（排程）/ P3（有空再做）
 4. **Description** — 問題描述（bug: 重現步驟 + expected + actual；feature: 需求 + 目的；meeting: 議題 + 待決策點）
-5. **Stakeholders（v2.32.0+，可選）** — 若需要在 issue body 中 tag 人，使用 `--mention <login>[,<login>...]` flag 或自然語言（"tag X"）。**任何 @xxx 必走 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定**（gh api → fuzzy match → AskUserQuestion fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。派送時把 resolved logins 帶進 `gh-egress.sh --mention-attested <login1,login2>`（#117 unconditional mention net）；非 mention 的附帶 `@xxx` token 一律 backtick-escape。
+5. **Stakeholders（v2.32.0+，可選）** — 若需要在 issue body 中 tag 人，使用 `--mention <login>[,<login>...]` flag 或自然語言（"tag X"）。**任何 @xxx 必走 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定**（gh api → fuzzy match → ask the user directly and wait for the answer fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。派送時把 resolved logins 帶進 `gh-egress.sh --mention-attested <login1,login2>`（#117 unconditional mention net）；非 mention 的附帶 `@xxx` token 一律 backtick-escape。
    實作：resolution 完成後設 `MENTION_ATTESTED="login1,login2"`（無 mention 時留空 — 模板的 `${MENTION_ATTESTED:+...}` 條件式自動省略 flag）。
 
 #### Step 2.0.5: Title sanitization (v2.46.0+, P9 follow-up of #1)
@@ -588,7 +588,7 @@ new_match = new_match_group or new_match_cand
 
 # 若新匹配 != Step 0.5 的 tentative_default → 詢問使用者
 if new_match exists AND new_match != tentative_default:
-    AskUserQuestion(
+    ask the user directly and wait for the answer(
       question = "Title/labels match {new_match.label} better than {tentative_default}. Switch?",
       options = [
         {label: "Yes, switch to {new_match.label}",  description: "..."},
@@ -748,7 +748,7 @@ if [[ ${#ITEMS[@]} -lt 2 ]]; then
   exit 1
 fi
 
-# 1. 建 epic parent(用 bundle-level title;若 input 沒 epic title 則 AskUserQuestion 索取)
+# 1. 建 epic parent(用 bundle-level title;若 input 沒 epic title 則 ask the user directly and wait for the answer 索取)
 EPIC_NUM=$(bash "$PLUGIN_ROOT/scripts/gh-egress.sh" create --repo "$GITHUB_REPO" \
   --title "$EPIC_TITLE" \
   --body "Epic for ${#ITEMS[@]}-item bundle (${BUNDLE_MODE})\n\n## Children\n" \
@@ -877,21 +877,21 @@ Lean-v1 **只有兩個** trigger（design Q1 自身建議的預設）：
 命中任一 → 在 bootstrap list 補一個 **conditional** stage task（只有命中才建；標準 case 不建）：
 
 ```
-TaskCreate(name="discussion_metadata_helper",
+Codex plan/task tracker add-item(name="discussion_metadata_helper",
            description="Step 3.5 (#141): detection 命中 → advisory assignee / label / milestone。surface-only，unattended 絕不 auto-set outward-facing metadata。")
 ```
 
 #### Interaction 模式（surface-only 契約，CRITICAL）
 
-- **attended**：以下每個 sub-step 用 `AskUserQuestion`（Claude runtime tool，非 shell）問使用者，選 Yes 才實際 `gh issue edit`。
-- **unattended**（`/idd-all --pr` 等）：`AskUserQuestion` 被抑制 → **不呼叫任何 `gh issue edit --add-assignee/--add-label/--milestone`**，改成在 Step 5 report 印一段「建議的 metadata（未套用）」讓人事後手動決定。**outward-facing metadata 在 unattended 下絕不 auto-set**（#141 Key Decision）。
+- **attended**：以下每個 sub-step 用 `ask the user directly and wait for the answer`（Claude runtime tool，非 shell）問使用者，選 Yes 才實際 `gh issue edit`。
+- **unattended**（`/idd-all --pr` 等）：`ask the user directly and wait for the answer` 被抑制 → **不呼叫任何 `gh issue edit --add-assignee/--add-label/--milestone`**，改成在 Step 5 report 印一段「建議的 metadata（未套用）」讓人事後手動決定。**outward-facing metadata 在 unattended 下絕不 auto-set**（#141 Key Decision）。
 
 #### (a) Assignee suggestion
 
 候選 **只來自 body 內已通過 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5-step protocol 的 `@login`**（Step 2.6 已驗證的 set）—— 不重新猜、不從 memory 撈。
 
 ```
-AskUserQuestion:
+ask the user directly and wait for the answer:
   "偵測到討論型 issue，body 內驗證過的 recipient：@<login>。設為 assignee？"
   options:
     - "Yes, assign @<login>"          → gh issue edit "$NUMBER" --repo "$REPO" --add-assignee "<login>"
@@ -904,7 +904,7 @@ AskUserQuestion:
 label 名稱 **config-overridable**：讀 `discussion_label`（`.claude/issue-driven-dev.local.json`，物件形 `{name,color,description}` 或純字串；預設 `discussion` / `0E8A16` / "Open question awaiting decision or input"）。
 
 ```
-AskUserQuestion:
+ask the user directly and wait for the answer:
   "加上 `$LABEL_NAME` label？（區分於 implementation issue）"
   options:
     - "Yes, add（label 已存在）"
@@ -925,7 +925,7 @@ if label_exists "$LABEL_NAME"; then
 else
   echo "⚠ Label '$LABEL_NAME' 不存在於 $REPO — 不 blind add（--add-label 對不存在 label 行為 inconsistent，"
   echo "  有時 server-side 用 default 白色 silently auto-create，正是 #142 S2 要防的 edge case）。"
-  echo "  → 回上面 AskUserQuestion：option 2（auto-create，走下方 Safeguard 1 的 verify-by-read）或 option 3（skip）。"
+  echo "  → 回上面 ask the user directly and wait for the answer：option 2（auto-create，走下方 Safeguard 1 的 verify-by-read）或 option 3（skip）。"
   # 兩條路都不落到未驗證的 blind add：auto-create 建好 + verify 後才 add；skip 則不 add。
 fi
 ```
@@ -951,7 +951,7 @@ fi
 僅當 body 含 **time-bound** deadline reference（「next meeting」「下次 advisor meeting」「下週」「month-end」等）才問；否則整段 skip（討論 issue 多數不綁時間）。命中時 reuse 既有 **Step 4.5 auto-milestone machinery**（`gh api repos/$REPO/milestones` 建 / 列、`--milestone` 指派），不重造：
 
 ```
-AskUserQuestion:
+ask the user directly and wait for the answer:
   "偵測到 time-bound 討論（提及 'next advisor meeting'）。掛 milestone？"
   options:
     - "Pick existing milestone"   → 列 open milestones
@@ -1174,7 +1174,7 @@ ls openspec/changes/archive/ 2>/dev/null | grep -i "<keyword>"
 git log --oneline --grep "#$UMBRELLA scope" --since="$UMBRELLA_DATE"
 ```
 
-任一 step 命中 → **AskUserQuestion**:
+任一 step 命中 → **ask the user directly and wait for the answer**:
 
 ```
 question: "Sub-issue candidate '<title>' 對應到 commit <hash> (<date>) — 已 shipped。怎麼處理?"
@@ -1415,13 +1415,13 @@ Top-3 by score.
 | N candidates | Picker shape |
 |-------------:|--------------|
 | 0 | Skip top-3 picker entirely. Go directly to `[Other]` second-level picker (`[New issue]` / `[Skip]` / `[Merge]` / `[Pick free-text #N]` + new `[Back to top-3]`) |
-| 1 | Show 1 candidate + `[Other]` (2-option AskUserQuestion) |
-| 2 | Show 2 candidates + `[Other]` (3-option AskUserQuestion) |
+| 1 | Show 1 candidate + `[Other]` (2-option ask the user directly and wait for the answer) |
+| 2 | Show 2 candidates + `[Other]` (3-option ask the user directly and wait for the answer) |
 | ≥3 | Show top-3 candidates + `[Other]` (existing 4-option, unchanged) |
 
 This is purely a picker-shape contract — score computation and ranking unchanged.
 
-**Step 2c — 4-option AskUserQuestion picker**:
+**Step 2c — 4-option ask the user directly and wait for the answer picker**:
 
 ```
 question: "Finding {N} of {M}: \"{finding_quote first 80 chars}...\""
@@ -1432,14 +1432,14 @@ options:
   - "Other"                    ← expands to second-level picker
 ```
 
-選 `Other` → second-level AskUserQuestion:
+選 `Other` → second-level ask the user directly and wait for the answer:
 
 ```
 options:
   - "New issue"                ← go through Step 3 normal idd-issue flow
   - "Skip this finding"        ← drop, no dispatch
   - "Merge with another finding" ← see § Merge mechanism
-  - "Pick free-text #N"        ← AskUserQuestion for typed N
+  - "Pick free-text #N"        ← ask the user directly and wait for the answer for typed N
   - "Back to top-3"            ← (v2.67.0+, #77 Gap 4 / P2.3) return to first-level picker — for users who entered Other by mistake or changed mind after seeing second-level options
 ```
 
@@ -1458,7 +1458,7 @@ options:
 
 #### Stage 3: Batch preview
 
-Stage 2 完成所有 findings 後 print 完整 dispatch table + single AskUserQuestion:
+Stage 2 完成所有 findings 後 print 完整 dispatch table + single ask the user directly and wait for the answer:
 
 ```
 === Multi-Finding Plan (10 findings → 8 actions, 2 skipped) ===
@@ -1534,10 +1534,10 @@ Recovery workflow:
 2. User manually re-runs `/idd-issue --multi-finding <source>` from scratch — the dispatched GitHub actions are now duplicates of what the crashed run already did. Idempotency at GitHub side is the responsibility of the user (manual reconciliation).
 3. Future enhancement (deferred): incremental persistence to `.claude/.idd/issue-runs/.<run_id>.partial.jsonl` flushed on each Stage 4 success/failure — would be N additional `fsync` calls per dispatch. Not implemented in v2.67.0+ pending observed need.
 
-**Unattended-mode fallback for Stage 4.5 gate (v2.67.0+, #77 Gap 7)** — when `/loop` / CI / non-interactive callers run multi-finding mode without `IDD_JSONL_GITIGNORE_GATE=false`, the Stage 4.5 AskUserQuestion has no responder. Default fallback to prevent infinite hang:
+**Unattended-mode fallback for Stage 4.5 gate (v2.67.0+, #77 Gap 7)** — when `/loop` / CI / non-interactive callers run multi-finding mode without `IDD_JSONL_GITIGNORE_GATE=false`, the Stage 4.5 ask the user directly and wait for the answer has no responder. Default fallback to prevent infinite hang:
 
 ```bash
-# Add at top of Stage 4.5 gate (before AskUserQuestion):
+# Add at top of Stage 4.5 gate (before ask the user directly and wait for the answer):
 . "$PLUGIN_ROOT/scripts/lib/unattended-state.sh"
 if [ -z "${JSONL_GITIGNORE_DECISION:-}" ] && { is_unattended "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || [ -n "${CI:-}" ]; }; then
   # /idd-all unattended chain（state file / env var per references/unattended-contract.md）
@@ -1661,7 +1661,7 @@ if [ -z "${JSONL_GITIGNORE_DECISION:-}" ]; then
     # Run `git check-ignore -v` to also capture WHICH source matched (repo .gitignore vs global excludesfile).
     IGNORE_SOURCE=$(git check-ignore -v "$JSONL_PATH" 2>/dev/null)
     if [ -n "$IGNORE_SOURCE" ]; then
-      # IGNORED — capture source for remediation strategy (agent reads $IGNORE_SOURCE in AskUserQuestion).
+      # IGNORED — capture source for remediation strategy (agent reads $IGNORE_SOURCE in ask the user directly and wait for the answer).
       # Example: ".gitignore:1:.claude/        .claude/.idd/issue-runs/test.jsonl"
       # Example: ".git/info/exclude:1:.claude/ .claude/.idd/issue-runs/test.jsonl"
       # Example: "/Users/X/.config/git/ignore:1:.claude/  .claude/.idd/issue-runs/test.jsonl" (global)
@@ -1672,7 +1672,7 @@ if [ -z "${JSONL_GITIGNORE_DECISION:-}" ]; then
       #                               .gitignore (e.g. .claude/.gitignore). Per /idd-verify --pr 71
       #                               round 4 P1.2, empirically validated: a root-level rewrite
       #                               leaves the nested rule in force, jsonl stays ignored.
-      #                               AskUserQuestion drops "Add carve-out" option → 2-option (skip/abort).
+      #                               ask the user directly and wait for the answer drops "Add carve-out" option → 2-option (skip/abort).
       #   IS_NESTED_GITIGNORE=false → root .gitignore, .git/info/exclude, or global core.excludesfile
       #                               — all fixable by writing the 5-line carve-out block into root
       #                               `.gitignore` (the `!.claude` parent re-include neutralizes any
@@ -1706,7 +1706,7 @@ if [ -z "${JSONL_GITIGNORE_DECISION:-}" ]; then
         esac
       fi
       # Agent branches at agent level (on $IS_THIRD_PARTY then $IS_NESTED_GITIGNORE)
-      # — see AskUserQuestion section below.
+      # — see ask the user directly and wait for the answer section below.
       : # JSONL_GITIGNORE_DECISION set by user choice next
     else
       JSONL_GITIGNORE_DECISION="committed"   # not ignored, silent pass
@@ -1720,15 +1720,15 @@ fi
 | `committed` | jsonl path NOT ignored — proceed with normal write + commit |
 | `not-applicable` | outside git work tree — jsonl written as local file, no commit attempt |
 | `bypass-env-var` | `IDD_JSONL_GITIGNORE_GATE=false` set — same as `committed` but audit cites env var |
-| (unset → enters AskUserQuestion) | ignored, source captured in `$IGNORE_SOURCE` for agent prose |
+| (unset → enters ask the user directly and wait for the answer) | ignored, source captured in `$IGNORE_SOURCE` for agent prose |
 
 If decision is `committed` / `not-applicable` / `bypass-env-var` → silent pass with 1-line audit. **Stage 4 dispatch has already completed at this point** (per dispatch→gate→materialize ordering invariant above) — the gate is the green light for materializing the in-memory `RUN_LOG_ENTRIES` to disk as the jsonl file. No further dispatch work needed;proceed to materialization.
 
-If detection found ignore shadow → enter the AskUserQuestion deliberation moment described next.
+If detection found ignore shadow → enter the ask the user directly and wait for the answer deliberation moment described next.
 
-##### AskUserQuestion 3-option (prose — agent-level, NOT bash)
+##### ask the user directly and wait for the answer 3-option (prose — agent-level, NOT bash)
 
-> **Why prose**: AskUserQuestion is a Claude Code agent-level tool, not a bash function. Embedding `AskUserQuestion(...)` inside bash was a category error caught in /idd-verify #47 P1 finding 2. Same pattern applies here — agent reads bash detection, branches at agent level on detection result, then handles deliberation as prose.
+> **Why prose**: ask the user directly and wait for the answer is a Claude Code agent-level tool, not a bash function. Embedding `ask the user directly and wait for the answer(...)` inside bash was a category error caught in /idd-verify #47 P1 finding 2. Same pattern applies here — agent reads bash detection, branches at agent level on detection result, then handles deliberation as prose.
 
 When detection returns "ignored", agent branches first on whether the working tree is a **third-party clone** (#193), then on `$IS_NESTED_GITIGNORE`:
 
@@ -1791,7 +1791,7 @@ case "$JSONL_GITIGNORE_DECISION" in
     #
     # CALLER PRECONDITION: this case branch only runs when IS_NESTED_GITIGNORE=false.
     # Nested `.gitignore` (e.g. `.claude/.gitignore`) cannot be fixed from root —
-    # the AskUserQuestion prose drops the Add-carve-out option in that case, so
+    # the ask the user directly and wait for the answer prose drops the Add-carve-out option in that case, so
     # we'll never reach here with a nested source.
     GITIGNORE_FILE=".gitignore"
 
@@ -1915,7 +1915,7 @@ esac
 > - **1-line `!.claude/.idd/issue-runs/` exception doesn't work**: discovered empirically during this implementation's TDD reproduction (2026-05-11). git docs are explicit — "any patterns on contained files have no effect" when the parent directory is excluded.
 > - **4-line block (no `!.claude`) is fragile**: when multiple ignore sources stack (root `.gitignore` + `.git/info/exclude`, or root + global `core.excludesfile`), `git check-ignore -v` only reports the highest-precedence one. After we sed-out the root pattern, a lower-precedence source emerges and the 4-line block can't reach the parent directory (per round-4 P1.1).
 > - **5-line block (with `!.claude`) is universal**: the leading `!.claude` line uses git's last-matching rule to re-include `.claude/` regardless of any outer ignore source; the `.claude/*` and following carve-out lines keep everything except the run-log path ignored. Empirically validated against all stacked-source combinations.
-> - **Nested `.gitignore` (e.g. `.claude/.gitignore`) is NOT supported by Add-carve-out**: a root-level rewrite cannot override a nested `.gitignore` (git's per-directory scope rules). The AskUserQuestion prose drops the Add-carve-out option in that case and offers skip/abort only.
+> - **Nested `.gitignore` (e.g. `.claude/.gitignore`) is NOT supported by Add-carve-out**: a root-level rewrite cannot override a nested `.gitignore` (git's per-directory scope rules). The ask the user directly and wait for the answer prose drops the Add-carve-out option in that case and offers skip/abort only.
 >
 > Marker comment line at top of block makes the rewrite idempotent on re-run.
 
@@ -1928,7 +1928,7 @@ esac
 | Root `.gitignore` ignores `.claude/` + user picks Add carve-out | (user choice) | 5-line carve-out block appended to `.gitignore` (with idempotency marker);both `.gitignore` change and jsonl commit in dispatch |
 | `.git/info/exclude` ignores `.claude/` + user picks Add carve-out | (user choice) | Same 5-line block written to **root `.gitignore`** (not `.git/info/exclude`). The `!.claude` line re-includes the parent dir via git's last-matching rule; outer source is neutralized |
 | Global `core.excludesfile` ignores `.claude/` + user picks Add carve-out | (user choice) | Same 5-line block written to root `.gitignore` — repo-local override of global ignore via `!.claude` re-include |
-| **Nested `.gitignore` (e.g. `.claude/.gitignore`) ignores `.claude/.idd/...`** | (user choice) | **Add carve-out option NOT offered** — root rewrite cannot override per-directory ignore. AskUserQuestion presents skip/abort + tells user the nested source path so they can edit it manually if desired |
+| **Nested `.gitignore` (e.g. `.claude/.gitignore`) ignores `.claude/.idd/...`** | (user choice) | **Add carve-out option NOT offered** — root rewrite cannot override per-directory ignore. ask the user directly and wait for the answer presents skip/abort + tells user the nested source path so they can edit it manually if desired |
 | Ignored + user picks Skip commit (local-only) | (user choice) | jsonl written locally, no `git add`;dispatch summary flags ⚠ cross-machine gap + manual export command + ignore source path |
 | Ignored + user picks Abort | (user choice) | In-memory run log discarded BEFORE materialization;dispatch summary shows aborted;already-dispatched GitHub actions remain |
 | Bypass via env var | `bypass-env-var` | `IDD_JSONL_GITIGNORE_GATE=false` → silent skip prompt (detection still runs for audit cite);1-line audit `Stage 4.5 gate bypassed (IDD_JSONL_GITIGNORE_GATE=false)` — for CI / unattended runs |
@@ -2184,11 +2184,11 @@ if BUNDLE_MODE_FLAG_SET AND multi_finding_triggered:
 **僅在 multi-finding mode 觸發時** create 以下 5 個 stage tasks(同既有 bundle-mode 條件 task pattern):
 
 ```
-TaskCreate(name="extract_findings", description="Stage 1: source 抽 paragraph-level findings,verbatim quote + AI summary,寫入 internal state")
-TaskCreate(name="per_finding_picker", description="Stage 2: 對每個 finding 跑 4-option AskUserQuestion picker,top-3 + Other expand")
-TaskCreate(name="batch_preview", description="Stage 3: print full dispatch table,AskUserQuestion [Execute all][Edit row N][Cancel]")
-TaskCreate(name="dispatch_with_warn_continue", description="Stage 4: sequential gh actions,失敗 log to jsonl 不 abort,寫 footer")
-TaskCreate(name="merge_handler", description="Stage 2 inline sub-flow handler:partner picker → combined target picker → intent disambiguation,JSONL merged_from/merged_into")
+Codex plan/task tracker add-item(name="extract_findings", description="Stage 1: source 抽 paragraph-level findings,verbatim quote + AI summary,寫入 internal state")
+Codex plan/task tracker add-item(name="per_finding_picker", description="Stage 2: 對每個 finding 跑 4-option ask the user directly and wait for the answer picker,top-3 + Other expand")
+Codex plan/task tracker add-item(name="batch_preview", description="Stage 3: print full dispatch table,ask the user directly and wait for the answer [Execute all][Edit row N][Cancel]")
+Codex plan/task tracker add-item(name="dispatch_with_warn_continue", description="Stage 4: sequential gh actions,失敗 log to jsonl 不 abort,寫 footer")
+Codex plan/task tracker add-item(name="merge_handler", description="Stage 2 inline sub-flow handler:partner picker → combined target picker → intent disambiguation,JSONL merged_from/merged_into")
 ```
 
 不 trigger 時(single-issue mode)不 create 這些 task。

@@ -30,7 +30,8 @@ PY_PKGS=$(command -v pip3 >/dev/null 2>&1 && pip3 list --format=freeze 2>/dev/nu
 ### Step 2: 呼叫 claude -p（有 WebSearch + WebFetch 能力）
 
 ```bash
-claude -p "任務：$ARGUMENTS
+USER_REQUEST='<insert the user\'s explicit request>'
+claude -p "任務：$USER_REQUEST
 
 你的工作分三步：
 
@@ -95,7 +96,7 @@ B. WebSearch（補充搜尋）：
 
 把 `claude -p` 的回傳顯示給使用者。
 
-然後用 AskUserQuestion 詢問：「要安裝哪些推薦的工具？」（multiSelect）
+然後用 ask the user directly and wait for the answer 詢問：「要安裝哪些推薦的工具？」（multiSelect）
 
 ### Step 4: 自動安裝
 

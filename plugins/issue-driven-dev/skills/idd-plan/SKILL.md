@@ -1,17 +1,17 @@
 ---
 name: idd-plan
-description: "Plan-mode 實作。在 idd-implement 的 TDD loop 之前，先用 Claude Plan Mode 把 Implementation Plan 呈現給使用者審查、approve 後才動手。 介於 Simple（直接 implement）和 Spectra（完整 spec/proposal/tasks artifacts）之間的中間層。 Use when: 已跑過 `/idd-diagnose #N`、且該 diagnosis 的 Complexity 判為 Plan tier 之後。本 skill 不做診斷 —— issue 上沒有 Diagnosis comment 會直接 abort，此時該跑的是 `/idd-diagnose #N` 而不是本 skill。 防止的失敗：跳過 diagnose 直接 plan —— 還沒查出 root cause 就開始寫實作計畫，等於為錯的問題做規劃。 Use when the user asks for idd-plan or needs this workflow's documented capabilities."
+description: "Plan-tier 實作。在 idd-implement 的 TDD loop 之前，先把 Implementation Plan 呈現給使用者審查，明確核准後才動手。介於 Simple（直接 implement）和 Spectra（完整 spec/proposal/tasks artifacts）之間的中間層。Use when: 已跑過 `/idd-diagnose #N`、且該 diagnosis 的 Complexity 判為 Plan tier 之後。本 skill 不做診斷 —— issue 上沒有 Diagnosis comment 會直接 abort，此時該跑的是 `/idd-diagnose #N` 而不是本 skill。防止的失敗：跳過 diagnose 直接 plan —— 還沒查出 root cause 就開始寫實作計畫，等於為錯的問題做規劃。Use when the user asks for idd-plan or needs this workflow's documented capabilities."
 ---
 
 # /idd-plan — Plan-mode 實作
 
-「**Think before leap, but no spec contract**」的 IDD 路徑。在 TDD execution 之前插入 `EnterPlanMode` approval gate — 使用者在 plan-mode UI 看完整 Implementation Plan，approve 後才執行任何 stateful tool。
+「**Think before leap, but no spec contract**」的 IDD 路徑。在 TDD execution 之前插入可審查的 Implementation Plan approval gate；使用者在對話中看完整計畫，明確核准後才執行任何 stateful operation。
 
 ## 核心原則
 
 > Plan tier 的價值 = approval checkpoint。只多花 30 秒 review，省下 30 分鐘的「diagnosis 漏了 edge case → 6-AI verify 才抓到 P1 → 補 commit」迴圈。
 >
-> Plan-mode 不是 confirmation 按鈕。`EnterPlanMode` 鎖到 read-only tool set，必須透過 `ExitPlanMode` 提交 plan 給使用者 approve 才能解鎖。沒有「啊我順便動一下」的 escape hatch。
+> Planning checkpoint 不是形式上的 confirmation 按鈕。呈現計畫後，agent 必須自我約束為 read-only；使用者明確選擇 approve、revise 或 abort 前，不得執行任何 stateful operation。
 
 ## 何時用 idd-plan vs idd-implement vs spectra-discuss
 
@@ -23,7 +23,7 @@ description: "Plan-mode 實作。在 idd-implement 的 TDD loop 之前，先用 
 | `Plan` | `/idd-plan #NNN` (本 skill) | 2+ 互依檔案 / 5+ ordered steps / decision-heavy / risk-sensitive boundary，**但無 published API contract** |
 | `Spectra` | `/spectra-discuss` then `/spectra-propose` | 對外 API/protocol/skill/tool 給 future callers + spec contract 需要 frozen |
 
-如果 user 直接 `/idd-plan` 而 issue 的 Complexity 是 Simple → 仍允許執行（user 主動要 deliberate 沒問題）。如果 Complexity 是 Spectra → 提示「Spectra 應該走 `/spectra-discuss`，Plan tier 不會產出 spec/proposal/tasks artifacts，可能不是你要的；繼續嗎？」並 AskUserQuestion 確認。
+如果 user 直接 `/idd-plan` 而 issue 的 Complexity 是 Simple → 仍允許執行（user 主動要 deliberate 沒問題）。如果 Complexity 是 Spectra → 提示「Spectra 應該走 `/spectra-discuss`，Plan tier 不會產出 spec/proposal/tasks artifacts，可能不是你要的；繼續嗎？」並 ask the user directly and wait for the answer 確認。
 
 ## Configuration
 
@@ -34,17 +34,17 @@ description: "Plan-mode 實作。在 idd-implement 的 TDD loop 之前，先用 
 ### Step 0: Bootstrap Stage Task List（強制）
 
 ```
-TaskCreate(name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
-TaskCreate(name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy + Complexity == Plan/Simple")
-TaskCreate(name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan（5 段：files + reasoning + tests + risks + sequence）並 comment 到 issue")
-TaskCreate(name="tangential_sweep", description="Step 2.5: review session log from Step 1 to here, identify mid-plan tangential discoveries (sister bugs / unrelated quality issues / user-mentioned sub-concerns); AskUserQuestion to file as follow-up issues; append filed list to plan body before ExitPlanMode (per IC_R011 #524)")
-TaskCreate(name="enter_plan_mode_for_approval", description="Step 4: EnterPlanMode → 呈現 full Implementation Plan → ExitPlanMode 等 user approve / revise / abort")
-TaskCreate(name="handle_plan_response", description="Step 5: Approved → 進 Step 6 chain to idd-implement / Revised → 修改 Implementation Plan comment + 重新 EnterPlanMode / Aborted → idd-update phase=needs-fix 並結束")
-TaskCreate(name="chain_to_idd_implement", description="Step 6: 呼叫 /idd-implement #NNN，pass 已 approved 的 Implementation Plan via context（idd-implement 跳過 Step 2 自動偵測現有 plan）")
-TaskCreate(name="auto_update_body", description="Step 7: idd-update phase → planning（v2.36+ 新 phase 介於 diagnosed 和 implemented 之間）")
+Codex plan/task tracker add-item(name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
+Codex plan/task tracker add-item(name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy + Complexity == Plan/Simple")
+Codex plan/task tracker add-item(name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan（5 段：files + reasoning + tests + risks + sequence）並 comment 到 issue")
+Codex plan/task tracker add-item(name="tangential_sweep", description="Step 2.5: review session log from Step 1 to here, identify mid-plan tangential discoveries (sister bugs / unrelated quality issues / user-mentioned sub-concerns); ask the user directly and wait for the answer to file as follow-up issues; append filed list to plan body before ask the user to approve, revise, or abort the implementation plan (per IC_R011 #524)")
+Codex plan/task tracker add-item(name="request_plan_approval", description="Step 4: 呈現 full Implementation Plan，直接請 user 選 approve / revise / abort；回覆前只做 read-only planning")
+Codex plan/task tracker add-item(name="handle_plan_response", description="Step 5: Approved → 進 Step 6 chain to idd-implement / Revised → 修改 Implementation Plan comment後重新呈現 / Aborted → idd-update phase=needs-fix 並結束")
+Codex plan/task tracker add-item(name="chain_to_idd_implement", description="Step 6: 呼叫 /idd-implement #NNN，pass 已 approved 的 Implementation Plan via context（idd-implement 跳過 Step 2 自動偵測現有 plan）")
+Codex plan/task tracker add-item(name="auto_update_body", description="Step 7: idd-update phase → planning（v2.36+ 新 phase 介於 diagnosed 和 implemented 之間）")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ### Step 1: 讀取 Issue + Diagnosis + Confirm Complexity
 
@@ -58,12 +58,12 @@ gh issue view $NUMBER --repo $GITHUB_REPO --json title,body,labels,comments
 |-----------|------|
 | `Plan` | ✅ 預期 — 繼續 |
 | `Simple` | ⚠️ 詢問 user：「Complexity 判定為 Simple，確定要走 Plan tier 多一道 approval gate 嗎？」 |
-| `Spectra` (含 alias `SDD-warranted`) | ⛔ 提示「Spectra 應走 `/spectra-discuss`，Plan tier 不會產出 spec/proposal/tasks artifacts」，AskUserQuestion abort 或 continue（continue 等於 user 自願降級到 Plan tier） |
+| `Spectra` (含 alias `SDD-warranted`) | ⛔ 提示「Spectra 應走 `/spectra-discuss`，Plan tier 不會產出 spec/proposal/tasks artifacts」，ask the user directly and wait for the answer abort 或 continue（continue 等於 user 自願降級到 Plan tier） |
 | _(missing)_ | ⛔ 提示「找不到 diagnosis，先跑 `/idd-diagnose #NNN`」並 abort |
 
 ### Step 2: Draft Implementation Plan
 
-依 Strategy 起草詳細的 Implementation Plan。**比 idd-implement Step 2 的 plan 更詳盡**，因為這份 plan 是要過 user 在 plan mode UI 審查的，是 deliberation tier 的核心 artifact。
+依 Strategy 起草詳細的 Implementation Plan。**比 idd-implement Step 2 的 plan 更詳盡**，因為這份 plan 要由 user 在對話中審查，是 deliberation tier 的核心 artifact。
 
 格式：
 
@@ -123,7 +123,7 @@ gh issue comment $NUMBER --repo $GITHUB_REPO --body "$IMPLEMENTATION_PLAN"
 
 **Per IC_R011 follow-up filing checkpoint** (see [`references/ic-r011-checkpoint.md`](../../references/ic-r011-checkpoint.md))。
 
-**Trigger condition**: 在 ExitPlanMode 前（Step 4 前），review session log from Step 1（Read Issue + Diagnosis）起到本 step 為止，identify mid-plan tangential discoveries — Phase 1 scouting / Phase 2 design / Phase 3 review 期間 surface 但 **沒 categorization** 的項目（既沒進 In-scope 也沒進 Out-of-scope，會隨 conversation 流失）。empty list 是合法結果，但 step 本身不可省略。
+**Trigger condition**: 在 ask the user to approve, revise, or abort the implementation plan 前（Step 4 前），review session log from Step 1（Read Issue + Diagnosis）起到本 step 為止，identify mid-plan tangential discoveries — Phase 1 scouting / Phase 2 design / Phase 3 review 期間 surface 但 **沒 categorization** 的項目（既沒進 In-scope 也沒進 Out-of-scope，會隨 conversation 流失）。empty list 是合法結果，但 step 本身不可省略。
 
 **Per-step deviation**:
 
@@ -142,13 +142,13 @@ gh issue comment $NUMBER --repo $GITHUB_REPO --body "$IMPLEMENTATION_PLAN"
 
 確認 comment URL 已拿到（capture-then-write SOP）。Plan 必須 post 到 issue 後才進 Step 4，否則 plan-mode UI 呈現的內容沒留 audit trail。
 
-### Step 4: EnterPlanMode → present plan → ExitPlanMode for approval
+### Step 4: Present Plan and Request Explicit Approval
 
-呼叫 `EnterPlanMode` 工具進入 plan mode（read-only tool set 鎖定）。然後在 plan-mode 的視窗呈現完整 Implementation Plan markdown，並透過 `ExitPlanMode` 提交給 user approve。
+在對話中呈現完整 Implementation Plan markdown，直接請 user 選擇 approve、revise 或 abort。等待回覆期間只做 read-only planning，不執行寫檔、shell mutation 或遠端寫入。
 
-> **重要**: 在 plan mode 期間 **不能呼叫任何 stateful tool**（Edit / Write / Bash with mutations / gh commenting / etc.）— runtime 會 reject。所以 Implementation Plan comment 必須在 Step 2 就 post 完，Step 4 只用 `EnterPlanMode` / `ExitPlanMode` 這兩個 mode-control tool。
+> **重要**：此 read-only 約束是 workflow contract，不假設 runtime 會自動阻擋。Implementation Plan comment 必須在 Step 2 就 post 完；Step 4 只呈現計畫並等待 user 回覆。
 
-`ExitPlanMode` 的 plan 內容：
+呈現給 user 的 plan 內容：
 
 ```markdown
 # Implementation Plan: Issue #NNN
@@ -158,19 +158,19 @@ gh issue comment $NUMBER --repo $GITHUB_REPO --body "$IMPLEMENTATION_PLAN"
 ---
 
 **Approval semantics**:
-- ✅ Approve → 解除 plan mode，chain to /idd-implement，TDD loop 開始執行
-- 📝 Revise → 我會根據你的 feedback 修改 Plan comment，再次進入 plan mode 等 approve
+- ✅ Approve → chain to /idd-implement，TDD loop 開始執行
+- 📝 Revise → 根據 feedback 修改 Plan comment，再次呈現並等待 approve
 - ❌ Reject / abort → idd-update phase 改為 needs-fix，結束本次 idd-plan 執行；user 後續可手動修 diagnosis 或重新評估 Complexity
 ```
 
-### Step 5: Handle Plan Mode Response
+### Step 5: Handle Plan Response
 
-`ExitPlanMode` 回傳 user 的選擇：
+依 user 的明確回覆處理：
 
 | User response | 行為 |
 |---------------|------|
 | Approved | 進 Step 6 — chain to `/idd-implement` |
-| Revised (with feedback) | 修改 Implementation Plan comment（用 `gh api PATCH` 更新原 comment 而非新 comment 避免散亂），再次 `EnterPlanMode` 呈現新版 |
+| Revised (with feedback) | 修改 Implementation Plan comment（用 `gh api PATCH` 更新原 comment 而非新 comment 避免散亂），再次呈現新版並等待回覆 |
 | Aborted | 跑 `/idd-update #NNN` 改 phase 為 `needs-fix`，並 post 一個 comment 說明「Plan tier deliberation 中止：{reason}；建議重新 `/idd-diagnose #NNN` 或調整 Complexity」 |
 
 ### Step 6: Chain to /idd-implement
@@ -189,7 +189,7 @@ idd-implement 會偵測到 issue 已有 `## Implementation Plan` comment（Step 
 
 ### Step 7: Auto-Update Issue Body
 
-idd-implement 結束後，已自帶 idd-update 同步（phase → `implemented`）。但 idd-plan 自己也要在 Step 4 之後立刻跑一次 idd-update（phase → `planning`）標記「已 enter plan mode」這個中間狀態：
+idd-implement 結束後，已自帶 idd-update 同步（phase → `implemented`）。但 idd-plan 自己也要在 Step 4 之後立刻跑一次 idd-update（phase → `planning`）標記「plan awaiting approval」這個中間狀態：
 
 ```
 Skill(skill="issue-driven-dev:idd-update", args="#NNN")
@@ -199,9 +199,9 @@ phase 流程：`diagnosed` → (idd-plan Step 4 completed) `planning` → (idd-i
 
 ## 鐵律
 
-- **不跳過 EnterPlanMode**。AskUserQuestion 是不夠的 — 它只是 yes/no 確認，agent 仍有「忘了就動手」的可能。`EnterPlanMode` 用 runtime constraint 強制 read-only。
-- **Implementation Plan 必須先 post 到 issue 才 enter plan mode**。Plan mode 期間不能 post，沒先 post 就沒 audit trail。
-- **不在 plan mode 期間呼叫 stateful tools**。Runtime 會 reject，但更重要的是 design intent — plan mode 是 deliberation moment，不是 execution moment。
+- **不跳過完整 plan review**。必須把具體計畫呈現給 user，直接詢問 approve、revise 或 abort，並在收到明確 approve 前維持 read-only。
+- **Implementation Plan 必須先 post 到 issue 才進 approval checkpoint**。沒先 post 就沒有 audit trail。
+- **approval checkpoint 期間不執行 stateful operations**。這是 skill 的明確 workflow contract，不依賴 runtime 自動強制。
 - **Aborted 不直接 close issue**。User 可能只是「現在不想做」，不是「永遠不做」。phase 改 `needs-fix` 而非 `closed`，留 escape hatch。
 - **Revise 用 PATCH 更新原 comment 而非新 comment**。多個 plan 版本散在 issue timeline 會干擾 idd-close 的 checklist gate（gate 只看最後一個 `## Implementation Plan`，但 user 看 issue 會困惑哪個是 final）。
 
@@ -225,7 +225,7 @@ idd-plan 不取代 idd-implement，它是 idd-implement 的 superset：
 ```
 idd-plan #NNN
   ├─ Step 1-3: read + draft + post Implementation Plan
-  ├─ Step 4: EnterPlanMode → user reviews → ExitPlanMode (approve / revise / abort)
+  ├─ Step 4: present the reviewable plan → user chooses approve / revise / abort
   └─ Step 6: → idd-implement #NNN
               ├─ Step 0-1: bootstrap + read (re-read same issue, plan already posted)
               ├─ Step 2: SKIP (existing plan detected)
@@ -250,4 +250,4 @@ idd-implement 偵測「已有 `## Implementation Plan` comment 在 issue 上」�
 | Spectra      | Phase 3b: spectra-discuss → spectra-propose → spectra-apply (unattended chain) |
 ```
 
-unattended idd-all 模式下，idd-plan 的 EnterPlanMode 會被怎麼處理？— **idd-all 不該走 Plan path**。Plan tier 的核心價值是 user approval，unattended 直接跳過 = 退化成 Simple。idd-all Phase 3 看到 Complexity=Plan 應該 fallback 走 Simple path（idd-implement 直接），並在 final report 標記「Plan tier deliberation skipped under unattended mode」。
+unattended idd-all 模式下，idd-plan 的 maintain a reviewable implementation plan 會被怎麼處理？— **idd-all 不該走 Plan path**。Plan tier 的核心價值是 user approval，unattended 直接跳過 = 退化成 Simple。idd-all Phase 3 看到 Complexity=Plan 應該 fallback 走 Simple path（idd-implement 直接），並在 final report 標記「Plan tier deliberation skipped under unattended mode」。

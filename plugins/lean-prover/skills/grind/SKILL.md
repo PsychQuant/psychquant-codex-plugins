@@ -141,7 +141,7 @@ for sorry in sorted_sorries:
 
 #### P4: Deep
 
-啟動 `lean-prover` agent（見 agents/lean-prover.md），給它：
+啟動 `lean-prover` adapter（見 `../lean-prover/SKILL.md`），給它：
 - 完整的定理陳述
 - 周圍的定義和相關 lemma
 - 之前失敗的嘗試和錯誤

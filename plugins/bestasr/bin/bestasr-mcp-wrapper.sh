@@ -6,11 +6,11 @@
 # GitHub Releases, fetched on first spawn.
 #
 # Design:
-# - Reads desired version from plugin.json (plugin's intended binary version)
+# - Reads desired version from runtime.json (plugin's intended binary version)
 # - Compares against ~/bin/.bestasr-mcp.version sidecar
 # - Re-downloads when the plugin has been updated but the binary is stale
 # - Atomic file swap (.tmp + mv) so partial downloads never break things
-# - Falls back to releases/latest if plugin.json unreadable or pinned tag missing
+# - Falls back to releases/latest if runtime.json unreadable or pinned tag missing
 #
 # Note for contributors: if you built bestasr-mcp from source via
 # scripts/install.sh, this wrapper will replace ~/bin/bestasr-mcp with the
@@ -79,12 +79,12 @@ VERSION_FILE="$INSTALL_DIR/.${BINARY_NAME}.version"
 # Locate plugin root via wrapper's own path (more reliable than $CLAUDE_PLUGIN_ROOT
 # which isn't guaranteed in the MCP spawn env). Wrapper lives at PLUGIN_ROOT/bin/*.sh.
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
 
-# Read desired version from plugin.json (empty string on any failure → fallback to "latest").
+# Read desired version from runtime.json (empty string on any failure → fallback to "latest").
 DESIRED_VERSION=""
-if [[ -f "$PLUGIN_JSON" ]]; then
-    DESIRED_VERSION=$(grep -oE '"version":[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
+if [[ -f "$RUNTIME_JSON" ]]; then
+    DESIRED_VERSION=$(grep -oE '"binaryVersion":[[:space:]]*"[^"]+"' "$RUNTIME_JSON" 2>/dev/null \
         | head -1 | cut -d'"' -f4 || true)
 fi
 
@@ -93,7 +93,7 @@ fi
 # The sidecar is schema-tagged `v2:<tag>` (#163 verify B1). An *untagged* value
 # was written by a pre-fix wrapper that recorded the version it ASKED FOR rather
 # than the one it received — the exact lie this issue is about. Machines in that
-# state have sidecar 0.16.0, plugin.json 0.16.0, and a crashing 0.15.0 binary;
+# state have sidecar 0.16.0, runtime.json 0.16.0, and a crashing 0.15.0 binary;
 # with the old equality check they short-circuited before any resolution and
 # would have kept the broken binary forever, even after a fixed release.
 #
@@ -176,7 +176,7 @@ if $NEED_DOWNLOAD; then
 
     # Already running the exact build the registry would hand us: correct the
     # sidecar and skip the transfer. Without this the unsatisfiable-pin case
-    # (plugin.json ahead of the newest release) re-downloads on every launch.
+    # (runtime.json ahead of the newest release) re-downloads on every launch.
     if [[ -n "$URL" && -x "$BINARY" && -n "$ACTUAL_VERSION" \
           && "$ACTUAL_VERSION" == "$INSTALLED_VERSION" ]]; then
         echo "$BINARY_NAME: v${ACTUAL_VERSION} is the newest published release" \

@@ -32,11 +32,11 @@ Claude Code 多帳號管理工具。解決使用 `CLAUDE_CONFIG_DIR` 切換帳�
 ========================
 
   ⬜ default (預設)
-     路徑: /Users/che/.claude
+     路徑: /Users/example/.claude
 
   ✅ kiki830621 ← 目前使用中
      IDE: ✅ symlink 已設定
-     路徑: /Users/che/.claude-kiki830621
+     路徑: /Users/example/.claude-account1
 ```
 
 ### `/claude-switch:current`

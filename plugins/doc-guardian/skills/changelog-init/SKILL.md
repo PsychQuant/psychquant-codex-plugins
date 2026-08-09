@@ -43,12 +43,12 @@ description: "為單一 plugin 從 plugin.json description 反向 bootstrap CHAN
 ### Step 0: Bootstrap Stage Task List
 
 ```
-TaskCreate(name="resolve_mode", description="parse arg → init or normalize")
-TaskCreate(name="resolve_plugin_path", description="realpath + 確認 .claude-plugin/plugin.json 存在")
-TaskCreate(name="dry_run_first", description="先跑 --dry-run 給 user 看 preview（init mode 必要、normalize mode 推薦）")
-TaskCreate(name="ask_confirm", description="AskUserQuestion 確認要實際寫檔，或想先手動 review preview")
-TaskCreate(name="execute", description="跑 init/normalize 不帶 --dry-run")
-TaskCreate(name="route_next", description="提示 changelog-validate 驗證輸出 / 提示手動 review categorization")
+Codex plan/task tracker add-item(name="resolve_mode", description="parse arg → init or normalize")
+Codex plan/task tracker add-item(name="resolve_plugin_path", description="realpath + 確認 .claude-plugin/plugin.json 存在")
+Codex plan/task tracker add-item(name="dry_run_first", description="先跑 --dry-run 給 user 看 preview（init mode 必要、normalize mode 推薦）")
+Codex plan/task tracker add-item(name="ask_confirm", description="ask the user directly and wait for the answer 確認要實際寫檔，或想先手動 review preview")
+Codex plan/task tracker add-item(name="execute", description="跑 init/normalize 不帶 --dry-run")
+Codex plan/task tracker add-item(name="route_next", description="提示 changelog-validate 驗證輸出 / 提示手動 review categorization")
 ```
 
 ### Step 1: Resolve mode + path
@@ -62,7 +62,7 @@ PLUGIN_PATH=$(realpath "$2")
 
 ### Step 2: Dry-run first (init mode)
 
-Init mode 一定先跑 `--dry-run` 顯示 preview，再用 AskUserQuestion 確認：
+Init mode 一定先跑 `--dry-run` 顯示 preview，再用 ask the user directly and wait for the answer 確認：
 
 ```
 question: "Preview 顯示了 N 個 segment，要實際寫到 {path}/CHANGELOG.md 嗎？"

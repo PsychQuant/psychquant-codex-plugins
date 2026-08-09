@@ -21,17 +21,17 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="env_check", description="Phase 0: 確認專案 + 檢查 GitHub Release + 安裝 mcp-publisher + Registry 狀態")
-TaskCreate(name="create_server_json", description="Phase 1 (首次): 收集資訊 + 算 SHA-256 + 寫 server.json + Registry API 驗證")
-TaskCreate(name="update_server_json", description="Phase 1-U (更新): 讀現有 server.json + 取新版本 binary 資訊")
-TaskCreate(name="publish_to_registry", description="Phase 2: 實際 publish 到 MCP Registry")
-TaskCreate(name="verify_publication", description="Phase 3: 驗證已上架 + 測試安裝")
+Codex plan/task tracker add-item(name="env_check", description="Phase 0: 確認專案 + 檢查 GitHub Release + 安裝 mcp-publisher + Registry 狀態")
+Codex plan/task tracker add-item(name="create_server_json", description="Phase 1 (首次): 收集資訊 + 算 SHA-256 + 寫 server.json + Registry API 驗證")
+Codex plan/task tracker add-item(name="update_server_json", description="Phase 1-U (更新): 讀現有 server.json + 取新版本 binary 資訊")
+Codex plan/task tracker add-item(name="publish_to_registry", description="Phase 2: 實際 publish 到 MCP Registry")
+Codex plan/task tracker add-item(name="verify_publication", description="Phase 3: 驗證已上架 + 測試安裝")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -461,7 +461,7 @@ git push origin main
 
 ## Phase 4: 第三方平台
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 > 是否要提交到第三方平台？（可多選）
 > 1. 不需要（只發布到官方 Registry）
 > 2. Glama（glama.ai — 有 Docker 檢查流程）
@@ -490,7 +490,7 @@ agent-browser snapshot -i --session glama --headed
 agent-browser open "https://glama.ai/auth/sign-in" --session glama --headed
 ```
 
-使用 AskUserQuestion 提示使用者：
+使用 ask the user directly and wait for the answer 提示使用者：
 > 請在彈出的瀏覽器視窗中完成 GitHub 登入（點 GitHub 圖示）。登入完成後告訴我。
 
 `--session glama` 會保存登入狀態，後續操作不需要再登入。

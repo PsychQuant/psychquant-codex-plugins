@@ -54,7 +54,7 @@ Create a `generate.sh` script in the output directory using the template from `r
 
 ## Step 3: Execute
 
-Run the script in background using Bash with `run_in_background`:
+Run the script as bounded background work when the runtime supports it; otherwise use sequential foreground batches:
 
 ```bash
 # Parallel: launch all chunks at once

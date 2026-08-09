@@ -102,11 +102,11 @@ archive-mail v2.17.0+ 會:
 - `🔗 Extended dedup with N entries from sibling archives:` ← Step 2.1 dedup extension fired
 - (silent) ← detection didn't fire because explicit config / `$ARGUMENTS[1]` won
 
-詳細 detection algorithm + edge cases 見 [`commands/archive-mail.md`](commands/archive-mail.md) §Step 1 Workspace Layout Detection 與 §Step 2.1 Sibling-archive dedup extension。
+詳細 detection algorithm + edge cases 見 [`skills/archive-mail/SKILL.md`](skills/archive-mail/SKILL.md) §Step 1 Workspace Layout Detection 與 §Step 2.1 Sibling-archive dedup extension。
 
 每封 md 帶 YAML frontmatter（`message_id` / `thread_key` / `in_reply_to` / `date` / `sender` / `direction`），並同步維護 `email_index.json`（Message-ID 去重）與 `threads.json`（thread 關係索引），v2.8.0+ 收斂到 `.claude/.mail/state/archives/{slug}/`。
 
-詳細 spec 見 [`commands/archive-mail.md`](commands/archive-mail.md)。完整 changelog 見 [`CHANGELOG.md`](CHANGELOG.md)。
+詳細 spec 見 [`skills/archive-mail/SKILL.md`](skills/archive-mail/SKILL.md)。完整 changelog 見 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ### `/archive-mail-view` — 生成 thread 聚合視圖（v2.6.0+）
 

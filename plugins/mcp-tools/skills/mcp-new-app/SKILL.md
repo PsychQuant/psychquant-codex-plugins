@@ -21,16 +21,16 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
 
 ```
-TaskCreate(name="collect_info", description="Phase 0: 確認專案名稱 + 收集資訊 + 確認位置")
-TaskCreate(name="create_structure", description="Phase 1: 建立專案結構（Package.swift + Sources + Tests + mcpb）")
-TaskCreate(name="setup_git_and_mcpb", description="Phase 2: Git init + .gitignore + .gitattributes + mcpb/manifest + PRIVACY + README + CHANGELOG + LICENSE")
-TaskCreate(name="report", description="Phase 3: 完成報告")
+Codex plan/task tracker add-item(name="collect_info", description="Phase 0: 確認專案名稱 + 收集資訊 + 確認位置")
+Codex plan/task tracker add-item(name="create_structure", description="Phase 1: 建立專案結構（Package.swift + Sources + Tests + mcpb）")
+Codex plan/task tracker add-item(name="setup_git_and_mcpb", description="Phase 2: Git init + .gitignore + .gitattributes + mcpb/manifest + PRIVACY + README + CHANGELOG + LICENSE")
+Codex plan/task tracker add-item(name="report", description="Phase 3: 完成報告")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -38,7 +38,7 @@ TaskCreate(name="report", description="Phase 3: 完成報告")
 
 ### Step 1: 確認專案名稱
 
-如果沒有提供 `$1`，使用 AskUserQuestion 詢問：
+如果沒有提供 `$1`，使用 ask the user directly and wait for the answer 詢問：
 
 **專案名稱規則**：
 - 格式：`{prefix}-{name}-mcp`（如 `che-notes-mcp`）
@@ -47,7 +47,7 @@ TaskCreate(name="report", description="Phase 3: 完成報告")
 
 ### Step 2: 收集專案資訊
 
-使用 AskUserQuestion 詢問以下資訊：
+使用 ask the user directly and wait for the answer 詢問以下資訊：
 
 1. **顯示名稱**（如 `Notes Manager`）
 2. **簡短描述**（一句話說明功能）
@@ -58,7 +58,7 @@ TaskCreate(name="report", description="Phase 3: 完成報告")
 
 ### Step 3: 確認專案位置
 
-預設位置：`/Users/che/Library/CloudStorage/Dropbox/che_workspace/projects/mcp/{project-name}`
+預設位置：`${MCP_PROJECTS_ROOT:-$HOME/Developer/mcp}/{project-name}`
 
 ---
 

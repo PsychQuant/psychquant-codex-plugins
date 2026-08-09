@@ -27,11 +27,11 @@ description: "跨整個 Claude Code marketplace 批次跑 changelog-init — 為
 ### Step 0: Bootstrap Stage Task List
 
 ```
-TaskCreate(name="resolve_marketplace", description="realpath + 確認有 plugins/ 子目錄")
-TaskCreate(name="dry_run_first", description="先跑 --dry-run 顯示會處理哪些 plugin、預估 segment 數")
-TaskCreate(name="ask_confirm", description="AskUserQuestion 確認要實際執行 / 調整 --only --exclude / 中止")
-TaskCreate(name="execute_batch", description="跑 migrate 不帶 --dry-run，記錄 report 路徑")
-TaskCreate(name="post_process", description="提示 user 開 report 看哪些 plugin 需手動 review section categorization")
+Codex plan/task tracker add-item(name="resolve_marketplace", description="realpath + 確認有 plugins/ 子目錄")
+Codex plan/task tracker add-item(name="dry_run_first", description="先跑 --dry-run 顯示會處理哪些 plugin、預估 segment 數")
+Codex plan/task tracker add-item(name="ask_confirm", description="ask the user directly and wait for the answer 確認要實際執行 / 調整 --only --exclude / 中止")
+Codex plan/task tracker add-item(name="execute_batch", description="跑 migrate 不帶 --dry-run，記錄 report 路徑")
+Codex plan/task tracker add-item(name="post_process", description="提示 user 開 report 看哪些 plugin 需手動 review section categorization")
 ```
 
 ### Step 1: Dry-run preview
@@ -44,7 +44,7 @@ Stderr 印 plugin-by-plugin 處理狀態 + 完整 report；stdout 印 JSON summa
 
 ### Step 2: Confirm
 
-用 AskUserQuestion：
+用 ask the user directly and wait for the answer：
 
 ```
 question: "Dry-run 顯示 N plugin 待 init、M 已存在 CHANGELOG.md（將跳過）、K 失敗。要實際寫檔嗎？"

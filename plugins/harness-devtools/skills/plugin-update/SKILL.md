@@ -23,24 +23,24 @@ Plugin 修改後有 6 個環節容易漏掉：
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list，每完成一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list，每完成一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 ```
-TaskCreate(name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
-TaskCreate(name="sync_intent_gate", description="Phase 0.3 (v1.17.0+): pre-flight intent check — detect binary-backed plugin; if no shell changes AND binary not bumped AND binary already at last release, abort early (no-op short-circuit)")
-TaskCreate(name="git_state_gate", description="Phase 0.5 (v1.16.0+ #60): preview git status / unpushed commits / divergence + 5-case AskUserQuestion (abort default for non-clean states); idd-all unattended → auto-abort")
-TaskCreate(name="detect_changes", description="Phase 1: 確認 plugin + 最近 commits（git status 已由 Phase 0.5 gate）")
-TaskCreate(name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 AskUserQuestion")
-TaskCreate(name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
-TaskCreate(name="check_readme_freshness", description="Phase 2.5: 檢查 README 是否跟上版本 / 新工具，過時時 AskUserQuestion")
-TaskCreate(name="marketplace_update", description="Phase 3: claude plugin marketplace update")
-TaskCreate(name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
-TaskCreate(name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
+Codex plan/task tracker add-item(name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
+Codex plan/task tracker add-item(name="sync_intent_gate", description="Phase 0.3 (v1.17.0+): pre-flight intent check — detect binary-backed plugin; if no shell changes AND binary not bumped AND binary already at last release, abort early (no-op short-circuit)")
+Codex plan/task tracker add-item(name="git_state_gate", description="Phase 0.5 (v1.16.0+ #60): preview git status / unpushed commits / divergence + 5-case ask the user directly and wait for the answer (abort default for non-clean states); idd-all unattended → auto-abort")
+Codex plan/task tracker add-item(name="detect_changes", description="Phase 1: 確認 plugin + 最近 commits（git status 已由 Phase 0.5 gate）")
+Codex plan/task tracker add-item(name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 ask the user directly and wait for the answer")
+Codex plan/task tracker add-item(name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
+Codex plan/task tracker add-item(name="check_readme_freshness", description="Phase 2.5: 檢查 README 是否跟上版本 / 新工具，過時時 ask the user directly and wait for the answer")
+Codex plan/task tracker add-item(name="marketplace_update", description="Phase 3: claude plugin marketplace update")
+Codex plan/task tracker add-item(name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
+Codex plan/task tracker add-item(name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
 ```
 
 **若 Phase 1.5 使用者選「順便更新」**，補加一筆：
 ```
-TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
+Codex plan/task tracker add-item(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
 ```
 
 **為什麼強制**：plugin-update 有 5 個常被漏掉的環節（marketplace.json 沒更新、沒 push、cache 沒 sync、plugin 沒 update、沒重啟），task list 讓每一步都有可見證據。
@@ -150,7 +150,7 @@ fi
 | Binary repo `main` 超前 last release ≥ 1 commits | MAYBE | 提示「binary 有 unreleased commits — 是不是該先 mcp-deploy / release？」|
 | 全部都沒命中 | **NO** | nothing to sync — short-circuit abort |
 
-### Step 4: AskUserQuestion 4-case dispatch
+### Step 4: ask the user directly and wait for the answer 4-case dispatch
 
 #### Case A: Nothing to sync → abort
 
@@ -167,7 +167,7 @@ echo "  bypass plugin-update and run: claude plugin marketplace update {marketpl
 exit 0
 ```
 
-#### Case B: Binary unreleased commits 是唯一信號 → AskUserQuestion
+#### Case B: Binary unreleased commits 是唯一信號 → ask the user directly and wait for the answer
 
 當 (a) `MP_DRIFT=no` AND (b) `SHELL_RECENT_TOUCHES` 為空 AND (c) `BINARY_UNRELEASED >= 1`：
 
@@ -211,7 +211,7 @@ echo "→ Phase 0.3: sync intent confirmed"
 
 > **為什麼這 phase 在 Phase 1 之前**:Phase 1+ 會 `git add` / `git commit` / `git push` / `claude plugin marketplace update`,**任何 state-mutating 操作開始前**,user 必須明確表態現在的 git state 是不是該 push 的。
 >
-> 既有 (pre-v1.16.0) 行為:Phase 1 Step 2 印出 `git status` 後接 narrative reminder text 「請先 commit + push」,但**沒實際 gate**,AI executor 可以印 reminder 後繼續。新 phase 把這個決定升格成 **AskUserQuestion** explicit dispatch,跟 skill 內既有 [Phase 1.5: External Binary Dependency Check](#phase-15-external-binary-dependency-check若有) + [Phase 2.5: README Freshness Check](#phase-25-readme-freshness-check) 同 pattern(用 section refs 而非 line numbers,避免後續 insert 後 stale)。
+> 既有 (pre-v1.16.0) 行為:Phase 1 Step 2 印出 `git status` 後接 narrative reminder text 「請先 commit + push」,但**沒實際 gate**,AI executor 可以印 reminder 後繼續。新 phase 把這個決定升格成 **ask the user directly and wait for the answer** explicit dispatch,跟 skill 內既有 [Phase 1.5: External Binary Dependency Check](#phase-15-external-binary-dependency-check若有) + [Phase 2.5: README Freshness Check](#phase-25-readme-freshness-check) 同 pattern(用 section refs 而非 line numbers,避免後續 insert 後 stale)。
 >
 > **Relationship to IDD `pr_policy`**:`pr_policy` 控制 development-time PR-vs-direct-commit 決定(during `idd-implement`)。Phase 0.5 控制 release-time push-or-abort 決定(during `plugin-update`)。**Different lifecycle moments;Phase 0.5 不 consult / 不 override `pr_policy`**。
 
@@ -269,7 +269,7 @@ echo "(left = origin behind us; right = we ahead of origin; '0 0' = synced; '0 N
 | Priority | State | Detection signal |
 |----------|-------|------------------|
 | 1 (highest) | **Origin diverged** (Case E) | divergence `M N` with **M ≥ 1 AND N ≥ 1** — branches diverged, not just one-sided |
-| 2 | **Pure behind** (Case E') | divergence `M 0` with **M ≥ 1 AND N = 0** — fast-forward case, short-circuit to fetch + ff merge (no need to AskUserQuestion;just `git pull --ff-only` then re-evaluate) |
+| 2 | **Pure behind** (Case E') | divergence `M 0` with **M ≥ 1 AND N = 0** — fast-forward case, short-circuit to fetch + ff merge (no need to ask the user directly and wait for the answer;just `git pull --ff-only` then re-evaluate) |
 | 3 | **Dirty + N unpushed** (Case D) | divergence `0 N` AND `git status --short` non-empty |
 | 4 | **Dirty + 0 unpushed** (Case C) | divergence `0 0` AND `git status --short` non-empty |
 | 5 | **Clean + N unpushed** (Case B) | divergence `0 N` AND `git status --short` empty |
@@ -284,9 +284,9 @@ echo "(left = origin behind us; right = we ahead of origin; '0 0' = synced; '0 N
 - No upstream tracking → already aborted in Step 1
 - Incomplete rebase / merge / cherry-pick → already aborted in Step 1
 
-### Step 3: AskUserQuestion 5-case Dispatch
+### Step 3: ask the user directly and wait for the answer 5-case Dispatch
 
-依 detected state 跑對應的 AskUserQuestion。**Default option = `abort` for any state with multiple sensible actions**;`push as-is` 只在 unambiguous clean+unpushed case 是 default。
+依 detected state 跑對應的 ask the user directly and wait for the answer。**Default option = `abort` for any state with multiple sensible actions**;`push as-is` 只在 unambiguous clean+unpushed case 是 default。
 
 #### Case A: Clean + 0 unpushed
 
@@ -299,7 +299,7 @@ echo "  bypass plugin-update and run that command directly."
 exit 0
 ```
 
-#### Case B: Clean + N unpushed → AskUserQuestion
+#### Case B: Clean + N unpushed → ask the user directly and wait for the answer
 
 ```
 question: "$N unpushed commits on $BRANCH. Push them to origin and proceed with marketplace sync?"
@@ -315,7 +315,7 @@ options:
 選 `push N as-is` → Phase 1+ continue。
 選其他 → exit 0。
 
-#### Case C: Dirty + 0 unpushed → AskUserQuestion
+#### Case C: Dirty + 0 unpushed → ask the user directly and wait for the answer
 
 ```
 question: "Working tree has uncommitted changes, 0 unpushed commits. What to do?"
@@ -330,7 +330,7 @@ options:
 
 預設 `abort` — skill 不擅自決定要 commit 什麼。
 
-#### Case D: Dirty + N unpushed → AskUserQuestion
+#### Case D: Dirty + N unpushed → ask the user directly and wait for the answer
 
 ```
 question: "$N unpushed commits AND working tree has uncommitted changes. What to do?"
@@ -347,7 +347,7 @@ options:
 
 預設 `abort` — 4 種 sensible 動作對應不同意圖,user 必須明確選。
 
-#### Case E: Origin diverged → AskUserQuestion
+#### Case E: Origin diverged → ask the user directly and wait for the answer
 
 ```
 question: "Origin is ahead by M commits AND HEAD has N unpushed (diverged). Resolve manually."
@@ -375,7 +375,7 @@ options:
    ```
 3. Return exit code non-zero(e.g. 75 = "abort by gate")so `idd-all` 在 final report 標 "plugin-update skipped under unattended mode"
 
-設計同 `idd-diagnose` Step 3.4 F unattended-mode pattern:auto-default to safe path + audit trail entry。**Plan tier 的 EnterPlanMode + plugin-update 的 Phase 0.5 都是 user-attendance-required gates**,unattended mode 統一走 abort + audit。
+設計同 `idd-diagnose` Step 3.4 F unattended-mode pattern:auto-default to safe path + audit trail entry。**Plan tier 的 maintain a reviewable implementation plan + plugin-update 的 Phase 0.5 都是 user-attendance-required gates**,unattended mode 統一走 abort + audit。
 
 ### Step 5: Cross-plugin Commits Warning（v1.16.0 Tier A:warn-only)
 
@@ -444,7 +444,7 @@ git diff --name-only HEAD~3 | grep '^plugins/' | cut -d/ -f2 | sort -u
 >
 > 走到 Phase 1 等於 Phase 0.5 已 gate 過 + user 明確選擇了 push(或 abort 的話根本不會走到這裡)。
 >
-> Pre-v1.16.0 此 step 印 `git status` 後接 narrative reminder 「請先 commit + push」,**沒實際 gate**;新版升格成 Phase 0.5 explicit AskUserQuestion 5-case dispatch。歷史脈絡見 #60。
+> Pre-v1.16.0 此 step 印 `git status` 後接 narrative reminder 「請先 commit + push」,**沒實際 gate**;新版升格成 Phase 0.5 explicit ask the user directly and wait for the answer 5-case dispatch。歷史脈絡見 #60。
 
 ---
 
@@ -555,12 +555,12 @@ if [ "$LOCAL_VERSION" != "$LATEST_VERSION" ]; then
 fi
 ```
 
-### Step 4: 行為決策 — AskUserQuestion 主動同步
+### Step 4: 行為決策 — ask the user directly and wait for the answer 主動同步
 
 偵測到依賴且不同步時，**主動問使用者要不要一起更新**，不只是 warn。
 plugin-update 是日常同步操作——連帶更新底層 binary 通常是想要的行為。
 
-**AskUserQuestion 格式**：
+**ask the user directly and wait for the answer 格式**：
 
 ```
 question: "此 plugin 依賴 $BINARY（$BINARY_TYPE），目前本機/release 不同步。要順便更新 binary 嗎？"
@@ -583,7 +583,7 @@ options:
 |------|------|
 | 無依賴（純 skill / rule plugin） | 跳過此 phase |
 | 有依賴且已同步 | 顯示 ✅，繼續 Phase 2 |
-| 有依賴但不同步 | **AskUserQuestion**：要順便更新 binary 嗎？ |
+| 有依賴但不同步 | **ask the user directly and wait for the answer**：要順便更新 binary 嗎？ |
 
 **為什麼 plugin-update 是 prompt-then-sync 而 plugin-deploy 是 block**：
 
@@ -831,9 +831,9 @@ fi
 | 5 (new) | README 寫的工具數比實際少 | che-ical-mcp：寫 20 工具，實際 28 |
 | 6 (new) | Version History 表格漏中間 N 個版本 | che-duckdb-mcp：v2.0 → v2.2.1 中間漏 4 版 |
 
-### Step 2: 行為決策 — AskUserQuestion
+### Step 2: 行為決策 — ask the user directly and wait for the answer
 
-偵測到 stale 時，**不要直接繼續**。用 AskUserQuestion 讓使用者決定：
+偵測到 stale 時，**不要直接繼續**。用 ask the user directly and wait for the answer 讓使用者決定：
 
 ```
 question: "README.md 看起來沒跟上 v$NEW_VERSION（沒提到新版本 / 新工具 / 比程式碼舊）。要怎麼處理？"
@@ -855,7 +855,7 @@ options:
 |------|------|
 | README 不存在 | 跳過（plugin-deploy 才會強制補） |
 | README 存在且 fresh（六個信號都通過）| 顯示 ✅，繼續 Phase 3 |
-| README 存在但 stale | **AskUserQuestion**（三選項） |
+| README 存在但 stale | **ask the user directly and wait for the answer**（三選項） |
 | 只有 signal-2 命中且 Suppression A/B 啟動 | 視為 fresh（避免誤判 wrapper-only / no-version-section plugins） |
 
 ### 為什麼是 ASK 而不是 BLOCK

@@ -51,7 +51,7 @@ LATEST_VERSION=$(curl -fsSL --max-time 5 "https://api.github.com/repos/$REPO/rel
 
 ## Phase 2: 升級
 
-如果有更新可用，用 AskUserQuestion 確認：
+如果有更新可用，用 ask the user directly and wait for the answer 確認：
 
 > 以下工具有新版本：
 > - gfh v0.1.0 → v0.2.0

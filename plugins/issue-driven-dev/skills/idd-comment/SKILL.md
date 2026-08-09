@@ -61,25 +61,25 @@ idd-issue source.docx       # auto-trigger when source contains ≥2 findings
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
+**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
 
 ```
-TaskCreate(name="parse_args", description="Parse #NNN + --type + --body / --quote / --source / --target / --target-comment / --deadline / --mention / --resume-spectra 等 options")
-TaskCreate(name="detect_spectra_context", description="Step 0.7: 偵測是否從 spectra-discuss 中斷進來（--resume-spectra flag / --source 含 spectra / spectra list 有 in-flight / .claude/.idd/state/bridge.json（legacy fallback: .claude/state/idd-bridge.json）— 詳見 rules/spectra-bridge.md")
-TaskCreate(name="validate_type_requirements", description="依 type 檢查必填欄位（decision 要 quote、note 要 source、link 要 target、errata 要 target-comment）")
-TaskCreate(name="resolve_mentions", description="Step 1.5: 若有 --mention 或 body 含 @xxx，強制走 rules/tagging-collaborators.md 協定（gh api 取 collaborators → fuzzy match → AskUserQuestion fallback → 用 @login 不用 display name）")
-TaskCreate(name="resolve_points_source", description="（reply 專屬，排在 build_comment_body 之前 — 順序是契約）--points-from 三層鏈解析：comment URL / `issue-body` → issue body Original text blockquote → fallback 要求使用者貼原文；verbatim，禁止 paraphrase（Reply drafting pipeline R1）")
-TaskCreate(name="verify_before_claim", description="（reply 專屬，排在 build_comment_body 之前）每點宣稱已解決前 per-point 驗證證據：git log --grep 只是入口，找到的 commit / PR 須實際含處理『該點』的改動；無對應改動寫 open / pending（R2）")
-TaskCreate(name="build_comment_body", description="按 type 對應 template 組 markdown（emoji header + blockquote + body + metadata marker），插入已驗證的 @login mentions。**reply 時本步即 pipeline R3（referent 錨定）**，consume 前兩步 resolve_points_source + verify_before_claim 的產物，故排在其後")
-TaskCreate(name="calibrate_or_degrade", description="（reply 專屬，排在 build_comment_body/R3 之後）check-plugin-presence perspective-writer 命中 → calibration（不得改動錨定事實）；缺席 → 印安裝指令照 post（R4/R5 graceful degrade）")
-TaskCreate(name="verify_mentions", description="post 前 grep body 的 @\\w+ 全部 cross-check 已驗證的 collaborator set；未驗證 token 直接 abort")
-TaskCreate(name="post_comment", description="經 gh-egress.sh comment 派送（#226；--scrub-attested 依 rules/privacy-scrubbing.md 解析，mention 帶 --mention-attested），--body-file 避免 escape 問題；errata type 額外 auto-call idd-edit")
-TaskCreate(name="report_result", description="輸出 ✓ Comment posted + URL；errata type 加報 idd-edit 結果")
-TaskCreate(name="auto_update_body", description="跑 /idd-update #NNN 同步 issue body Current Status（強制，常被漏；同 idd-close Step 6 模式）")
-TaskCreate(name="spectra_bridge_resume", description="Step 7: 若 SPECTRA_BRIDGE_ACTIVE，寫 .claude/.idd/state/bridge.json bookmark + 輸出 ↩ Resume spectra-discuss 區塊（rules/spectra-bridge.md）")
+Codex plan/task tracker add-item(name="parse_args", description="Parse #NNN + --type + --body / --quote / --source / --target / --target-comment / --deadline / --mention / --resume-spectra 等 options")
+Codex plan/task tracker add-item(name="detect_spectra_context", description="Step 0.7: 偵測是否從 spectra-discuss 中斷進來（--resume-spectra flag / --source 含 spectra / spectra list 有 in-flight / .claude/.idd/state/bridge.json（legacy fallback: .claude/state/idd-bridge.json）— 詳見 rules/spectra-bridge.md")
+Codex plan/task tracker add-item(name="validate_type_requirements", description="依 type 檢查必填欄位（decision 要 quote、note 要 source、link 要 target、errata 要 target-comment）")
+Codex plan/task tracker add-item(name="resolve_mentions", description="Step 1.5: 若有 --mention 或 body 含 @xxx，強制走 rules/tagging-collaborators.md 協定（gh api 取 collaborators → fuzzy match → ask the user directly and wait for the answer fallback → 用 @login 不用 display name）")
+Codex plan/task tracker add-item(name="resolve_points_source", description="（reply 專屬，排在 build_comment_body 之前 — 順序是契約）--points-from 三層鏈解析：comment URL / `issue-body` → issue body Original text blockquote → fallback 要求使用者貼原文；verbatim，禁止 paraphrase（Reply drafting pipeline R1）")
+Codex plan/task tracker add-item(name="verify_before_claim", description="（reply 專屬，排在 build_comment_body 之前）每點宣稱已解決前 per-point 驗證證據：git log --grep 只是入口，找到的 commit / PR 須實際含處理『該點』的改動；無對應改動寫 open / pending（R2）")
+Codex plan/task tracker add-item(name="build_comment_body", description="按 type 對應 template 組 markdown（emoji header + blockquote + body + metadata marker），插入已驗證的 @login mentions。**reply 時本步即 pipeline R3（referent 錨定）**，consume 前兩步 resolve_points_source + verify_before_claim 的產物，故排在其後")
+Codex plan/task tracker add-item(name="calibrate_or_degrade", description="（reply 專屬，排在 build_comment_body/R3 之後）check-plugin-presence perspective-writer 命中 → calibration（不得改動錨定事實）；缺席 → 印安裝指令照 post（R4/R5 graceful degrade）")
+Codex plan/task tracker add-item(name="verify_mentions", description="post 前 grep body 的 @\\w+ 全部 cross-check 已驗證的 collaborator set；未驗證 token 直接 abort")
+Codex plan/task tracker add-item(name="post_comment", description="經 gh-egress.sh comment 派送（#226；--scrub-attested 依 rules/privacy-scrubbing.md 解析，mention 帶 --mention-attested），--body-file 避免 escape 問題；errata type 額外 auto-call idd-edit")
+Codex plan/task tracker add-item(name="report_result", description="輸出 ✓ Comment posted + URL；errata type 加報 idd-edit 結果")
+Codex plan/task tracker add-item(name="auto_update_body", description="跑 /idd-update #NNN 同步 issue body Current Status（強制，常被漏；同 idd-close Step 6 模式）")
+Codex plan/task tracker add-item(name="spectra_bridge_resume", description="Step 7: 若 SPECTRA_BRIDGE_ACTIVE，寫 .claude/.idd/state/bridge.json bookmark + 輸出 ↩ Resume spectra-discuss 區塊（rules/spectra-bridge.md）")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。**TaskCreate 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 TaskCreate 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。**Codex plan/task tracker add-item 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 Codex plan/task tracker add-item 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
 
 特別提醒：**`auto_update_body` 不可省略**——`idd-comment` 的 comment 本身（例如 decision / correction）會改變 issue 的當前狀態，body Current Status 區塊必須同步。歷史上 idd-close 2.18.0 同樣的「Report + Auto-update 合在一個 Step」設計造成大量漏跑，於 2.18.1 修正。
 
@@ -145,7 +145,7 @@ Options (視 type 而定)：
 - `--deadline=YYYY-MM-DD` — 未決問題的期限（question type 可選）
 - `--points-from=<comment-url|issue-body>` — 逐點來源（reply type 必填；值解析走 Reply drafting pipeline 的三層鏈）
 - `--mention <login>[,<login>...]` — tag 人到 comment（**v2.32.0+**，強制走 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md)）
-- `--mention-prompt` — 強制走 AskUserQuestion 從 collaborator menu 選（不嘗試 auto-resolve）
+- `--mention-prompt` — 強制走 ask the user directly and wait for the answer 從 collaborator menu 選（不嘗試 auto-resolve）
 - `--resume-spectra="<topic>"` — 顯式宣告從 spectra-discuss 中斷進來（**v2.32.0+**，觸發 Step 7 resume prompt）
 
 ### Step 2: Validate type-specific requirements
@@ -160,7 +160,7 @@ Options (視 type 而定)：
 | errata | `--target-comment` + `--body` 必存在 |
 | reply | `--points-from` 必存在（`--body` 選填：per-point 處理說明素材） |
 
-缺必填 → 用 AskUserQuestion 詢問。
+缺必填 → 用 ask the user directly and wait for the answer 詢問。
 
 ### Step 2.5: Resolve Mentions（v2.32.0+）
 
@@ -168,8 +168,8 @@ Options (視 type 而定)：
 
 1. **Detect intent** — flag 或自然語言（"tag X" / "ping X" / "通知 X"）
 2. **Fetch real list** — `gh api repos/$OWNER/$REPO/collaborators` + （若 org repo）`gh api orgs/$OWNER/members`
-3. **Resolve** — fuzzy match against login + name field；唯一匹配直接用，否則 AskUserQuestion
-4. **AskUserQuestion fallback** — 0 或 2+ 匹配時必選；options 用實際 collaborator list
+3. **Resolve** — fuzzy match against login + name field；唯一匹配直接用，否則 ask the user directly and wait for the answer
+4. **ask the user directly and wait for the answer fallback** — 0 或 2+ 匹配時必選；options 用實際 collaborator list
 5. **Verify** — post 前 grep `@\w+` token 全部 cross-check 已驗證 set；未驗證 token = abort
 
 ```bash
@@ -339,7 +339,7 @@ reply 是**寫給人看的 correspondence**，不是 audit log。draft 依以下
 
 **R1 — Points-source 解析（`--points-from`，三層鏈）**：flag 必填（Step 2 validation 擋缺席）。值域：comment URL（逐點取自該 comment 的 blockquote / 列點）或字面值 `issue-body`。`issue-body`（或 URL 解析不到列點）→ 預設抓 issue body 的 Original text blockquote（idd-issue 建案紀律寫入的逐字原文）→ 仍解析不到 → 要求使用者貼上原文，**不得**自行歸納。逐點內容一律 verbatim blockquote，**禁止 paraphrase 對方原文**——收件人看到自己的話被改寫即失去信任（IC_R007 同源紀律）。**但 verbatim 服從 privacy-scrub gate**：reply 是唯一逐字重製第三方原文的型別，當某點引文含私人／PII 內容（尤其 layer 3 使用者貼上的外部原文），**scrub 優先於 verbatim（衝突時 redaction 勝）**——egress 的 `--scrub-attested` 本就掃整個 body 含 blockquote，此處明文化該優先序，避免執行者過度字面化 verbatim 而把未遮蔽的第三方 PII 推上 remote。**Layer-3 tier floor（#272，normative — 見 rules/privacy-scrubbing.md § Reply layer-3 payload tier floor）**：SCRUB_LEVEL 是 repo-visibility-keyed（third-party=enforce / own-public=warn / own-private=light），reply 的典型情境（第三方逐字內容貼到使用者自己的 repo）落在 warn / light、永不 enforce——但 layer 1/2 的內容本已在本 repo remote（零新增暴露），**唯一的新增暴露通道是 layer 3（使用者貼上的外部原文）**。故 tier floor 只綁 layer 3：
 
-- **LIGHT 不適用於 `points-from=user-pasted` 的 reply**（不論 repo visibility）。最低 **WARN ＋ AskUserQuestion 顯式確認**「此段第三方逐字內容確認可進 remote？」（附 redact 選項）。**Floor 是下限不是替代**：確認通過後以 `max(repo-derived tier, warn)` 派送——repo tier 為 light → 升 `warn`；為 warn → 維持 `warn`；為 **enforce（third-party repo）→ 維持 enforce**，block-with-diff 流程照常跑，**不得**因確認而降級。
+- **LIGHT 不適用於 `points-from=user-pasted` 的 reply**（不論 repo visibility）。最低 **WARN ＋ ask the user directly and wait for the answer 顯式確認**「此段第三方逐字內容確認可進 remote？」（附 redact 選項）。**Floor 是下限不是替代**：確認通過後以 `max(repo-derived tier, warn)` 派送——repo tier 為 light → 升 `warn`；為 warn → 維持 `warn`；為 **enforce（third-party repo）→ 維持 enforce**，block-with-diff 流程照常跑，**不得**因確認而降級。
 - **Unattended context 下不 post**：layer-3 reply 在 unattended（`is_unattended` / UNATTENDED MODE directive）一律 refuse ＋ 印說明（tier floor 需要人的確認），留待 attended session。
 - Marker 必記 `points-from=user-pasted`，讓 gh-egress 的機械 backstop（net item 4：雙 marker token ＋ attested=light → exit 13 refuse）可 deterministic 兜底。marker 是 belt-and-suspenders，本手續才是主 gate。
 - Layer 1/2（comment URL / issue-body）維持 repo-tier 預設，不受 floor 影響（比例原則）——**前提是 layer-1 的 comment URL 屬於 destination repo**（「內容已在同 repo remote、零新增暴露」的豁免理由才成立）。**跨 repo 的 comment URL 是 external source**：解析時視同 layer 3（marker 記 `points-from=user-pasted`、套用本 floor）——把別的（尤其 private / 第三方）repo 的內容逐字帶進本 repo 是一次新的跨受眾揭露。

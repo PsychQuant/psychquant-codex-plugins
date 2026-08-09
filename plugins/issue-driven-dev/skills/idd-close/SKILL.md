@@ -29,7 +29,7 @@ description: "寫 closing comment 並關閉 GitHub Issue。 強制記錄做了�
   1. issue comments 中 **heading 以 `## Meeting Plan` 開頭**的**最新一則**（by `createdAt`；`idd-plan` Step 2 寫回；**prefix 比對**，故實際 heading `## Meeting Plan: Issue #NNN` 也命中）；
   2. 無 Meeting Plan → 退回 **heading 以 `### Strategy (meeting deliberation)` 開頭**的最新一則（`idd-diagnose` 寫回）；
   3. **兩者皆無 → 擋 close**（不 vacuous pass），提示「先跑 `/idd-diagnose` 產生 meeting Strategy，或提供 Meeting Plan」。
-  掃描目標是該 deliverable 內的 **`### Phase C` 行動項 `- [ ]` 行**（只掃 `- [ ]` checkbox 行，不論 Phase C 是 heading 或粗體標記；Phase A 議程 / Phase B 決策點的非 checkbox 條列不計）。**用「最新一則 Meeting Plan comment」而非「approved」**：`idd-plan` 的 plan comment 在 Step 2（ExitPlanMode approve **之前**）就 post，故「comment 存在 ≠ 已核准」——以 recency 定 precedence 可機械判定，不需一個未實作的 approval 檢查。此 precedence 就地決定，**不**依賴 code-issue 的 `authoritative_source` / supersession 機制（那是為 `Strategy → Implementation Complete` 鏈設計、不含 meeting 標題）。
+  掃描目標是該 deliverable 內的 **`### Phase C` 行動項 `- [ ]` 行**（只掃 `- [ ]` checkbox 行，不論 Phase C 是 heading 或粗體標記；Phase A 議程 / Phase B 決策點的非 checkbox 條列不計）。**用「最新一則 Meeting Plan comment」而非「approved」**：`idd-plan` 的 plan comment 在 Step 2（ask the user to approve, revise, or abort the implementation plan approve **之前**）就 post，故「comment 存在 ≠ 已核准」——以 recency 定 precedence 可機械判定，不需一個未實作的 approval 檢查。此 precedence 就地決定，**不**依賴 code-issue 的 `authoritative_source` / supersession 機制（那是為 `Strategy → Implementation Complete` 鏈設計、不含 meeting 標題）。
 - **執行順序（先決定 disposition 再跑 blocking check；round-5 verify HIGH fix）**：(1) 依上面解析 authoritative deliverable → (2) 對其每個 Phase C `- [ ]`，經 decision→action mapping 決定 disposition 並 **PATCH 該 deliverable comment** 成帶 marker 的行（不是只寫在 closing summary）→ (3) **才**跑 blocking check（掃剩餘 bare `- [ ]`）→ (4) 通過才 post closing summary + close。順序固定，避免「gate 先於 disposition 產生 → bare checkbox 直接擋」的假 deadlock。
 - **Disposition marker**：`- [x]`（會中已完成）/ `- [~] — tracked in #NNN`（延到已 file 的 follow-up issue，reason 即 follow-up ref）/ `- [-] — <reason>`（決定不做）。三態依 [Checklist Conventions](../../CLAUDE.md) 都不擋 close。
 - **Blocking**：PATCH 後仍是 bare `- [ ]` 且無 disposition（未給 owner / 未決）→ **擋 close**（未決 = 不算談完）。
@@ -206,30 +206,30 @@ else:
 
 ### Step 0.5: Bootstrap Stage Task List（強制)
 
-Gate check 通過後,用 `TaskCreate` 為 close stage 建 todo list:
+Gate check 通過後,用 `Codex plan/task tracker add-item` 為 close stage 建 todo list:
 
 ```
-TaskCreate(name="check_prerequisites", description="gh issue view 確認 OPEN + git log --grep=#NNN 確認有 commit 引用")
-TaskCreate(name="check_attachments", description="確認 closing comment 即將引用的 attachment 在 .claude/.idd/attachments/issue-NNN/ 仍存在(防止使用者搬檔造成失效引用);manifest 對照 issue 當下 attachment list,新增的不重新 fetch(那是 idd-diagnose 工作)。依 rules/process-attachments.md。")
-TaskCreate(name="check_open_prs", description="Step 1.5: gh pr list 找引用 #NNN 的 open PR；若有 unmerged PR → refuse close")
-TaskCreate(name="merge_completeness_gate", description="Step 1.55 (v2.84.0+, #184): resolve issue branch via merged-PR headRefOid (SHA — survives GitHub branch-delete-on-merge) → local idd/<N>-* → VISIBLE skip note; bash scripts/check-merge-completeness.sh --branch <sha> --baseline origin/<default> (line-presence content-verify); rc=3 orphans → AskUserQuestion 3-option (close anyway / abort+land / mis-detection), warn-only; rc=4/no-branch print a note (never silent). Never hard-blocks.")
-TaskCreate(name="semantic_gate_check", description="Step 1.6: 對每個 - [x] bullet 做 keyword extraction → 驗證對應 artifact 真存在/有 commit。Warn-only。")
-TaskCreate(name="draft_closing_comment", description="起草 closing summary：code issue（bug/feature/refactor/docs）用 Problem / Root Cause / Solution / Verification / Changes 五段式；`type=meeting` 用 decision→action mapping（每個決策 → follow-up action + owner），不用五段式、不跑 ### Verification、不要求 /idd-verify TDD pass（見上方「Meeting close」段 + Step 2 meeting 變體）")
-TaskCreate(name="review_with_user", description="顯示 closing comment 給使用者確認(若已明確 /idd-close 可省略此步)")
-TaskCreate(name="closing_followup_keyword_scan", description="Step 3.5: scan drafted closing summary for trigger phrases (follow-up / deferred / future / 之後 / 順便 etc); orphan mentions without #NNN cross-link → AskUserQuestion 3-option per canonical references/ic-r011-checkpoint.md; PATCH closing summary inline + add `### Closing Follow-ups Filed` audit trail (advisory, non-blocking, per IC_R011 #527)")
-TaskCreate(name="residue_acknowledgement", description="Step 3.6 (v2.66.0+, #105): read latest ## Diagnosis ### Residue section; if non-empty (not `(none)`), AskUserQuestion 3-option (still residue / file follow-up / skip); silent skip when residue is `(none)` or section missing. Audit trail PATCH to closing summary. Non-blocking, IC_R011 rollback respected. Closes the F3 write-only loop from #103.")
-TaskCreate(name="publish_and_close", description="經 gh-egress.sh comment 派送 closing summary（#226，--scrub-attested）+ gh issue close")
-TaskCreate(name="auto_update_body", description="跑 /idd-update #NNN 把 issue body 的 Current Status phase 改 closed（Step 6，常被漏）")
-TaskCreate(name="doc_sync_sweep", description="Step 6.3 (v2.92+, #220): git ls-files case-insensitive 枚舉 README*/CLAUDE.md（含 localized 變體）→ per-file staleness 語意判定（以本 issue diff+summary 為據）→ 更新 commit 或 surface 到 closing summary「### Doc-sync 檢查」段；結果必留痕（N files checked 一行）")
-TaskCreate(name="distribution_sync_chain_detection", description="Step 6.5 (v2.56.0+, #45): infer_distribution_type detection per references/distribution-detection.md; if hit → AskUserQuestion 3-option (chain to plugin-update/mcp-deploy/cli-deploy / skip — manual later / not applicable); patch closing comment with ### Distribution Sync section. Silent skip for non-distribution repos. IDD_DISTRIBUTION_SYNC_PROMPT=false env var bypasses prompt entirely (still 1-line audit).")
-TaskCreate(name="worktree_gc", description="Step 6.7 (v2.75.0+, #167): best-effort worktree GC — bash $PLUGIN_ROOT/scripts/idd-worktree.sh cleanup <N>; absent helper or dirty-refuse (exit 5) → one-line warning + close still completes; never blocks close")
-TaskCreate(name="release_tree_lock", description="Step 6.8 (v2.85.0+, #183): best-effort release of the shared working-tree lock from idd-implement Step 0.4 — bash $PLUGIN_ROOT/scripts/idd-tree-lock.sh release --repo <cwd> --id <session>; holder-scoped + idempotent (no lock / not-holder / absent helper → silent no-op); stale lock otherwise auto-reclaimed by next acquire via PID liveness. Never blocks close")
-TaskCreate(name="report_result", description="輸出關閉後的 issue URL 與 commits chain")
+Codex plan/task tracker add-item(name="check_prerequisites", description="gh issue view 確認 OPEN + git log --grep=#NNN 確認有 commit 引用")
+Codex plan/task tracker add-item(name="check_attachments", description="確認 closing comment 即將引用的 attachment 在 .claude/.idd/attachments/issue-NNN/ 仍存在(防止使用者搬檔造成失效引用);manifest 對照 issue 當下 attachment list,新增的不重新 fetch(那是 idd-diagnose 工作)。依 rules/process-attachments.md。")
+Codex plan/task tracker add-item(name="check_open_prs", description="Step 1.5: gh pr list 找引用 #NNN 的 open PR；若有 unmerged PR → refuse close")
+Codex plan/task tracker add-item(name="merge_completeness_gate", description="Step 1.55 (v2.84.0+, #184): resolve issue branch via merged-PR headRefOid (SHA — survives GitHub branch-delete-on-merge) → local idd/<N>-* → VISIBLE skip note; bash scripts/check-merge-completeness.sh --branch <sha> --baseline origin/<default> (line-presence content-verify); rc=3 orphans → ask the user directly and wait for the answer 3-option (close anyway / abort+land / mis-detection), warn-only; rc=4/no-branch print a note (never silent). Never hard-blocks.")
+Codex plan/task tracker add-item(name="semantic_gate_check", description="Step 1.6: 對每個 - [x] bullet 做 keyword extraction → 驗證對應 artifact 真存在/有 commit。Warn-only。")
+Codex plan/task tracker add-item(name="draft_closing_comment", description="起草 closing summary：code issue（bug/feature/refactor/docs）用 Problem / Root Cause / Solution / Verification / Changes 五段式；`type=meeting` 用 decision→action mapping（每個決策 → follow-up action + owner），不用五段式、不跑 ### Verification、不要求 /idd-verify TDD pass（見上方「Meeting close」段 + Step 2 meeting 變體）")
+Codex plan/task tracker add-item(name="review_with_user", description="顯示 closing comment 給使用者確認(若已明確 /idd-close 可省略此步)")
+Codex plan/task tracker add-item(name="closing_followup_keyword_scan", description="Step 3.5: scan drafted closing summary for trigger phrases (follow-up / deferred / future / 之後 / 順便 etc); orphan mentions without #NNN cross-link → ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH closing summary inline + add `### Closing Follow-ups Filed` audit trail (advisory, non-blocking, per IC_R011 #527)")
+Codex plan/task tracker add-item(name="residue_acknowledgement", description="Step 3.6 (v2.66.0+, #105): read latest ## Diagnosis ### Residue section; if non-empty (not `(none)`), ask the user directly and wait for the answer 3-option (still residue / file follow-up / skip); silent skip when residue is `(none)` or section missing. Audit trail PATCH to closing summary. Non-blocking, IC_R011 rollback respected. Closes the F3 write-only loop from #103.")
+Codex plan/task tracker add-item(name="publish_and_close", description="經 gh-egress.sh comment 派送 closing summary（#226，--scrub-attested）+ gh issue close")
+Codex plan/task tracker add-item(name="auto_update_body", description="跑 /idd-update #NNN 把 issue body 的 Current Status phase 改 closed（Step 6，常被漏）")
+Codex plan/task tracker add-item(name="doc_sync_sweep", description="Step 6.3 (v2.92+, #220): git ls-files case-insensitive 枚舉 README*/CLAUDE.md（含 localized 變體）→ per-file staleness 語意判定（以本 issue diff+summary 為據）→ 更新 commit 或 surface 到 closing summary「### Doc-sync 檢查」段；結果必留痕（N files checked 一行）")
+Codex plan/task tracker add-item(name="distribution_sync_chain_detection", description="Step 6.5 (v2.56.0+, #45): infer_distribution_type detection per references/distribution-detection.md; if hit → ask the user directly and wait for the answer 3-option (chain to plugin-update/mcp-deploy/cli-deploy / skip — manual later / not applicable); patch closing comment with ### Distribution Sync section. Silent skip for non-distribution repos. IDD_DISTRIBUTION_SYNC_PROMPT=false env var bypasses prompt entirely (still 1-line audit).")
+Codex plan/task tracker add-item(name="worktree_gc", description="Step 6.7 (v2.75.0+, #167): best-effort worktree GC — bash $PLUGIN_ROOT/scripts/idd-worktree.sh cleanup <N>; absent helper or dirty-refuse (exit 5) → one-line warning + close still completes; never blocks close")
+Codex plan/task tracker add-item(name="release_tree_lock", description="Step 6.8 (v2.85.0+, #183): best-effort release of the shared working-tree lock from idd-implement Step 0.4 — bash $PLUGIN_ROOT/scripts/idd-tree-lock.sh release --repo <cwd> --id <session>; holder-scoped + idempotent (no lock / not-holder / absent helper → silent no-op); stale lock otherwise auto-reclaimed by next acquire via PID liveness. Never blocks close")
+Codex plan/task tracker add-item(name="report_result", description="輸出關閉後的 issue URL 與 commits chain")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。**TaskCreate 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 TaskCreate 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。**Codex plan/task tracker add-item 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 Codex plan/task tracker add-item 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
 
-**v2.32.0+ tagging 規則**：若 Closing Summary comment 要 @-tag 相關 stakeholder（例如要通知 reporter），**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → AskUserQuestion fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
+**v2.32.0+ tagging 規則**：若 Closing Summary comment 要 @-tag 相關 stakeholder（例如要通知 reporter），**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → ask the user directly and wait for the answer fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
 
 ---
 
@@ -324,7 +324,7 @@ else
       0) : ;;  # clean — all branch content is in origin/<default>
       3) echo "⚠️  Merge-completeness: commits on the issue branch did NOT land in origin/$DEFAULT:"
          echo "$OUT" | sed 's/^/    /'
-         # → AskUserQuestion (see below)
+         # → ask the user directly and wait for the answer (see below)
          ;;
       4) echo "note: Step 1.55 skipped — branch SHA '$BRANCH_REF' unresolvable in $WORKDIR (could not verify; close continues)" ;;
       *) echo "note: merge-completeness gate errored (rc=$RC) — close continues" ;;
@@ -333,7 +333,7 @@ else
 fi
 ```
 
-**RC=3 → AskUserQuestion**（3 選項，warn-only，不阻擋）：
+**RC=3 → ask the user directly and wait for the answer**（3 選項，warn-only，不阻擋）：
 
 | 選項 | 行為 |
 |------|------|
@@ -417,7 +417,7 @@ for (bullet, reason) in WARNINGS:
 | Warning count | 行為 |
 |---------------|------|
 | 0 | ✅ 通過,繼續 Step 2 |
-| ≥ 1 | 🟡 印出 warnings + AskUserQuestion 三選一: |
+| ≥ 1 | 🟡 印出 warnings + ask the user directly and wait for the answer 三選一: |
 |     | (a) **Proceed** — 接受 warning 繼續 close (e.g. test 是預先寫好的,確實沒新 commit) |
 |     | (b) **Investigate** — abort,user 自己去 verify 那些 bullet 真假 |
 |     | (c) **Edit checklist** — 改 `- [x]` 為 `- [~]` + reason,重跑 idd-close |
@@ -470,7 +470,7 @@ for (bullet, reason) in WARNINGS:
 
 ### Step 3.5: Closing Summary Follow-up Keyword Scan
 
-**Rule (SHOULD)**: closing-summary keyword scan SHOULD surface follow-up mentions and ask the user via legacy 3-option AskUserQuestion `[file all] / [file selected] / [skip]`.
+**Rule (SHOULD)**: closing-summary keyword scan SHOULD surface follow-up mentions and ask the user via legacy 3-option ask the user directly and wait for the answer `[file all] / [file selected] / [skip]`.
 
 **Per IC_R011 follow-up filing checkpoint** (see [`references/ic-r011-checkpoint.md`](../../references/ic-r011-checkpoint.md))。
 
@@ -506,7 +506,7 @@ options:
 
 **Compliance**: this step closes the F3 `### Residue` write-only loop introduced in #103 v2.64.0. Producer was `idd-diagnose` Step 3 template + `>` explanatory paragraph; consumer was never implemented. Per Devil's Advocate D2 in PR #104 verify: "latent capacity for the section to drift into ritual filler with no consumer pressure to keep it honest". Step 3.6 gives Residue its first downstream consumer — the user is asked at close time "what happened to the residue declared at diagnose time?".
 
-**Rule (SHOULD, advisory)**: 在 `gh issue close` 前 (Step 4)，read the **latest** `## Diagnosis` comment's `### Residue` section. If non-empty (not `(none)` and not missing), AskUserQuestion 3-option per IC_R011 canonical pattern. **Non-blocking** — user can pick skip with audit trail. Silent skip when residue is `(none)` (the common case for clear-scope issues).
+**Rule (SHOULD, advisory)**: 在 `gh issue close` 前 (Step 4)，read the **latest** `## Diagnosis` comment's `### Residue` section. If non-empty (not `(none)` and not missing), ask the user directly and wait for the answer 3-option per IC_R011 canonical pattern. **Non-blocking** — user can pick skip with audit trail. Silent skip when residue is `(none)` (the common case for clear-scope issues).
 
 #### Detection (bash)
 
@@ -538,9 +538,9 @@ else
 fi
 ```
 
-#### AskUserQuestion 3-option (prose — NOT a bash function call)
+#### ask the user directly and wait for the answer 3-option (prose — NOT a bash function call)
 
-When `RESIDUE_TRIGGER == "true"`, AskUserQuestion per IC_R011 canonical pattern. Surface the captured `$RESIDUE_CONTENT` so the user sees the exact text being acknowledged:
+When `RESIDUE_TRIGGER == "true"`, ask the user directly and wait for the answer per IC_R011 canonical pattern. Surface the captured `$RESIDUE_CONTENT` so the user sees the exact text being acknowledged:
 
 > "Residue declared at diagnose time:
 > > <quoted RESIDUE_CONTENT>
@@ -555,7 +555,7 @@ When `RESIDUE_TRIGGER == "true"`, AskUserQuestion per IC_R011 canonical pattern.
 #### File issues (if user picks `file`)
 
 ```bash
-# Loop per-item: if residue has multiple distinct items (decided via inline AskUserQuestion for picker)
+# Loop per-item: if residue has multiple distinct items (decided via inline ask the user directly and wait for the answer for picker)
 for item in $selected_items; do
   NEW_ISSUE_URL=$(gh issue create --repo "$GITHUB_REPO" \
     --title "[<type>] <description> (residue from #${NUMBER})" \
@@ -592,7 +592,7 @@ The closing summary (Step 2 已 drafted but not yet posted, same pattern as Step
 
 **Why advisory not blocking**: same reasoning as Step 3.5 — closure is mostly mechanical action; hard-blocking on every residue declaration would multiply close-time friction. The value is making "residue is real, what happened to it?" a visible deliberation moment, not enforcing a particular answer. Silent skip when `(none)` keeps clear-scope issues frictionless.
 
-**Why placed here (between Step 3.5 keyword scan and Step 4 publish+close)**: Step 3.5 already established the "scan drafted closing summary + AskUserQuestion before publish" pattern. Step 3.6 mirrors it — same drafting/scan/PATCH flow, different source (Residue section vs orphan keyword mentions). Both must run **before** Step 4 so the audit trail PATCH happens to the same in-memory draft, not a post-hoc edit.
+**Why placed here (between Step 3.5 keyword scan and Step 4 publish+close)**: Step 3.5 already established the "scan drafted closing summary + ask the user directly and wait for the answer before publish" pattern. Step 3.6 mirrors it — same drafting/scan/PATCH flow, different source (Residue section vs orphan keyword mentions). Both must run **before** Step 4 so the audit trail PATCH happens to the same in-memory draft, not a post-hoc edit.
 
 **Why use only the latest Diagnosis comment** (mirrors Step 0 supersession): re-diagnoses after clarification produce multiple `## Diagnosis` comments — only the latest reflects the issue's current state. Earlier drafts' residue is part of the issue's deliberation history, not its current acceptance contract. If user wants to surface older residue, they can manually file follow-up from comment history.
 
@@ -716,13 +716,13 @@ echo "→ doc-sync sweep: $(echo "$DOC_FILES" | grep -c .) file(s) enumerated"
 
 ### Step 6.5: Distribution Sync chain (v2.56.0+, #45)
 
-> **Monorepo host 消歧（v2.92+, #68）**：`resolve_plugin_name` 在 marketplace host（一 repo 多 plugin）下有歧義 — 改用 `. "$PLUGIN_ROOT/scripts/lib/resolve-plugin-candidates.sh"` 的 `resolve_plugin_candidates "$CWD" "$PWD"`：0 候選 → silent skip；1 → proceed；N>1 → attended 用 AskUserQuestion（top-3 依 cwd specificity + Other）、unattended 取首位 + audit note。
+> **Monorepo host 消歧（v2.92+, #68）**：`resolve_plugin_name` 在 marketplace host（一 repo 多 plugin）下有歧義 — 改用 `. "$PLUGIN_ROOT/scripts/lib/resolve-plugin-candidates.sh"` 的 `resolve_plugin_candidates "$CWD" "$PWD"`：0 候選 → silent skip；1 → proceed；N>1 → attended 用 ask the user directly and wait for the answer（top-3 依 cwd specificity + Other）、unattended 取首位 + audit note。
 
-**Compliance**: this step implements close-tier distribution-sync checkpoint per IC_R011-style 3-option AskUserQuestion + audit trail pattern (canonical reference: [`references/ic-r011-checkpoint.md`](../../references/ic-r011-checkpoint.md)). Complements `che-claude-config/rules/common-release-flow.md` (release-tier trigger).
+**Compliance**: this step implements close-tier distribution-sync checkpoint per IC_R011-style three-option direct user prompt + audit trail pattern (canonical reference: [`references/ic-r011-checkpoint.md`](../../references/ic-r011-checkpoint.md)). Complements the coordinator's release-flow policy (release-tier trigger).
 
 **Why this step**: for plugin/MCP/CLI repos, fix lands in main but user-facing distribution channel (marketplace.json / binary release) needs separate sync. Without Step 6.5 mechanical checkpoint, "marketplace.json sync" relies on user memory → 「修了卻沒修」 anti-pattern (e.g. `che-apple-mail-mcp#72` PR #75 merged but marketplace.json not bumped → users `/plugin update` got old binary).
 
-**Rule**: Step 6 (auto-update phase=closed) completes → Step 6.5 runs detection. If detection returns `n/a` → silent skip + 1-line audit (`(detection: not a distribution repo)`). Otherwise AskUserQuestion 3-option per IC_R011 canonical pattern.
+**Rule**: Step 6 (auto-update phase=closed) completes → Step 6.5 runs detection. If detection returns `n/a` → silent skip + 1-line audit (`(detection: not a distribution repo)`). Otherwise ask the user directly and wait for the answer 3-option per IC_R011 canonical pattern.
 
 **Placement rationale**: phase=closed locks audit at Step 6 (lifecycle gate complete);Step 6.5 is follow-up action not lifecycle gate. The closing comment's `### Distribution Sync` section heading clearly separates from main summary so audit trail timeline is unambiguous.
 
@@ -880,7 +880,7 @@ case "$DISTRIBUTION_TYPE" in
     PLUGIN_NAME=$(resolve_plugin_name "$REPO_ROOT")
     if [ -z "$PLUGIN_NAME" ]; then
       # Detection said plugin but name resolution failed — schema ambiguity.
-      # Demote to n/a (with audit) so we don't fire AskUserQuestion with
+      # Demote to n/a (with audit) so we don't fire ask the user directly and wait for the answer with
       # malformed chain command.
       echo "WARN: distribution type=$DISTRIBUTION_TYPE but plugin name unresolvable — demoting to n/a" >&2
       DISTRIBUTION_TYPE="n/a"
@@ -919,16 +919,16 @@ if [ "$DISTRIBUTION_TYPE" != "n/a" ] && [ "$IDD_DISTRIBUTION_SYNC_PROMPT" = "fal
 fi
 ```
 
-If detection returned a real type AND env var didn't suppress → enter the AskUserQuestion deliberation moment described below.
+If detection returned a real type AND env var didn't suppress → enter the ask the user directly and wait for the answer deliberation moment described below.
 
-#### AskUserQuestion 3-option (prose — NOT a bash function call)
+#### ask the user directly and wait for the answer 3-option (prose — NOT a bash function call)
 
-> **Why prose**: AskUserQuestion is a Claude Code agent-level tool, not a bash function. Embedding `AskUserQuestion(...)` inside fenced bash was a category error caught in #47 P1 finding 2 (idd-all-chain Step 0.4). Same pattern applies here — agent reads bash detection, branches at agent level on `DISTRIBUTION_TYPE != "n/a"`, then handles deliberation as prose.
+> **Why prose**: ask the user directly and wait for the answer is a Claude Code agent-level tool, not a bash function. Embedding `ask the user directly and wait for the answer(...)` inside fenced bash was a category error caught in #47 P1 finding 2 (idd-all-chain Step 0.4). Same pattern applies here — agent reads bash detection, branches at agent level on `DISTRIBUTION_TYPE != "n/a"`, then handles deliberation as prose.
 
-When `DISTRIBUTION_TYPE` is plugin/MCP/CLI/mixed, the agent **first** composes the chain command from the resolution table below using `$DISTRIBUTION_TYPE` and `$PLUGIN_NAME` (set in Detection invocation), then invokes **AskUserQuestion** per IC_R011 canonical 3-option pattern:
+When `DISTRIBUTION_TYPE` is plugin/MCP/CLI/mixed, the agent **first** composes the chain command from the resolution table below using `$DISTRIBUTION_TYPE` and `$PLUGIN_NAME` (set in Detection invocation), then invokes **ask the user directly and wait for the answer** per IC_R011 canonical 3-option pattern:
 
 ```bash
-# Compose chain command(s) — referenced as $CHAIN_DESC in AskUserQuestion below.
+# Compose chain command(s) — referenced as $CHAIN_DESC in ask the user directly and wait for the answer below.
 # For mixed types, this is two skills with explicit ordering (D3 v1).
 case "$DISTRIBUTION_TYPE" in
   plugin)       CHAIN_DESC="/harness-devtools:plugin-update ${PLUGIN_NAME}" ;;
@@ -939,7 +939,7 @@ case "$DISTRIBUTION_TYPE" in
 esac
 ```
 
-Then AskUserQuestion:
+Then ask the user directly and wait for the answer:
 
 > "Issue #${NUMBER} closed. Detected distribution type: **${DISTRIBUTION_TYPE}**. Sync to user-facing channel?"
 >
@@ -971,7 +971,7 @@ Per #45 Plan tier D3 + #66 audit dependency: until `plugin-update` Phase 1.5 cas
 Regardless of user's choice, PATCH the closing comment (captured in Step 4 as `$CLOSING_COMMENT_ID`) to append `### Distribution Sync` section. The `patch_closing_comment_append` helper was defined inline at the top of this Step 6.5 detection block (above) — reuse it here.
 
 ```bash
-# Build outcome line per choice. Match against the AskUserQuestion option labels
+# Build outcome line per choice. Match against the ask the user directly and wait for the answer option labels
 # emitted in the prose section above (substring match on the leading verb works
 # because options have distinct first words: "chain", "skip", "not applicable").
 case "$USER_CHOICE" in
@@ -1081,7 +1081,7 @@ fi
 
 ### Step 7: 批次 close 特殊規則
 
-若這次 `/idd-close` 是批次的其中一輪（例如 archive 之後同時 close #1 #2 #3），Step 5 和 Step 6 要對**每個 issue 各跑一次**。不要把多個 issue 的回報合併。TaskCreate 清單裡為每個 issue id 各建一份 `auto_update_body_N`。
+若這次 `/idd-close` 是批次的其中一輪（例如 archive 之後同時 close #1 #2 #3），Step 5 和 Step 6 要對**每個 issue 各跑一次**。不要把多個 issue 的回報合併。Codex plan/task tracker add-item 清單裡為每個 issue id 各建一份 `auto_update_body_N`。
 
 ## Closing Comment 的價值
 
@@ -1099,7 +1099,7 @@ fi
 - **Closing comment 要有 Root Cause**。「改了 X」不夠，要寫「因為 Y 所以改了 X」。
 - **列出所有相關 commit**。讓 issue 成為這次改動的完整入口。
 - **Step 6 Auto-Update 是工作流的真實終點**，不是可選 nice-to-have。跳過 Step 6 = 沒跑完 `/idd-close`。批次 close 時每個 issue 都要分別 auto-update。
-- **TaskCreate 清單即步驟清單**。skill 裡任何寫出來的步驟都必須在 Step 0.5 的 TaskCreate bootstrap 裡列出；遺漏就是 skill bug。
+- **Codex plan/task tracker add-item 清單即步驟清單**。skill 裡任何寫出來的步驟都必須在 Step 0.5 的 Codex plan/task tracker add-item bootstrap 裡列出；遺漏就是 skill bug。
 
 ## 為什麼不給 `--force`？
 

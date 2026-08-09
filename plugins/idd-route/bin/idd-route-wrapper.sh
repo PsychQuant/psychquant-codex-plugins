@@ -2,12 +2,12 @@
 # Version-aware auto-download wrapper for idd-route binary.
 #
 # Design (mirrors plugins/che-word-mcp/bin/che-word-mcp-wrapper.sh):
-# - Reads desired version from plugin.json `binaries.idd-route.version` (falls back
+# - Reads desired version from runtime.json `binaries.idd-route.version` (falls back
 #   to top-level `version` field for backward compat with other plugins)
 # - Compares against ~/bin/.idd-route.version sidecar
 # - Re-downloads when plugin update bumps the desired version
 # - Atomic file swap (.tmp + mv) so partial downloads never break a working install
-# - Falls back to releases/latest if plugin.json unreadable or pinned tag missing
+# - Falls back to releases/latest if runtime.json unreadable or pinned tag missing
 #
 # Source repo: https://github.com/PsychQuant/idd-route-swift
 # Asset name: literal `idd-route` (universal arm64+x86_64 macOS binary)
@@ -22,33 +22,13 @@ VERSION_FILE="$INSTALL_DIR/.${BINARY_NAME}.version"
 
 # Locate plugin root via wrapper's own path. Wrapper lives at PLUGIN_ROOT/bin/*.sh.
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
 
-# Read desired binary version from plugin.json.
-# Prefer `.binaries.idd-route.version` (decoupled from plugin shell version);
-# fall back to top-level `version` field for plugins that haven't adopted the
-# binaries field yet.
+# Read the pinned binary release version from public runtime metadata.
 DESIRED_VERSION=""
-if [[ -f "$PLUGIN_JSON" ]]; then
-    # Try `.binaries.idd-route.version` first (multi-line JSON parse via grep)
-    DESIRED_VERSION=$(awk '
-        /"binaries"/ { in_bin = 1 }
-        in_bin && /"idd-route"/ { in_target = 1 }
-        in_target && /"version"/ {
-            match($0, /"version":[[:space:]]*"[^"]+"/);
-            v = substr($0, RSTART, RLENGTH);
-            sub(/.*"version":[[:space:]]*"/, "", v);
-            sub(/".*/, "", v);
-            print v;
-            exit
-        }
-    ' "$PLUGIN_JSON" 2>/dev/null || true)
-
-    # Fallback to top-level version
-    if [[ -z "$DESIRED_VERSION" ]]; then
-        DESIRED_VERSION=$(grep -oE '"version":[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
-            | head -1 | cut -d'"' -f4 || true)
-    fi
+if [[ -f "$RUNTIME_JSON" ]]; then
+    DESIRED_VERSION=$(grep -oE '"binaryVersion":[[:space:]]*"[^"]+"' "$RUNTIME_JSON" 2>/dev/null \
+        | head -1 | cut -d'"' -f4 || true)
 fi
 
 # Read currently installed version from sidecar (empty if missing).

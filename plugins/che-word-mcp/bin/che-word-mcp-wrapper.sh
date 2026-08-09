@@ -2,12 +2,12 @@
 # Version-aware auto-download wrapper for CheWordMCP.
 #
 # Design:
-# - Reads desired version from plugin.json (plugin's intended binary version)
+# - Reads desired version from runtime.json (plugin's intended binary version)
 # - Compares against the plugin-level .bin-cache/.CheWordMCP.version sidecar
 # - Re-downloads when plugin has been updated but binary is stale
 # - Unique temp file (mktemp, same fs) + atomic mv so partial downloads never break things
 # - Pinned version does NOT fall back to releases/latest (supply-chain pinning);
-#   latest is used only when plugin.json carries no version
+#   latest is used only when runtime.json carries no version
 #
 # Supply-chain verification (PsychQuant/macdoc#112 security review R1+R2):
 # - sha256 (MANDATORY): release must ship CheWordMCP.sha256; missing/malformed/
@@ -29,7 +29,7 @@ SCRIPT_ARGS=("$@")
 # Locate plugin root via wrapper's own path (more reliable than $CLAUDE_PLUGIN_ROOT
 # which isn't guaranteed in MCP spawn env). Wrapper lives at PLUGIN_ROOT/bin/*.sh.
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
 
 # Plugin-scoped install dir (#117): the binary lives at the PLUGIN level —
 # one dir ABOVE the version-scoped PLUGIN_ROOT (cache layout is
@@ -73,28 +73,21 @@ run_existing_or_die() {
     exit 1
 }
 
-# Read desired BINARY version from plugin.json. Since #116 the shell version
-# ("version") and the binary release tag ("binary_version") are decoupled —
-# shell-only changes bump "version" freely. Prefer "binary_version"; fall back
-# to "version" ONLY when the key is absent entirely (plugin.json predates the
-# field — backward compat). A binary_version key that exists but is empty or
-# malformed fails closed instead of silently chasing the shell version tag.
+# Read the pinned binary release version from public runtime metadata. Missing
+# or malformed metadata fails closed instead of chasing an unpinned release.
 DESIRED_VERSION=""
-if [[ -f "$PLUGIN_JSON" ]]; then
-    if grep -qE '"binary_version"[[:space:]]*:' "$PLUGIN_JSON" 2>/dev/null; then
-        DESIRED_VERSION=$(grep -oE '"binary_version"[[:space:]]*:[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
+if [[ -f "$RUNTIME_JSON" ]]; then
+    if grep -qE '"binaryVersion"[[:space:]]*:' "$RUNTIME_JSON" 2>/dev/null; then
+        DESIRED_VERSION=$(grep -oE '"binaryVersion"[[:space:]]*:[[:space:]]*"[^"]+"' "$RUNTIME_JSON" 2>/dev/null \
             | head -1 | sed -E 's/.*"([^"]+)"$/\1/' || true)
         if [[ -z "$DESIRED_VERSION" ]]; then
-            run_existing_or_die "binary_version present in plugin.json but empty/malformed — refusing to guess a release tag"
+            run_existing_or_die "binaryVersion present in runtime.json but empty/malformed — refusing to guess a release tag"
         fi
-    else
-        DESIRED_VERSION=$(grep -oE '"version"[[:space:]]*:[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
-            | head -1 | sed -E 's/.*"([^"]+)"$/\1/' || true)
     fi
     if [[ -z "$DESIRED_VERSION" ]]; then
-        # plugin.json exists but version unparseable — fail closed rather than
+        # runtime.json exists but version unparseable — fail closed rather than
         # silently degrading to the unpinned latest channel (#112 verify R2).
-        run_existing_or_die "cannot parse version from plugin.json — refusing unpinned download"
+        run_existing_or_die "cannot parse version from runtime.json — refusing unpinned download"
     fi
 fi
 

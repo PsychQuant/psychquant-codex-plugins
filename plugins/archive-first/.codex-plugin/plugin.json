@@ -1,7 +1,7 @@
 {
   "name": "archive-first",
   "version": "2.2.0",
-  "description": "v2.2.0: PreToolUse hooks now protect both archive/ and archived/ directory conventions. Regex anchored on trailing slash to avoid false positives on git archive / tar archive.tar. Toggle protection with archived-lock/archived-unlock.",
+  "description": "Protect archive/ and archived/ directory conventions through an explicit Codex preflight. Retained Claude event metadata is source-only.",
   "author": {
     "name": "Che Cheng"
   },
@@ -10,7 +10,7 @@
   "interface": {
     "displayName": "Archive First",
     "shortDescription": "Protect archived paths and manage explicit archive lock state.",
-    "longDescription": "v2.2.0: PreToolUse hooks now protect both archive/ and archived/ directory conventions. Regex anchored on trailing slash to avoid false positives on git archive / tar archive.tar. Toggle protection with archived-lock/archived-unlock.",
+    "longDescription": "Protect archive/ and archived/ directory conventions through the documented manual Codex preflight. Retained Claude PreToolUse metadata is source-only.",
     "developerName": "Che Cheng",
     "category": "Developer Tools",
     "capabilities": [

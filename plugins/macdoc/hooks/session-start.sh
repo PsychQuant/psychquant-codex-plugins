@@ -1,6 +1,6 @@
 #!/bin/bash
 # macdoc plugin SessionStart hook — ensure ~/bin/macdoc matches the plugin's
-# pinned binary_version (PsychQuant/macdoc#114).
+# pinned binaryVersion (PsychQuant/macdoc#114).
 #
 # Contract: FAIL-SOFT for the session (any problem → one stderr line, exit 0 —
 # never break session start), FAIL-CLOSED for the artifact (mandatory sha256 +
@@ -27,10 +27,10 @@ soft_exit() { note "$1"; exit 0; }   # fail-soft: never break session start
 [ "$(uname -m)" = "arm64" ] || exit 0   # arm64-only release; Intel builds from source (silent — not an error)
 
 PLUGIN_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PLUGIN_JSON="$PLUGIN_ROOT/.claude-plugin/plugin.json"
-[ -f "$PLUGIN_JSON" ] || exit 0
+RUNTIME_JSON="$PLUGIN_ROOT/runtime.json"
+[ -f "$RUNTIME_JSON" ] || exit 0
 
-WANT=$(grep -oE '"binary_version"[[:space:]]*:[[:space:]]*"[^"]+"' "$PLUGIN_JSON" 2>/dev/null \
+WANT=$(grep -oE '"binaryVersion"[[:space:]]*:[[:space:]]*"[^"]+"' "$RUNTIME_JSON" 2>/dev/null \
     | head -1 | sed -E 's/.*"([^"]+)"$/\1/' || true)
 [ -n "$WANT" ] || exit 0   # no pinned CLI version — nothing to manage
 

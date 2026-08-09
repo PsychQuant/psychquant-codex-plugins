@@ -42,7 +42,7 @@ Render the parsed form, e.g.:
 ### Step 5: Call `bike_stations_nearby`
 
 ```
-mcp__rush__bike_stations_nearby(lat=<float>, lon=<float>, city=<BikeCity>, radius_m=<int>)
+call the installed Rush MCP server's bike_stations_nearby capability by its runtime-discovered tool name(lat=<float>, lon=<float>, city=<BikeCity>, radius_m=<int>)
 ```
 
 ### Step 6: Filter by intent

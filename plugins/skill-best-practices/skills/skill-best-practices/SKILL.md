@@ -15,15 +15,15 @@ Each practice below is grounded in published research. When auditing or writing 
 
 **Research**: Gawande (2009) *The Checklist Manifesto* — surgical checklists reduced mortality by 47%. Hales & Pronovost (2006) showed ICU catheter infection rates dropped from 11% to 0% with a 5-item checklist. The mechanism: **making steps visible prevents omission errors**, especially for routine tasks where attention drifts.
 
-**Application to skills**: Claude Code's `TaskCreate` tool makes steps visible in the UI. When a skill has 3+ steps, steps without a corresponding task are significantly more likely to be skipped — especially creative/judgment-heavy steps sandwiched between mechanical ones.
+**Application to skills**: Claude Code's `Codex plan/task tracker add-item` tool makes steps visible in the UI. When a skill has 3+ steps, steps without a corresponding task are significantly more likely to be skipped — especially creative/judgment-heavy steps sandwiched between mechanical ones.
 
 **How to apply**:
 
 Skill 裡直接提供**固定的 task 清單表格**，Claude 只需要照抄建立，不需要自己決定要建什麼。
 
 **技術限制**（來自 Claude Code 源碼驗證）：
-- `TaskCreate` 是 Claude Code 的內部工具（`buildTool` 註冊），**不是 shell 命令**
-- Skill 的 `!`command`` shell injection **無法呼叫 TaskCreate**，只能跑 shell 命令
+- `Codex plan/task tracker add-item` 是 Claude Code 的內部工具（`buildTool` 註冊），**不是 shell 命令**
+- Skill 的 `!`command`` shell injection **無法呼叫 Codex plan/task tracker add-item**，只能跑 shell 命令
 - 因此 task 清單只能透過**自然語言指示** Claude 建立，不能自動執行
 - 但 shell injection 可以**掃描素材**（`ls`、`find`），讓 Claude 看到具體檔案再決定哪些 task 要建、哪些要跳過
 
@@ -37,7 +37,7 @@ echo "MD:"; find lectures/ -name "*.md" 2>/dev/null || echo "  (無)"
 ```
 
 ## 建立 Checklist
-根據掃描結果，用 TaskCreate 工具建立以下 task（一次全部建完）。
+根據掃描結果，用 Codex plan/task tracker add-item 工具建立以下 task（一次全部建完）。
 沒有素材的步驟直接標 completed（附註「無素材」）。
 
 | # | subject（直接複製） | 類型 | 跳過條件 |
@@ -60,7 +60,7 @@ echo "MD:"; find lectures/ -name "*.md" 2>/dev/null || echo "  (無)"
 
 **After (good)** — skill 直接給出表格，Claude 照建：
 ```markdown
-| # | subject（直接複製到 TaskCreate） | 類型 |
+| # | subject（直接複製到 Codex plan/task tracker add-item） | 類型 |
 |---|--------------------------------|------|
 | 1 | SRT 基礎校正（Speaker + 誤聽詞庫） | 機械 |
 | 2 | **⚠️ 讀逐字稿全文，充實講義內容** | **創意** |
@@ -237,7 +237,7 @@ Invoke this skill before writing. Use the practices as a checklist for the skill
 
 ### When a skill isn't performing
 If Claude keeps skipping steps or producing shallow output, check:
-1. Is there a TaskCreate instruction? (Practice 1)
+1. Is there a Codex plan/task tracker add-item instruction? (Practice 1)
 2. Are mechanical and creative steps separated? (Practice 2)
 3. Are instructions specific enough? (Practice 3)
 4. Are there concrete examples? (Practice 4)

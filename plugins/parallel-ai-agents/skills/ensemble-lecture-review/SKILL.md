@@ -232,7 +232,7 @@ SRT instruction（有 SRT 時注入）：
 1. 修正 HIGH 問題
 2. 只看不改
 3. 針對特定問題深入討論
-4. 用 /teaching-toolkit:lecture-enrich 充實講義
+4. 用使用者可用的講義 enrichment skill 充實內容
 ```
 
 ## 鐵律

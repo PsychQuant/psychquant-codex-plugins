@@ -17,7 +17,7 @@
 
 **更新既有記錄的部分欄位。** 沒有任何 CLI 或 MCP 能做這件事——`create_entry` 與 `add_person` 都是 create-only，對已存在的目標拒寫。
 
-這是已知缺口（Akashic-Library#68）。在它補上之前：
+這是已知缺口（upstream issue #68）。在它補上之前：
 
 ### 保證或檢查，二擇一——兩個都沒有才是錯的
 
@@ -32,7 +32,7 @@
 >
 > 既然代價相同，**預設走編碼器**——它至少用建構換到了保證，而檢查只換到事後的確認。
 >
-> 這條限制會在 `akashic fmt --check`（Akashic-Library#69）落地後消失：屆時檢查是一個指令，手改 + 驗才真的變便宜。在那之前不要把「可以直接改」讀成「可以直接改而不驗」。
+> 這條限制會在 `akashic fmt --check`（upstream issue #69）落地後消失：屆時檢查是一個指令，手改 + 驗才真的變便宜。在那之前不要把「可以直接改」讀成「可以直接改而不驗」。
 
 **一定要走編碼器的情況**（連檢查都不足以替代）：記錄帶你不認得的欄位。那可能是 tolerant-preserve 保留的未知區塊，手改極容易破壞它，而破壞後 round-trip 檢查會通過——因為 decode 已經先把它丟了。
 
@@ -40,7 +40,7 @@
 
 用 store 自己的編碼器讀進來、改物件、再寫回去。這樣未知欄位、排序、引號風格全部由編碼器保證，且它的寫入自檢（canary）仍然生效。
 
-在 Akashic-Library 的 package 裡，這是一段用完即刪的一次性程式：
+在 Akashic 的 package 裡，這是一段用完即刪的一次性程式：
 
 ```swift
 let input = try String(contentsOf: url, encoding: .utf8)
@@ -60,7 +60,7 @@ if out != input { try out.write(to: url, atomically: true, encoding: .utf8) }
 
 ### 直接改檔時：改完一定要驗
 
-在 store 之外拼 YAML 字串寫檔而**不驗**，是唯一真正錯的走法。實際後果（Akashic-Library#69 的實證）：同一份資料出現兩種位元組表示，而且下一次任何正規寫入碰到那些檔案會靜默重排——產生看起來像資料變更、實際只是排版的 diff，review 的人分不出來。
+在 store 之外拼 YAML 字串寫檔而**不驗**，是唯一真正錯的走法。實際後果（upstream issue #69 的實證）：同一份資料出現兩種位元組表示，而且下一次任何正規寫入碰到那些檔案會靜默重排——產生看起來像資料變更、實際只是排版的 diff，review 的人分不出來。
 
 危險的不是「用 Edit 改了檔」，是「改完沒人知道還是不是 canonical」。所以直接改的流程是：
 

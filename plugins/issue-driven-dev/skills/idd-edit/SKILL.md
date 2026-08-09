@@ -86,25 +86,25 @@ Override pathway:`--override-user-content --reason="<rationale>"` 顯式同意�
 |------|------|
 | `comment:<numeric-id>` | 直接用 GitHub comment ID（從 URL 尾部 `#issuecomment-<id>` 取） |
 | `#NNN --last` | issue #NNN 的**最後一個** comment |
-| `#NNN` | issue #NNN → 列出所有 comments 讓使用者選（AskUserQuestion） |
+| `#NNN` | issue #NNN → 列出所有 comments 讓使用者選（ask the user directly and wait for the answer） |
 
 ## Execution
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
+**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
 
 ```
-TaskCreate(name="parse_and_resolve_target", description="Parse comment:<id> 或 #NNN [--last] 並解析出實際 COMMENT_ID")
-TaskCreate(name="fetch_body_and_backup", description="gh api 取現 body 並寫入 /tmp/idd-edit-backup/comment-<id>-<ts>.md")
-TaskCreate(name="show_original", description="顯示原 comment 前 30 行讓使用者看清楚要動什麼")
-TaskCreate(name="build_new_body", description="按 mode（append / replace / prepend-note）組新 body 字串")
-TaskCreate(name="preview_and_confirm", description="顯示新 body 並用 AskUserQuestion 確認；--replace 模式必須通過")
-TaskCreate(name="execute_patch", description="經 gh-egress.sh edit-comment 派送 PATCH（#273 — 全網套用；rc>=10 → EGRESS_REFUSED 桶 warn-continue）；-F body=@file 避免 escape")
-TaskCreate(name="verify_and_report", description="re-fetch comment 比對寫入結果，輸出 ✓ Edit applied + diff summary")
+Codex plan/task tracker add-item(name="parse_and_resolve_target", description="Parse comment:<id> 或 #NNN [--last] 並解析出實際 COMMENT_ID")
+Codex plan/task tracker add-item(name="fetch_body_and_backup", description="gh api 取現 body 並寫入 /tmp/idd-edit-backup/comment-<id>-<ts>.md")
+Codex plan/task tracker add-item(name="show_original", description="顯示原 comment 前 30 行讓使用者看清楚要動什麼")
+Codex plan/task tracker add-item(name="build_new_body", description="按 mode（append / replace / prepend-note）組新 body 字串")
+Codex plan/task tracker add-item(name="preview_and_confirm", description="顯示新 body 並用 ask the user directly and wait for the answer 確認；--replace 模式必須通過")
+Codex plan/task tracker add-item(name="execute_patch", description="經 gh-egress.sh edit-comment 派送 PATCH（#273 — 全網套用；rc>=10 → EGRESS_REFUSED 桶 warn-continue）；-F body=@file 避免 escape")
+Codex plan/task tracker add-item(name="verify_and_report", description="re-fetch comment 比對寫入結果，輸出 ✓ Edit applied + diff summary")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。**TaskCreate 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 TaskCreate 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。**Codex plan/task tracker add-item 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 Codex plan/task tracker add-item 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
 
 特別提醒：**idd-edit 是破壞性動作**，每一步都必須在 task list 留痕。`fetch_body_and_backup` 跳過 = 沒有 backup，誤改後無法復原；`preview_and_confirm` 跳過 = 跳過使用者把關。
 
@@ -153,7 +153,7 @@ for target in "${TARGETS[@]}"; do
             else
                 gh api repos/$REPO/issues/$ISSUE_NUMBER/comments \
                   --jq '.[] | "\(.id) | \(.created_at) | \(.body | .[0:80])"'
-                # Use AskUserQuestion to select → id="<selected-id>"
+                # Use ask the user directly and wait for the answer to select → id="<selected-id>"
             fi
             ;;
     esac
@@ -345,7 +345,7 @@ fi
 Confirm edit? (y/n)
 ```
 
-使用 AskUserQuestion。預設 NO（破壞性動作）。
+使用 ask the user directly and wait for the answer。預設 NO（破壞性動作）。
 
 ### Step 6: Execute PATCH
 

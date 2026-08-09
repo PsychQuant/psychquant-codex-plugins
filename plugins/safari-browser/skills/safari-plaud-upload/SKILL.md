@@ -15,8 +15,8 @@ Trigger phrases:
 - "send this file to Plaud for transcription"
 
 Do NOT trigger for:
-- Querying Plaud transcription status → use `plaud-transcriber:plaud-status` instead.
-- Downloading transcripts → use `plaud-transcriber:plaud-download` instead.
+- Querying transcription status → use a compatible status skill exposed in the current runtime instead.
+- Downloading transcripts → use a compatible transcript-download skill exposed in the current runtime instead.
 - Chrome / non-Safari browser automation → use a Chrome-based tool.
 
 ## Preconditions

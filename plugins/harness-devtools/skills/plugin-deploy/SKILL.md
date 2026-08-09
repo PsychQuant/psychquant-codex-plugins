@@ -11,29 +11,29 @@ description: "發布 plugin 到自己的 marketplace（pre-flight check + versio
 
 ### Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list：
+**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list：
 
 ```
-TaskCreate(name="identify_plugin", description="Step 1: 從 $ARGUMENTS 找 plugin 目錄")
-TaskCreate(name="preflight_checks", description="Step 2: 跑必要 + 建議項目檢查")
-TaskCreate(name="mcp_binary_check", description="Step 2.5: 若是 MCP plugin，驗證 binary 在 GitHub Release 裡（不在則 BLOCK）")
-TaskCreate(name="readme_freshness_gate", description="Step 2.6: README 是否跟上 plugin.json 版本 / 新工具；minor/major bump stale → BLOCK")
-TaskCreate(name="present_checklist", description="Step 3: 顯示結果，讓使用者決定繼續或修問題")
-TaskCreate(name="fix_issues", description="Step 4: 若使用者選修問題，處理 README/LICENSE/hooks 等")
-TaskCreate(name="version_bump", description="Step 5: patch/minor/major bump plugin.json + marketplace.json")
-TaskCreate(name="update_marketplace_json", description="Step 6: 同步 marketplace.json 確認 version / description")
-TaskCreate(name="commit_and_push", description="Step 7: git add + commit + push")
-TaskCreate(name="sync_and_reload", description="Step 8: claude plugin marketplace update + plugin update")
-TaskCreate(name="verify", description="Step 9: claude plugin list 驗證版本")
+Codex plan/task tracker add-item(name="identify_plugin", description="Step 1: 從 the arguments supplied with the skill invocation 找 plugin 目錄")
+Codex plan/task tracker add-item(name="preflight_checks", description="Step 2: 跑必要 + 建議項目檢查")
+Codex plan/task tracker add-item(name="mcp_binary_check", description="Step 2.5: 若是 MCP plugin，驗證 binary 在 GitHub Release 裡（不在則 BLOCK）")
+Codex plan/task tracker add-item(name="readme_freshness_gate", description="Step 2.6: README 是否跟上 plugin.json 版本 / 新工具；minor/major bump stale → BLOCK")
+Codex plan/task tracker add-item(name="present_checklist", description="Step 3: 顯示結果，讓使用者決定繼續或修問題")
+Codex plan/task tracker add-item(name="fix_issues", description="Step 4: 若使用者選修問題，處理 README/LICENSE/hooks 等")
+Codex plan/task tracker add-item(name="version_bump", description="Step 5: patch/minor/major bump plugin.json + marketplace.json")
+Codex plan/task tracker add-item(name="update_marketplace_json", description="Step 6: 同步 marketplace.json 確認 version / description")
+Codex plan/task tracker add-item(name="commit_and_push", description="Step 7: git add + commit + push")
+Codex plan/task tracker add-item(name="sync_and_reload", description="Step 8: claude plugin marketplace update + plugin update")
+Codex plan/task tracker add-item(name="verify", description="Step 9: claude plugin list 驗證版本")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：plugin-deploy 有 10 個步驟，其中兩個是容易被跳過的關卡——Step 2.5（MCP binary 沒發布會讓新使用者下載失敗）和 Step 2.6（README 沒同步會讓使用者看到舊文件 + 新版本號的矛盾訊息）。沒 task list 容易靜默略過。
 
 ### Step 1: Identify Plugin
 
-從 `$ARGUMENTS` 取得 plugin name，找到 plugin 目錄：
+從 `the arguments supplied with the skill invocation` 取得 plugin name，找到 plugin 目錄：
 
 ```bash
 MARKETPLACE_ROOT="找到 marketplace repo 根目錄"
@@ -111,7 +111,7 @@ if [ "$IS_MCP_PLUGIN" = "true" ]; then
 fi
 ```
 
-**用 AskUserQuestion 再確認 binary 是否為當前 source code 版本**：
+**用 ask the user directly and wait for the answer 再確認 binary 是否為當前 source code 版本**：
 
 ```
 question: "Release 有 $BINARY_NAME，但可能是舊版。source code 從那次 release 後有改動嗎？"
@@ -222,7 +222,7 @@ binary 對應的獨立 repo（如 `PsychQuant/che-word-mcp`）才是使用者主
 
 ```
 若 bump = major / minor 且 stale：
-    AskUserQuestion: "正式 deploy v$NEW 前 README 必須同步。選擇處理方式："
+    ask the user directly and wait for the answer: "正式 deploy v$NEW 前 README 必須同步。選擇處理方式："
     options:
       - "現在更新 README" — 我幫忙起草 → Edit → commit 後繼續 Step 3 Present Checklist
       - "改為 patch bump，README 暫不動" — 確認此變更不含對外 surface 變動

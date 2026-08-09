@@ -1,7 +1,7 @@
 {
   "name": "akashic-mcp",
   "version": "0.4.0",
-  "description": "Akashic-Library MCP server — file-based canonical literature store: search, relations, graph, derived-layer writes (tags/status/links/person updates), person & organization resolution, divergence recording with judgement, Zotero one-way pull. Store format 7.",
+  "description": "Akashic-compatible MCP server — user-supplied executable for a file-based literature store with search, relations, graphs, derived-layer writes, entity resolution, and Zotero pull.",
   "author": {
     "name": "Che Cheng"
   },
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Akashic MCP",
     "shortDescription": "Search and maintain a canonical literature, people, and organizations store.",
-    "longDescription": "Akashic-Library MCP server — file-based canonical literature store: search, relations, graph, derived-layer writes (tags/status/links/person updates), person & organization resolution, divergence recording with judgement, Zotero one-way pull. Store format 7.",
+    "longDescription": "Runs the user-provided executable named by AKASHIC_MCP_EXECUTABLE. The executable supplies literature search, relations, graphs, derived-layer writes, entity resolution, divergence recording, and Zotero pull capabilities.",
     "developerName": "Che Cheng",
     "category": "Education & Research",
     "capabilities": [

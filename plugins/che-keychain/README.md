@@ -27,3 +27,7 @@ A shell-only bump (skill, doc, wrapper logic) ticks `version` without touching `
 - Top-level [README.md](../README.md) — full project overview, install via curl
 - Top-level [CLAUDE.md](../CLAUDE.md) — agent interaction discipline
 - Source code: `../Sources/CheKeychain/`
+
+## Codex hook limitations
+
+Codex does not automatically run Claude hooks. Before setup or secret-changing operations, follow `skills/keychain-preflight/SKILL.md` manually. That preflight is the Codex replacement for the source `hooks/hooks.json` checks.

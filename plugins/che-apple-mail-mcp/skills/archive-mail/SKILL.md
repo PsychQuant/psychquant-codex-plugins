@@ -489,18 +489,18 @@ participant_aliases:                           # 成員別名（用於 audit 報
 
 ### Step 3: 搜尋郵件（使用 apple-mail MCP）
 
-使用 `mcp__plugin_che-apple-mail-mcp_mail__search_emails` 搜尋：
+使用 `call the installed MCP server's search_emails capability by its runtime-discovered tool name` 搜尋：
 
 1. **搜尋收到的郵件**（sender 包含 filter）
 2. **搜尋寄出的郵件**（scoped 到 Sent 信箱）
 
-需要先用 `mcp__plugin_che-apple-mail-mcp_mail__list_accounts` 取得帳號列表，並對每個帳號跑 `get_special_mailboxes(account_id=...)` 解析 **Sent / Drafts / Trash 實名**（#179；不要 hardcode 英文名——本地化帳號可能叫「寄件備份」「草稿」「垃圾桶」）。實名同時供下方 (1) 的後過濾與 (2) 的 scope 使用（plugins#109 機械化）。
+需要先用 `call the installed MCP server's list_accounts capability by its runtime-discovered tool name` 取得帳號列表，並對每個帳號跑 `get_special_mailboxes(account_id=...)` 解析 **Sent / Drafts / Trash 實名**（#179；不要 hardcode 英文名——本地化帳號可能叫「寄件備份」「草稿」「垃圾桶」）。實名同時供下方 (1) 的後過濾與 (2) 的 scope 使用（plugins#109 機械化）。
 
 對每個帳號執行兩類搜尋：
 
 **(1) 收到的郵件**（跨匣搜尋，sender 比對 filter）：
 ```
-mcp__plugin_che-apple-mail-mcp_mail__search_emails(
+call the installed MCP server's search_emails capability by its runtime-discovered tool name(
   account_name: "帳號名稱",
   query: "${filter}",
   field: "sender",
@@ -513,7 +513,7 @@ mcp__plugin_che-apple-mail-mcp_mail__search_emails(
 
 **(2) 寄出的郵件**（scoped 搜尋，recipient 比對 filter）：
 ```
-mcp__plugin_che-apple-mail-mcp_mail__search_emails(
+call the installed MCP server's search_emails capability by its runtime-discovered tool name(
   account_name: "帳號名稱",
   query: "${filter}",
   field: "recipient",
@@ -829,12 +829,12 @@ batch_export_emails_markdown(
 
 以下為 fallback 路徑（< 5 封 / enriched template / batch 失敗）。對每封新郵件，建立 Markdown 檔案。
 
-> **⚠️ 再次提醒（來自 Step 3）**：在 Step 5 呼叫 `mcp__plugin_che-apple-mail-mcp_mail__get_email` 讀取內文時，同樣要用 **display name（email 地址）**作為 `account_name`，不可用 `list_accounts` 回的 `ews://` URL 或 UUID——否則 AppleScript error -1728。
+> **⚠️ 再次提醒（來自 Step 3）**：在 Step 5 呼叫 `call the installed MCP server's get_email capability by its runtime-discovered tool name` 讀取內文時，同樣要用 **display name（email 地址）**作為 `account_name`，不可用 `list_accounts` 回的 `ews://` URL 或 UUID——否則 AppleScript error -1728。
 
 `search_emails` 回傳**不含**完整內容（僅 subject / sender / date / mailbox / account），因此對每封新郵件先呼叫：
 
 ```
-mcp__plugin_che-apple-mail-mcp_mail__get_email(
+call the installed MCP server's get_email capability by its runtime-discovered tool name(
   id: "<id from search>",
   mailbox: "<mailbox from search>",
   account_name: "<display name / email 地址>",
@@ -1019,7 +1019,7 @@ for m in pattern.finditer(body):
 
 (原 Step 5.5 邏輯,不變)
 
-1. **列出附件**：呼叫 `mcp__plugin_che-apple-mail-mcp_mail__list_attachments`（或 `list_attachments_batch`）取得附件清單。若為空 → 跳到下一封(但 Step 5.5.0 inline 仍跑)。
+1. **列出附件**：呼叫 `call the installed MCP server's list_attachments capability by its runtime-discovered tool name`（或 `list_attachments_batch`）取得附件清單。若為空 → 跳到下一封(但 Step 5.5.0 inline 仍跑)。
 
 2. **分類每個附件**：用 Step 2 載入的分類規則判斷 `data` 或 `document`：
 
@@ -1048,7 +1048,7 @@ for m in pattern.finditer(body):
 
    其中 `email_md_stem` 是該封信的 Markdown 檔名去掉 `.md`（例如 `2026-04-08_Re--Taxometric-Analysis`）。
 
-4. **下載**：呼叫 `mcp__plugin_che-apple-mail-mcp_mail__save_attachment` 將附件存到目標路徑。
+4. **下載**：呼叫 `call the installed MCP server's save_attachment capability by its runtime-discovered tool name` 將附件存到目標路徑。
    - 檔名保留原始 bytes（空白、`&`、中日文、emoji 不改）
    - 目標目錄若不存在，先 `mkdir -p`
    - 若 `save_attachment` 失敗，log warning 繼續下一個（不中斷歸檔）
