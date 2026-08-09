@@ -76,6 +76,50 @@ EXPECTED_CODEX_ONLY_NAMES = (
     "mcp-tools",
     "plugin-tools",
 )
+EXPECTED_MISSING_PAYLOAD_NAMES = (
+    "agent-cacher",
+    "akashic-mcp",
+    "anything-downloader",
+    "batch-ocr",
+    "bestasr",
+    "bestocr",
+    "che-biblatex-mcp",
+    "che-keychain",
+    "che-latex-mcp",
+    "che-pdf-mcp",
+    "che-pptx-mcp",
+    "checklist-visibility",
+    "claude-hot-limit",
+    "codex-pro",
+    "doc-guardian",
+    "docflow",
+    "harness-devtools",
+    "idd-route",
+    "live-submission-guidelines",
+    "livedocs",
+    "math-tools",
+    "mic-frequency-response",
+    "pai-lenses",
+    "plaud-mcp-connector",
+    "propositions",
+    "rush",
+    "skill-best-practices",
+    "truth-conditions",
+)
+PAYLOAD_DIRECTORY_NAMES = {
+    "assets",
+    "bin",
+    "docs",
+    "lib",
+    "references",
+    "rules",
+    "runtime",
+    "scripts",
+    "server",
+    "servers",
+    "skills",
+    "src",
+}
 SOURCE_PROJECTION_FIELDS = ('name', 'sourceRepo', 'sourcePath', 'sourceRef', 'sourceVersion', 'visibility', 'license', 'syncMode')
 EXPECTED_SOURCE_PROJECTION = (('agent-cacher', 'PsychQuant/psychquant-claude-plugins', 'plugins/agent-cacher', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.1.0', 'public', 'MIT', 'overlay'),
  ('akashic-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/akashic-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.4.0', 'public', 'MIT', 'overlay'),
@@ -106,7 +150,7 @@ EXPECTED_SOURCE_PROJECTION = (('agent-cacher', 'PsychQuant/psychquant-claude-plu
  ('che-word-mcp', 'PsychQuant/macdoc', 'plugins/che-word-mcp', 'f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5', '3.22.0', 'public', 'MIT', 'overlay'),
  ('che-xcode-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-xcode-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.1', 'public', 'MIT', 'overlay'),
  ('che-zotero-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-zotero-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.2', 'public', 'MIT', 'overlay'),
- ('checklist-visibility', 'PsychQuant/claude-code-logos', 'plugins/checklist-visibility', '0e58dd04a2accf0c827e65c7340bb6be4874c0e4', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('checklist-visibility', 'PsychQuant/claude-code-logos', 'lab/checklist-visibility', '0e58dd04a2accf0c827e65c7340bb6be4874c0e4', '0.1.0', 'public', 'MIT', 'overlay'),
  ('claude-hot-limit', 'PsychQuant/claude-hot-limit', 'plugins/claude-hot-limit', 'c7fe5abe8dbedda1eabe33ac5a3df63448ff5782', '1.19.0', 'public', 'UNSPECIFIED', 'overlay'),
  ('claude-switch', 'PsychQuant/psychquant-claude-plugins', 'plugins/claude-switch', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.0', 'public', 'MIT', 'overlay'),
  ('codex-pro', 'PsychQuant/codex-pro', 'plugins/codex-pro', '96ecb15b4724c1eab9d2e2c2944b6ba7811faf26', '0.7.0', 'public', 'MIT', 'overlay'),
@@ -499,6 +543,31 @@ class PublicAuditTest(unittest.TestCase):
             ).is_file(),
             "protected parallel-ai-agents Codex skill is missing",
         )
+
+    def test_missing_public_plugins_have_usable_source_payloads(self):
+        missing_directories = []
+        missing_payloads = []
+
+        for name in EXPECTED_MISSING_PAYLOAD_NAMES:
+            plugin_root = REPOSITORY_ROOT / "plugins" / name
+            if not plugin_root.is_dir():
+                missing_directories.append(name)
+                continue
+
+            payload_files = [
+                path
+                for path in plugin_root.rglob("*")
+                if path.is_file()
+                and (
+                    path.name.casefold().startswith("readme")
+                    or bool(PAYLOAD_DIRECTORY_NAMES.intersection(path.relative_to(plugin_root).parts))
+                )
+            ]
+            if not payload_files:
+                missing_payloads.append(name)
+
+        self.assertEqual([], missing_directories, f"missing plugin directories: {missing_directories}")
+        self.assertEqual([], missing_payloads, f"plugins without usable payloads: {missing_payloads}")
 
     def test_public_source_ledger_matches_exact_contract(self):
         ledger = load_contract_json(REPOSITORY_ROOT / "sources/plugins.json")

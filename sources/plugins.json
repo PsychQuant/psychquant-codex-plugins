@@ -302,7 +302,7 @@
     {
       "name": "checklist-visibility",
       "sourceRepo": "PsychQuant/claude-code-logos",
-      "sourcePath": "plugins/checklist-visibility",
+      "sourcePath": "lab/checklist-visibility",
       "sourceRef": "0e58dd04a2accf0c827e65c7340bb6be4874c0e4",
       "sourceVersion": "0.1.0",
       "visibility": "public",
