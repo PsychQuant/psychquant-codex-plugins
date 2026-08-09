@@ -8,6 +8,77 @@ from pathlib import Path
 from scripts.audit_codex_compat import audit_repository
 
 
+EXPECTED_PUBLIC_SOURCE_NAMES = {
+    "agent-cacher",
+    "akashic-mcp",
+    "anything-downloader",
+    "archive-first",
+    "batch-ocr",
+    "bestasr",
+    "bestocr",
+    "che-apple-dev",
+    "che-apple-mail-mcp",
+    "che-apple-notes-mcp",
+    "che-archive-lines",
+    "che-axiom-systems",
+    "che-biblatex-mcp",
+    "che-bot-toolkit",
+    "che-creative-suite",
+    "che-dropbox-ignore",
+    "che-duckdb-mcp",
+    "che-ical-mcp",
+    "che-keychain",
+    "che-latex-mcp",
+    "che-pdf-mcp",
+    "che-pixel-mcp",
+    "che-pptx-mcp",
+    "che-svg-mcp",
+    "che-telegram-mcp",
+    "che-things-mcp",
+    "che-word-mcp",
+    "che-xcode-mcp",
+    "che-zotero-mcp",
+    "checklist-visibility",
+    "claude-hot-limit",
+    "claude-switch",
+    "codex-pro",
+    "doc-guardian",
+    "docflow",
+    "gifthub",
+    "harness-devtools",
+    "idd-route",
+    "issue-driven-dev",
+    "lean-prover",
+    "live-submission-guidelines",
+    "livedocs",
+    "macdoc",
+    "math-tools",
+    "mic-frequency-response",
+    "pai-lenses",
+    "parallel-ai-agents",
+    "perspective-writer",
+    "plaud-mcp-connector",
+    "postgresql-guide",
+    "propositions",
+    "r-docs-guide",
+    "r-shiny-debugger",
+    "rush",
+    "safari-browser",
+    "skill-best-practices",
+    "tool-finder",
+    "truth-conditions",
+}
+EXPECTED_CODEX_ONLY_NAMES = {
+    "ai-docs-guide",
+    "claude-config-guide",
+    "cli-tools",
+    "codex-batch",
+    "mcp-tools",
+    "plugin-tools",
+}
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+
+
 def write_json(path: Path, payload: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload), encoding="utf-8")
@@ -147,3 +218,30 @@ class PublicAuditTest(unittest.TestCase):
     def test_accepts_public_fixture(self):
         root = self.make_fixture()
         self.assertEqual([], audit_repository(root))
+
+    def test_public_source_ledger_has_exact_names(self):
+        ledger = json.loads((REPOSITORY_ROOT / "sources/plugins.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(
+            EXPECTED_PUBLIC_SOURCE_NAMES,
+            {entry["name"] for entry in ledger["plugins"]},
+        )
+        self.assertEqual(EXPECTED_CODEX_ONLY_NAMES, set(ledger["codexOnlyNames"]))
+
+    def test_public_component_ledger_covers_each_source_with_typed_mappings(self):
+        ledger = json.loads((REPOSITORY_ROOT / "sources/components.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(
+            EXPECTED_PUBLIC_SOURCE_NAMES,
+            {entry["name"] for entry in ledger["plugins"]},
+        )
+        for entry in ledger["plugins"]:
+            self.assertEqual(
+                {"name", "skills", "commands", "agents", "hooks", "mcpServers"},
+                set(entry),
+            )
+            self.assertIsInstance(entry["skills"], list)
+            self.assertIsInstance(entry["commands"], dict)
+            self.assertIsInstance(entry["agents"], dict)
+            self.assertIsInstance(entry["hooks"], dict)
+            self.assertIsInstance(entry["mcpServers"], list)
