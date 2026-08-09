@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; COMMAND=$(jq -r '.tool_input.command // empty'); if echo \"$COMMAND\" | tr ';' '\\n' | sed 's/&&/\\n/g' | sed 's/||/\\n/g' | grep -E '(rm|rmdir|unlink)' | grep -qE 'archived'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: destructive command targeting archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
+            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; COMMAND=$(jq -r '.tool_input.command // empty'); if echo \"$COMMAND\" | tr ';' '\\n' | sed 's/&&/\\n/g' | sed 's/||/\\n/g' | grep -wE '(rm|rmdir|unlink)' | grep -qE 'archived?/'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: destructive command targeting archive/ or archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; FILE_PATH=$(jq -r '.tool_input.file_path // empty'); if echo \"$FILE_PATH\" | grep -qE '/archived/'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: cannot write to archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
+            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; FILE_PATH=$(jq -r '.tool_input.file_path // empty'); if echo \"$FILE_PATH\" | grep -qE '/archived?/'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: cannot write to archive/ or archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
           }
         ]
       },
@@ -24,7 +24,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; FILE_PATH=$(jq -r '.tool_input.file_path // empty'); if echo \"$FILE_PATH\" | grep -qE '/archived/'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: cannot edit files in archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
+            "command": "[ -f ~/.cache/archive-first/disabled ] && exit 0; FILE_PATH=$(jq -r '.tool_input.file_path // empty'); if echo \"$FILE_PATH\" | grep -qE '/archived?/'; then jq -n '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Blocked: cannot edit files in archive/ or archived/ directory. Use /archive-first:archived-unlock to disable protection first.\"}}'; else exit 0; fi"
           }
         ]
       }

@@ -46,11 +46,46 @@ Arguments:
 3. 讀取 teaching.json（了解學生背景）
 4. 準備 context 字串
 
-### Phase 2: 平行啟動 4 個 Claude Teammates
+### Phase 2: 派發審閱（雙 backend）
+
+先選 backend：
+
+- **`Workflow` tool 可用（預設、推薦）** → Backend A（workflow）。可大量 agent fan-out。
+- **`Workflow` tool 不存在**（舊版 Claude Code）→ fallback 到 Backend B（legacy TeamCreate fan-out）。
+
+兩個 backend 產出**相同的 findings 形狀**，Phase 4 報表完全一致。
+
+#### Backend A — Workflow（預設）
+
+1. 解析 harness 絕對路徑：`${CLAUDE_PLUGIN_ROOT}/workflows/ensemble-workflow.js`。
+2. **蒐集 lens 層 ②③**（#29）：`python3 "${CLAUDE_PLUGIN_ROOT}/bin/pai-collect-lens-layers" lecture` → `lenses` **原樣**（含 `override` 與 `needsSrt` 欄）進 `args.customLenses`；`layers` / `warnings` 留給 Phase 4 的 provenance 行。完整契約見 [`references/lens-layers.md`](../../references/lens-layers.md)。⚠️ **`profile` 維持 `"lecture"`，不可改成 `"custom"`**。外部 lens 同樣可標 `needsSrt` —— 沒有 SRT 時 harness 會照既有規則處理。
+3. 解析 dispatch model（#20）：`PAI_AGENT_MODEL` 未設 → `opus`；設了但不在 `sonnet|opus|haiku|fable` → **abort with usage error**（fail-loud，不靜默換模型；engine 對顯式非法值亦會於派發前 throw 作第二層）。解析值經 `args.agentModel` 傳入。接著呼叫 `Workflow` tool，傳 `scriptPath`（上述絕對路徑）+ `args`：
+
+   ```json
+   {
+     "profile": "lecture",
+     "agentModel": "<PAI_AGENT_MODEL 解析值（預設 opus，#20）>",
+     "file": "<講義 HTML 絕對路徑>",
+     "srtFile": "<SRT 絕對路徑或 null>",
+     "customLenses": "<pai-collect-lens-layers 的 lenses（層 ②③）；無則省略>",
+     "contextBlock": "<student_info + teaching context 組成的字串>",
+     "replicas": 1,
+     "codexEnabled": false
+   }
+   ```
+
+   - `replicas` 預設 `1`（= 3 reviewer + DA = 4 agents，與 legacy 等價）。要「大量 agents」就調高：每個 base lens 複製 K 份獨立實例，harness 自動封頂 `MAX_AGENTS=16`，跨 replica 由 mergeDedup 去重 → 共識訊號更強。
+3. Workflow 回 `{ findings, verdict, stats }`。`findings` 已 merge+dedup（severity 高者勝）。直接進 Phase 4 render，**不要**自己再跑一次 dedup。
+
+> harness 把三個 reviewer（content-accuracy / student-readability / completeness）的角色 checklist 內建在 `PROFILES.lecture`；devil's-advocate 是 downstream node（讀同儕**完稿** findings，非 live SendMessage）。這是相對 legacy 唯一的行為差異 —— 更穩（無 idle-teammate / SendMessage 不觸發失敗），但 DA 看的是定稿而非即時對話。
+
+#### Backend B — Legacy TeamCreate fan-out（fallback）
+
+> 每個 spawn 的 Agent 都帶顯式 `model: $PAI_AGENT_MODEL`（預設 `opus`，#20——不繼承 session 主迴圈模型）。
 
 **CRITICAL: 所有 4 個 Agent tool calls 必須在同一個 message 送出。**
 
-**CRITICAL: Teammates 必須用 `subagent_type: "general-purpose"`。**
+**CRITICAL: Teammates 必須用 `subagent_type: "general-purpose"`，且每個 Agent call 帶 `model: "<PAI_AGENT_MODEL 解析值（預設 opus，#20）>"`。**
 
 用 TeamCreate 建立 team，然後在同一個 message 啟動 4 個 Agent：
 
@@ -165,7 +200,10 @@ SRT instruction（有 SRT 時注入）：
 
 ### Phase 4: 合併去重
 
-由主 session 的 Claude 讀取所有結果，產出比較表：
+- **Backend A（workflow）**：`findings` 已由 harness merge+dedup（severity 高者勝、跨 lens 不誤併），直接把 array render 成下表（一 finding 一列：嚴重性 / title—body / lens·file:line）。**不要**再跑一次 dedup。
+- **Backend B（legacy）**：主 session Claude 讀取 4 個 teammate 結果，手動合併去重。
+
+產出比較表。**表之前先印 provenance 行**（#29）：lens 來源一行 + `warnings` 逐條，格式與資料來源見 [`references/lens-layers.md`](../../references/lens-layers.md) §4/§5。
 
 ```markdown
 ## Ensemble Lecture Review: {FILE}
@@ -202,7 +240,7 @@ SRT instruction（有 SRT 時注入）：
 
 ## 鐵律
 
-- **4 個 tool calls 在同一個 message 送出**。不可分步驟。
+- **（Backend B legacy）4 個 tool calls 在同一個 message 送出**。不可分步驟。（Backend A workflow 由 harness 處理平行，不適用此條。）
 - **completeness reviewer 必須讀逐字稿**（如果有提供）。不可跳過。
 - **共識問題 > 單方問題**：多個 reviewer 都指出的問題最需要修。
 - **Devil's Advocate 是必要的**。防止群體盲點。

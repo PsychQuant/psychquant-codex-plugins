@@ -477,6 +477,29 @@ class PublicAuditTest(unittest.TestCase):
         root = self.make_fixture()
         self.assertEqual([], audit_repository(root))
 
+    def test_preserves_che_axiom_systems_domain_corpus(self):
+        domain_files = [
+            path
+            for path in (REPOSITORY_ROOT / "plugins/che-axiom-systems/domains").rglob("*")
+            if path.is_file()
+        ]
+        self.assertTrue(domain_files, "protected che-axiom-systems domain corpus is missing")
+
+    def test_preserves_che_ical_ignore_file(self):
+        self.assertTrue(
+            (REPOSITORY_ROOT / "plugins/che-ical-mcp/references/.gitignore").is_file(),
+            "protected che-ical-mcp ignore file is missing",
+        )
+
+    def test_preserves_parallel_ai_agents_codex_skill(self):
+        self.assertTrue(
+            (
+                REPOSITORY_ROOT
+                / "plugins/parallel-ai-agents/skills/ensemble-code-review/SKILL.md"
+            ).is_file(),
+            "protected parallel-ai-agents Codex skill is missing",
+        )
+
     def test_public_source_ledger_matches_exact_contract(self):
         ledger = load_contract_json(REPOSITORY_ROOT / "sources/plugins.json")
 
