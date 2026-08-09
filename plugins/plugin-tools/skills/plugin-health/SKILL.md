@@ -139,15 +139,26 @@ claude plugin validate {plugin_source_path} 2>&1
 cat {plugin_source_path}/.mcp.json | python3 -c "
 import json, sys, os
 d = json.load(sys.stdin)
-for name, cfg in d.items():
+if set(d) != {'mcpServers'}:
+    raise SystemExit('INVALID: top level must contain only mcpServers')
+servers = d.get('mcpServers', {})
+if not isinstance(servers, dict):
+    raise SystemExit('INVALID: mcpServers must be an object')
+if not servers:
+    print('OK: no MCP servers declared')
+for name, cfg in servers.items():
     cmd = cfg.get('command', '')
-    # 替換 PLUGIN_ROOT
-    cmd = cmd.replace('\$PLUGIN_ROOT', '{plugin_source_path}')
-    if cmd.startswith('/') or cmd.startswith('./'):
-        if os.path.isfile(cmd) and os.access(cmd, os.X_OK):
-            print(f'OK: {name} → {cmd}')
+    if os.path.isabs(cmd):
+        resolved = cmd
+    elif cmd.startswith('./'):
+        resolved = os.path.normpath(os.path.join('{plugin_source_path}', cmd[2:]))
+    else:
+        resolved = ''
+    if resolved:
+        if os.path.isfile(resolved) and os.access(resolved, os.X_OK):
+            print(f'OK: {name} → {resolved}')
         else:
-            print(f'MISSING: {name} → {cmd}')
+            print(f'MISSING: {name} → {resolved}')
     else:
         # 外部命令，用 which 檢查
         import shutil

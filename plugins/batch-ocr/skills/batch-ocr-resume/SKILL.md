@@ -14,10 +14,15 @@ description: "重跑最近一次 batch-ocr session 的 permanent_failures (尚�
 /batch-ocr-resume 20260507-1430  # 指定 session-id
 ```
 
-執行 script:
+從目前使用者要求取得可選的 session-id，驗證它不含路徑分隔符號，再作為單一 argv 傳入；未提供時不要加入空白參數：
 
 ```bash
-"$PLUGIN_ROOT/scripts/batch-ocr.sh" --resume $ARGUMENTS
+resume_args=(--resume)
+SESSION_ID="" # 僅在目前使用者要求明確提供時填入
+if [ -n "$SESSION_ID" ]; then
+    resume_args+=("$SESSION_ID")
+fi
+"$PLUGIN_ROOT/scripts/batch-ocr.sh" "${resume_args[@]}"
 ```
 
 ## 行為

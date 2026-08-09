@@ -1,9 +1,13 @@
 ---
 name: cli-deploy
-description: "發布 Swift CLI 工具：先更新版本號與 CHANGELOG、再編譯 universal binary（arm64 + x86_64）、建立 GitHub Release 上傳 asset、安裝到 ~/bin。須在 Swift CLI 專案目錄中執行。 Use when: CLI 改完要出新版；「發布 CLI」「deploy 這個工具」「出 v1.2.0」「release」。 防止的失敗：先 build 再改版本號，導致 binary 內嵌舊版號（--version 說謊）；Release 只附單一架構 binary，Intel 或 Apple Silicon 其中一邊裝不起來；忘了同步 CHANGELOG，marketplace 顯示過時資訊。 Use when the user asks for cli-deploy or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run cli-deploy or perform its named state-changing action; never trigger automatically. 發布 Swift CLI 工具：先更新版本號與 CHANGELOG、再編譯 universal binary（arm64 + x86_64）、建立 GitHub Release 上傳 asset、安裝到 ~/bin。須在 Swift CLI 專案目錄中執行。 Use when: CLI 改完要出新版；「發布 CLI」「deploy 這個工具」「出 v1.2.0」「release」。 防止的失敗：先 build 再改版本號，導致 binary 內嵌舊版號（--version 說謊）；Release 只附單一架構 binary，Intel 或 Apple Silicon 其中一邊裝不起來；忘了同步 CHANGELOG，marketplace 顯示過時資訊。"
 ---
 
 # CLI Deploy — 部署 Swift CLI 工具
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 完整的 CLI 工具部署流程：版本更新 → 編譯 universal binary → GitHub Release。
 

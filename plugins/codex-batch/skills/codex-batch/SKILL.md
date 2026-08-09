@@ -48,20 +48,48 @@ Create a `generate.sh` script in the output directory using the template from `r
 
 ## Step 3: Execute
 
-Run the script in background using Bash with `run_in_background`:
+Run the script as a Codex-managed background job. When the environment cannot keep a shell job attached safely, dispatch independent chunks to Codex parallel subagents instead and retain the same output directory and prompt contract:
 
 ```bash
 # Parallel: launch all chunks at once
 cd <output_dir> && bash generate.sh
 ```
 
-If parallel execution requested, modify the script to use `&` and `wait`:
+If parallel execution is requested, cap concurrency at the user-provided limit (or a conservative default of 4). A shell implementation may use `&` and `wait`; a subagent implementation must enforce the same cap, wait for every chunk, collect each exit status, and report partial failures without discarding successful outputs:
 ```bash
+max_parallel="${MAX_PARALLEL:-4}"
+pids=()
+batch_chunks=()
+failed_chunks=()
+
+wait_for_batch() {
+    local i
+    for i in "${!pids[@]}"; do
+        if ! wait "${pids[$i]}"; then
+            failed_chunks+=("${batch_chunks[$i]}")
+        fi
+    done
+    pids=()
+    batch_chunks=()
+}
+
 for ch in "${CHAPTERS[@]}"; do
     generate_chunk "$ch" &
+    pids+=("$!")
+    batch_chunks+=("$ch")
+    if [ "${#pids[@]}" -ge "$max_parallel" ]; then
+        wait_for_batch
+    fi
 done
-wait
+wait_for_batch
+
+if [ "${#failed_chunks[@]}" -gt 0 ]; then
+    printf 'Failed chunks: %s\n' "${failed_chunks[*]}" | tee -a progress.log >&2
+    exit 1
+fi
 ```
+
+`generate_chunk` must continue writing each chunk's normal output and timing record. The orchestration layer must not overwrite successful files when another chunk fails, and it must include the exact failed chunk list in the final report.
 
 ## Step 4: Monitor Progress
 

@@ -1,9 +1,13 @@
 ---
 name: mcp-install
-description: "從 GitHub Release 安裝 MCP Server 到 ~/bin Use when the user asks for mcp-install or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-install or perform its named state-changing action; never trigger automatically. 從 GitHub Release 安裝 MCP Server 到 ~/bin"
 ---
 
 # MCP Install - 從 GitHub 安裝 MCP Server
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 從 GitHub Release 下載並安裝 MCP Server binary 到 `~/bin`。
 

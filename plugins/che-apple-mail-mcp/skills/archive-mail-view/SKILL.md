@@ -22,7 +22,7 @@ description: "從 .threads.json 生成指定 thread 的聚合視圖 Use when the
 
 ### Step 1: 解析參數
 
-從 `$ARGUMENTS` 取得：
+從目前使用者要求取得：
 - `thread_query`: 要找的 thread key（必填）
 - `archive_dir`: archive 目錄，預設 `communication/emails`
 

@@ -1,9 +1,13 @@
 ---
 name: mcp-sync
-description: "檢查並修復 MCP binary 的三處一致性：.build（編譯產物）→ mcpb/server（打包用）→ ~/bin（實際執行的那份）。可用 --check-only 只檢查不修改，必要時重新打包 .mcpb。 與鄰近 skill 的分工：deploy 之後出現「明明改了卻沒生效」，多半就是這三處不同步——本 skill 專治此症。純粹裝不起來則先用 mcp-diagnose。 Use when the user asks for mcp-sync or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-sync or perform its named state-changing action; never trigger automatically. 檢查並修復 MCP binary 的三處一致性：.build（編譯產物）→ mcpb/server（打包用）→ ~/bin（實際執行的那份）。可用 --check-only 只檢查不修改，必要時重新打包 .mcpb。 與鄰近 skill 的分工：deploy 之後出現「明明改了卻沒生效」，多半就是這三處不同步——本 skill 專治此症。純粹裝不起來則先用 mcp-diagnose。"
 ---
 
 # MCPB Sync - Binary 一致性同步
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 確保 MCP 專案的三個 binary 副本保持一致。
 

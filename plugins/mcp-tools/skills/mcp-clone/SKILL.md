@@ -1,9 +1,13 @@
 ---
 name: mcp-clone
-description: "Clone 參考 MCP Server 到 references/ 並自動分析可升級功能 Use when the user asks for mcp-clone or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-clone or perform its named state-changing action; never trigger automatically. Clone 參考 MCP Server 到 references/ 並自動分析可升級功能"
 ---
 
 # MCP Clone - 參考原始碼 Clone + 升級分析
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 直接 clone 指定的 GitHub repo 到當前 MCP 專案的 `references/` 資料夾，自動分析可借鏡的功能並產生升級建議。
 

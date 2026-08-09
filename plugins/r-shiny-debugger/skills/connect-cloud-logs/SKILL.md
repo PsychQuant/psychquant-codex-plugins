@@ -56,7 +56,7 @@ grep -iE "url|connect|content" .claude/companies.yaml 2>/dev/null
 
 - Connect Cloud **主控台**（看 log 的管理介面）：`https://connect.posit.cloud/`
 - 已知 live app URL 範例：MAMBA = `https://kyleyhl-ai-martech-l4-mamba.share.connect.posit.cloud/`
-- `$ARGUMENTS` 給了公司名（如 `QEF_DESIGN`）→ 用它對應 content
+- 目前使用者要求若提供公司名（如 `QEF_DESIGN`）→ 用它對應 content
 
 ---
 

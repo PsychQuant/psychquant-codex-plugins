@@ -458,18 +458,17 @@ fi
 PREV_DEFECTS_HASH="$CURRENT_DEFECTS_HASH"
 ```
 
-### Step 4: PLATEAUED handling — AskUserQuestion
+### Step 4: PLATEAUED handling — 詢問使用者
 
 When `VERDICT="PLATEAUED"`, surface to user before exit:
 
-```
-AskUserQuestion:
-  question: "Loop plateaued at iter $ITER on $defect_count same defects 2 iters. How to handle?"
-  options:
-    - "force-converge: accept current state, exit"
-    - "bulk-file: file remaining defects as omnibus issue"
-    - "abort: leave branch as-is, user investigates manually"
-```
+直接向使用者詢問：「Loop plateaued at iter `$ITER` on `$defect_count` same defects for 2 iterations. How should this be handled?」並提供三個互斥選項：
+
+- `force-converge`：接受目前狀態並結束。
+- `bulk-file`：把剩餘 defects 建成一個 omnibus issue；這仍需使用者明確選擇，不能自行對外建立 issue。
+- `abort`：保留 branch 現狀，交由使用者手動調查。
+
+在收到選擇前停止後續狀態變更；不得猜測預設答案。
 
 ### Step 5: Final report
 
@@ -562,7 +561,7 @@ fi
 | Verdict | Trigger | Action |
 |---------|---------|--------|
 | **CONVERGED** | 0 new defects this iter AND previous iter's mutations all PASS regression | Exit success. Test infra has full coverage of currently-observable defects. |
-| **PLATEAUED** | Same defect signature set 2 consecutive iters | AskUserQuestion 3-option (force-converge / bulk-file / abort) |
+| **PLATEAUED** | Same defect signature set 2 consecutive iters | Directly ask the user to choose force-converge / bulk-file / abort |
 | **DIMINISHING** | >80% real_bug classifications this iter (test gaps mostly resolved, remaining defects are code bugs awaiting human fix) | Exit success with list of filed bugs. Test infra is converged for what's testable. |
 | **MAX_ITER_REACHED** | Hit `$MAX_ITER` without other terminal state | Exit partial. User can re-invoke to continue. |
 | **BUDGET_EXHAUSTED** | `LLM_CALLS_USED >= BUDGET` mid-iter | Short-circuit DIMINISHING. User can re-invoke with `--budget` override. |

@@ -1,9 +1,13 @@
 ---
 name: mcp-deploy
-description: "部署 MCP Server 專案：編譯 binary、更新版本號、打包 .mcpb bundle、建立 GitHub Release 並上傳 asset。須在 MCP 專案目錄中執行。 與鄰近 skill 的分工：本 skill 發到自己的 GitHub Release（讓人裝得到）；要讓人「找得到」需另外用 mcp-publish 上架官方 Registry；發完若懷疑改動沒生效，用 mcp-sync 檢查三處 binary 一致性。 Use when the user asks for mcp-deploy or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-deploy or perform its named state-changing action; never trigger automatically. 部署 MCP Server 專案：編譯 binary、更新版本號、打包 .mcpb bundle、建立 GitHub Release 並上傳 asset。須在 MCP 專案目錄中執行。 與鄰近 skill 的分工：本 skill 發到自己的 GitHub Release（讓人裝得到）；要讓人「找得到」需另外用 mcp-publish 上架官方 Registry；發完若懷疑改動沒生效，用 mcp-sync 檢查三處 binary 一致性。"
 ---
 
 # MCP Deploy - 部署 MCP 專案
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 完整的 MCP 專案部署流程：編譯 → 打包 → 發布。
 
@@ -677,10 +681,14 @@ mkdir -p "$PLUGIN_DIR/bin"
 ```bash
 cat > "$PLUGIN_DIR/.mcp.json" << 'EOF'
 {
-  "{project-name}": {
-    "type": "stdio",
-    "command": "$PLUGIN_ROOT/bin/{project-name}-wrapper.sh",
-    "description": "{description}"
+  "mcpServers": {
+    "{project-name}": {
+      "type": "stdio",
+      "command": "./bin/{project-name}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description}"
+    }
   }
 }
 EOF

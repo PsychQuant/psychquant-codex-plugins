@@ -10,8 +10,8 @@ Archive the specified directory (or current project) as a regression baseline be
 ## Steps
 
 1. Determine the target directory:
-   - If `$ARGUMENTS` is provided, use it as the target path
-   - If no arguments, use the current working directory
+   - If the current user request provides a target path, use that path
+   - If the request provides no target, use the current working directory
 
 2. Create the archived copy:
    ```bash

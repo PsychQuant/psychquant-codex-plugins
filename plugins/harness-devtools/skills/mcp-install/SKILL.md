@@ -1,9 +1,13 @@
 ---
 name: mcp-install
-description: "從 GitHub Release 下載 MCP Server binary 安裝到 ~/bin：偵測專案、選版本（latest 或指定）、下載、設權限、產出完成報告。 與鄰近 skill 的分工：mcp-deploy 是把自己的 server 編譯後發到 Release；本 skill 是反向，從 Release 裝到本機。裝完發現行為不如預期、懷疑三處 binary 不一致時用 mcp-sync。 Use when the user asks for mcp-install or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-install or perform its named state-changing action; never trigger automatically. 從 GitHub Release 下載 MCP Server binary 安裝到 ~/bin：偵測專案、選版本（latest 或指定）、下載、設權限、產出完成報告。 與鄰近 skill 的分工：mcp-deploy 是把自己的 server 編譯後發到 Release；本 skill 是反向，從 Release 裝到本機。裝完發現行為不如預期、懷疑三處 binary 不一致時用 mcp-sync。"
 ---
 
 # MCP Install - 從 GitHub 安裝 MCP Server
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 從 GitHub Release 下載並安裝 MCP Server binary 到 `~/bin`。
 

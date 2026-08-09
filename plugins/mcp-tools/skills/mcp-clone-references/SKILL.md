@@ -1,9 +1,13 @@
 ---
 name: mcp-clone-references
-description: "Clone 競品 MCP Server 原始碼到 references/ 進行分析 Use when the user asks for mcp-clone-references or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-clone-references or perform its named state-changing action; never trigger automatically. Clone 競品 MCP Server 原始碼到 references/ 進行分析"
 ---
 
 # MCP Clone References - 競品原始碼分析
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 搜尋並 clone 相關 MCP Server 的原始碼到 `references/` 資料夾，用於競品分析。
 

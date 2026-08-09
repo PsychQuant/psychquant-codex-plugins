@@ -1,9 +1,13 @@
 ---
 name: mcp-new-app
-description: "互動式建立新 MCP Server 專案骨架，支援 Swift / Python / TypeScript：收集專案資訊、建立目錄結構、設定 git 與 MCPB 打包配置。 與鄰近 skill 的分工：建好之後用 mcp-deploy 編譯發布到 GitHub Release、用 mcp-publish 上架到官方 MCP Registry。需要 Developer ID 簽章的走 mcp-sign-pipeline。 Use when the user asks for mcp-new-app or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-new-app or perform its named state-changing action; never trigger automatically. 互動式建立新 MCP Server 專案骨架，支援 Swift / Python / TypeScript：收集專案資訊、建立目錄結構、設定 git 與 MCPB 打包配置。 與鄰近 skill 的分工：建好之後用 mcp-deploy 編譯發布到 GitHub Release、用 mcp-publish 上架到官方 MCP Registry。需要 Developer ID 簽章的走 mcp-sign-pipeline。"
 ---
 
 # MCP New App - 建立新 MCP 專案
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 互動式建立完整的 MCP Server 專案結構。
 

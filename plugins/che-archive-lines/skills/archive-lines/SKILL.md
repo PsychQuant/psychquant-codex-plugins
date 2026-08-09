@@ -20,7 +20,7 @@ description: "自動儲存 LINE macOS 聊天記錄 Use when the user asks for ar
 
 ### Step 1: 解析參數
 
-從 `$ARGUMENTS` 取得操作類型：
+從目前使用者要求取得操作類型：
 - `calibrate`: 校準模式
 - `save`: 儲存模式
 - `test`: 測試模式

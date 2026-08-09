@@ -95,7 +95,7 @@ Plus:
 
 ### Step 3: 確認 plan(若非 --dry-run)
 
-用 AskUserQuestion 給 user 看完整 plan,確認後才動手:
+直接向使用者顯示完整 plan 並詢問是否執行；收到明確肯定答覆後才動手：
 
 ```
 即將執行 {N} 個搬移操作:

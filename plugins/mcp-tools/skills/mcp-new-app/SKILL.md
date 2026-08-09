@@ -1,9 +1,13 @@
 ---
 name: mcp-new-app
-description: "互動式建立新 MCP Server 專案（Swift/Python/TypeScript） Use when the user asks for mcp-new-app or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-new-app or perform its named state-changing action; never trigger automatically. 互動式建立新 MCP Server 專案（Swift/Python/TypeScript）"
 ---
 
 # MCP New App - 建立新 MCP 專案
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 互動式建立完整的 MCP Server 專案結構。
 

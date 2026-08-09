@@ -44,63 +44,40 @@ description: "歸檔指定聯絡人的 Apple Mail 郵件到 Markdown 檔案 Use 
 
 ### Step 0: Bootstrap Stage Task List(v2.9.0+ 鐵律,強制)
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 stage-level todo list，確保每個 sub-step 都被追蹤。學 IDD `idd-implement` 的 enforcement pattern。
+**在動任何事之前**先用 Codex plan/task tracker（可用時）建立完整 stage-level plan；若 tracker 不可用，改用同內容的可見 checklist。每項先標 `pending`，開始時標 `in_progress`，驗證完成後才標 `completed`：
 
-```
-TaskCreate(subject="resolve_filter_and_paths",
-           description="Step 1 + 1.6: 解析 $ARGUMENTS → filter + output_dir. 計算 .claude/.mail/state/archives/{slug} 路徑。Auto-migrate legacy .email_index.json / .threads.json / .claude/emails.md。")
+- `resolve_filter_and_paths` — Step 1 + 1.6：解析目前使用者要求中的 filter + output_dir；計算 `.claude/.mail/state/archives/{slug}` 路徑；auto-migrate legacy `.email_index.json`／`.threads.json`／`.claude/emails.md`。
+- `phase1_disambiguation` — Step 1.5：filter 模糊時列候選讓使用者選；明確 email／Message-ID／`--no-confirm` 時依既有條件 skip；由 confirmation-protocol Phase 1 + email-search-disambiguation 處理。
+- `load_indices_and_config` — Step 2：從 `${INDEX_DIR}/` 讀 `email_index.json`、`threads.json` 與 `${CONFIG_FILE}` 的 attachment routing、subject keywords、participant aliases。
+- `search_emails` — Step 3 + 3b + 3c + 3d：逐帳號完成 sender、Sent-scoped recipient、subject keywords、bare-subject thread expansion；套用統一 mailbox drop-set 後以 Message-ID 去重。`account_name` 必須用 display name，不可用 `ews://` URL。
+- `filter_and_scan_false_positives` — Step 4：過濾未在索引的 emails，並強制依 `rules/false-positive-detection.md` 對每個 thread 執行 sibling activity／CC pollution／subject collision 掃描與旗標。
+- `phase2_3_preview_and_confirm` — Step 4.5：待歸檔 ≥ 5、出現 ⚠⚠ 或有 destructive op 時，先顯示 thread breakdown、flags、file count、attachment size，再直接向使用者詢問確認／排除／改 filter／取消；保留既有 skip 條件。
+- `fetch_and_write_markdown` — Step 5：保留 batch export 主路徑、per-email fallback、六欄 frontmatter、檔名規則與 manifest。
+- `download_and_classify_attachments` — Step 5.5：list、classify、save attachments；保留 data／document 分流、Markdown Attachments 區塊與引用附件 cross-reference。
+- `update_indices` — Step 5.7 + Step 6：append thread entry 與新 Message-ID；append-only，不修改既有 entry。
+- `report_and_audit` — Step 7 + 8：輸出歸檔報告並執行附件與 thread coverage audit。
+- `reconcile_index` — Step 8.5 強制最終 gate：保留 Phase 0 manifest 機械化補齊、Phase 1 全量掃描、canonical schema、temp+rename 原子寫入、robust date normalization、必要的 thread rebuild 與完整摘要；未 verified 前不得標示成功。
 
-TaskCreate(subject="phase1_disambiguation",
-           description="Step 1.5: 若 filter 模糊(中文人名「陳老師」/相對時間「最近」/通用 scope「全部」) → 列候選讓 user 選;明確 email/Message-ID/--no-confirm → skip。由 confirmation-protocol skill Phase 1 + email-search-disambiguation 處理。")
-
-TaskCreate(subject="load_indices_and_config",
-           description="Step 2: 從 ${INDEX_DIR}/ 讀 email_index.json + threads.json + ${CONFIG_FILE} 的 attachment_routing / subject_keywords / participant_aliases。")
-
-TaskCreate(subject="search_emails",
-           description="Step 3 + 3b + 3c + 3d: 對每個帳號跑 sender 搜尋 + Sent-scoped recipient 搜尋(寄出信,plugins#109) + subject_keywords 搜尋 + bare-subject thread expansion,四組結果套 mailbox 後過濾規則(統一 drop-set,勿裸 ==)後 Message-ID 去重 → corpus。注意 account_name 必須用 display name 不可用 ews:// URL。")
-
-TaskCreate(subject="filter_and_scan_false_positives",
-           description="Step 4 + 強制 false-positive scan(rules/false-positive-detection.md): 過濾出 Message-ID 不在索引的 emails → 待歸檔清單。對每個 thread 跑 flag_thread() → 標 ✓/⚠/⚠⚠/❓。Sibling activity / CC pollution / subject collision 三種 pattern 必須 check。")
-
-TaskCreate(subject="phase2_3_preview_and_confirm",
-           description="Step 4.5: 若待歸檔 ≥ 5 封 OR 有 ⚠⚠ flag OR destructive op → Phase 2 preview (thread breakdown + flags) + Phase 3 operation confirmation (file count + attachment size)。等 user 確認(a)/排除(b)/改 filter(c)/取消(d)。User skip 條件見 confirmation-triggers.md。")
-
-TaskCreate(subject="fetch_and_write_markdown",
-           description="Step 5: 主路徑 Step 5.0 — 待歸檔 ≥ 5 封且非 enriched → batch_export_emails_markdown 整個 corpus 一批伺服器端匯出(direction 由工具 per-email sender-identity 判定, binary v2.26.0+ mail#316; 帶 opts.filenames 保留命名慣例, 不帶 include_attachments), 留存 manifest 供 Step 8.5。Fallback Step 5.1 — 對每封 get_email(format='text', 用 display name) → 同 6-field frontmatter + body markdown, 檔名規則(YYYY-MM-DD_subject-hyphenated[-N].md, 截 50 graphemes) 寫到 ${output_dir}/。")
-
-TaskCreate(subject="download_and_classify_attachments",
-           description="Step 5.5: list_attachments → 用 classify() 分 data/document → save_attachment 到 data_dir / documents_dir/{email_stem}/。Markdown 插 Attachments: 區塊。回覆信無 byte 附件但引用原信附件 → cross-reference。")
-
-TaskCreate(subject="update_indices",
-           description="Step 5.7 + Step 6: 對每封新歸檔的信 append 到 ${THREADS_FILE} 的 thread_key entry (messages append, participants set, first/last_message, message_count)。把新 Message-ID + thread_key 加到 ${INDEX_FILE}。Append-only,不修改既有 entry。")
-
-TaskCreate(subject="report_and_audit",
-           description="Step 7 + 8: 輸出歸檔報告(新歸檔/跳過/thread 索引/附件分流)。執行 Coverage Audit (8a 附件完整性 + 8b thread 完整性 → search by bare_subject 比對 archived/total)。")
-
-TaskCreate(subject="reconcile_index",
-           description="Step 8.5(強制最終 gate,mail#261 + plugins#110): Phase 0 若本 run 有 batch manifest → 對每個 written item 三源合併(written_path/manifest message_id/4.5-preview date+subject/寫出 frontmatter thread_key)機械化補齊,零 heuristic;Phase 1 掃 ${output_dir} 頂層全部 *.md 的 frontmatter message_id → 每個都必須在 Phase-0 set 或 ${INDEX_FILE} keys 內,歷史孤兒就地補寫 canonical schema entry {file,date,subject,thread_key}(subject 從本文 Subject: 行 heuristic,僅 Phase 1)或列 unparseable;index 寫回走 temp+rename 原子寫入;last_updated bump 為 max(entry date,經 robust to_ymd 正規化——ISO 快篩+RFC822 parse,mail#275);repaired>0 → 跑 /archive-mail-rebuild-threads;輸出 Phase0/Phase1 reconcile 摘要。此 task 未 verified 前,整個 run 不得標示成功 — 靜默完成 = 違規。")
-```
-
-**完成每一步立即 `TaskUpdate → completed`。靜默完成 = 違規。**
-
-中途若發現要分更多 sub-tasks(例如 Phase 2 preview 需要分批,或 attachment 下載失敗需要 retry),用 `TaskCreate` 補加。
+**完成每一步立即更新 plan/task 狀態。靜默完成 = 違規。** 中途若需要分批 preview 或 attachment retry，新增可見子項目，不得在既有項目之外暗中執行。
 
 **為什麼**:沒有 Stage TaskList 時,Claude 看 markdown spec 容易跳步驟(例如 false-positive scan 漏跑、Phase 2 preview 用「應該不需要」rationalize 掉)。Stage TaskList 把「跳過」變成顯眼的 incomplete task,user 在 UI 看得到。歷史上 2026-05-01 archive 陳老師信件就是因為沒跑 false-positive scan,265250 false positive 漏網,事後又花一輪 rm + index 修復。
 
 ### Step 1: 解析參數
 
-從 `$ARGUMENTS` 取得:
+從目前使用者要求取得兩個結構化輸入，不得把整段自然語言直接插入 shell：
 - `filter`: 第一個參數(可選,**v2.12.0+ 零參數模式**)
 - `output_dir`: 第二個參數;若未給且 `${CONFIG_FILE}` 也沒設,進 **Workspace Layout Detection**(v2.17.0+,見下方)決定;最終 fallback 為 `communication/emails`
 
+以下 shell 片段以 `REQUEST_FILTER` 與 `REQUEST_OUTPUT_DIR` 表示 Codex 已從目前要求安全解析的值；先令 `filter="$REQUEST_FILTER"`、`output_dir="$REQUEST_OUTPUT_DIR"`，未提供者保持空字串。
+
 #### Config parsing(always-on,v2.17.0+ #49)
 
-不論 `$ARGUMENTS` 是空還是有內容,**只要 `${CONFIG_FILE}` 存在就先 parse**。理由:`/archive-mail <filter>`(只給第一個 arg)的 user 也應該尊重 config `output_dir:` pin,不能 silently fall through 到 detection。
+不論目前要求是否提供 filter／output_dir，**只要 `${CONFIG_FILE}` 存在就先 parse**。理由：只提供 filter 的使用者也應尊重 config 的 `output_dir:` pin，不能 silently fall through 到 detection。
 
 > **Forward reference**:`${CONFIG_FILE}` 由 Step 1.6 計算(`.claude/.mail/config.yaml`,legacy `.md` fallback)。AI executor 整段 skill 讀完才開始執行,所以 forward-reference 在 markdown skill 慣例下 OK;若有人手動 copy bash 出來跑,先看 Step 1.6 的 `CONFIG_FILE` 賦值。
 
 ```bash
-# Always parse config if file exists — independent of $ARGUMENTS state
+# Always parse config if file exists — independent of current request inputs
 CFG_OUTPUT_DIR=""
 LAST_ARCHIVED=""
 EXCLUDE_MBX=""
@@ -165,7 +142,7 @@ if [ -f "${CONFIG_FILE}" ]; then
 fi
 
 # output_dir precedence (高 → 低):
-#   1. $ARGUMENTS[2] (cmdline second arg) — 若已設,跳過下面的 fallback
+#   1. REQUEST_OUTPUT_DIR (current request's explicit output directory) — 若已設,跳過下面的 fallback
 #   2. ${CONFIG_FILE} 的 output_dir: 欄位(本 step,both zero-arg and single-arg modes)
 #   3. Workspace Layout Detection(下方,v2.17.0+)
 #   4. Baseline default `communication/emails`(detection 中的 Probe 3)
@@ -176,10 +153,10 @@ fi
 
 #### Zero-arg 模式(v2.12.0+,resolves #13)
 
-若 `$ARGUMENTS` 為空,從 `${CONFIG_FILE}` 讀取 `filters`(否則無 filter 可搜):
+若 `REQUEST_FILTER` 為空，從 `${CONFIG_FILE}` 讀取 `filters`（否則無 filter 可搜）：
 
 ```bash
-if [ -z "$ARGUMENTS" ]; then
+if [ -z "$REQUEST_FILTER" ]; then
     if [ ! -f "${CONFIG_FILE}" ]; then
         echo "Error: 沒有給 filter 也找不到 ${CONFIG_FILE}。" >&2
         echo "請建立 \${CONFIG_FILE} 並設定 filters,或直接傳 filter 參數。" >&2
@@ -198,18 +175,18 @@ fi
 
 #### 命令列覆寫(現行行為,backward compat)
 
-若 `$ARGUMENTS` 非空,命令列參數覆寫 config:
+若 `REQUEST_FILTER` 非空，目前要求中的明確參數覆寫 config：
 - `filter` = 第一個 arg(視為單一 filter,即使 config 有多個 filters 仍只用此一個)
 - `output_dir` = 第二個 arg(若有);**否則仍走上方 Config parsing 區段已 apply 的 `CFG_OUTPUT_DIR`**(v2.17.0+ 修掉 explicit-config-bypass-in-non-zero-arg-mode 漏洞);config 沒設則走 **Workspace Layout Detection**(v2.17.0+) / default
 
 #### Workspace Layout Detection(v2.17.0+,#49)
 
-當 `output_dir` 既非 `$ARGUMENTS[1]` 也非 `${CONFIG_FILE}` 的 `output_dir:` 欄位給定時,probe 工作目錄看是否符合已知的 workspace layout。**Detection 只在「沒有 explicit choice」時觸發**——如果 user 在 config 或命令列已 pin,detection 完全不跑,既有行為 100% backward compat。
+當 `output_dir` 既非 `REQUEST_OUTPUT_DIR` 也非 `${CONFIG_FILE}` 的 `output_dir:` 欄位給定時，probe 工作目錄看是否符合已知的 workspace layout。**Detection 只在「沒有 explicit choice」時觸發**——如果使用者已在目前要求或 config pin，detection 完全不跑。
 
 **Probe 順序**(命中即停):
 
 ```bash
-# Only run when output_dir is still empty after $ARGUMENTS[1] + ${CONFIG_FILE} resolution
+# Only run when output_dir is still empty after REQUEST_OUTPUT_DIR + ${CONFIG_FILE} resolution
 if [ -z "$output_dir" ]; then
     # Probe 1: communications/<channel>/ pattern (v2.17.0+ canonical)
     if [ -d "communications/email" ]; then
@@ -247,7 +224,7 @@ fi
 
 **Detection 與 explicit config 的關係**(precedence,高 → 低):
 
-1. `$ARGUMENTS[1]`(命令列 `/archive-mail <filter> <output_dir>` 的第二個參數)
+1. `REQUEST_OUTPUT_DIR`（目前使用者要求明確提供的 output directory）
 2. `${CONFIG_FILE}` 的 `output_dir:` 欄位(zero-arg 模式)
 3. **Workspace Layout Detection**(本節,v2.17.0+)
 4. Baseline default `communication/emails`
@@ -1355,7 +1332,7 @@ Index Reconcile: Phase 0 manifest 12 written（乾淨補齊）; Phase 1 135 md �
 ```
 
 5. `unparseable > 0` → 摘要標 ⚠ 並列出檔名，**不得靜默**；由 user 決定補 frontmatter 或排除。**這不使 run 失敗**——會失敗的是跳過本 gate 或靜默吞掉清單。
-6. 全部完成後才 `TaskUpdate reconcile_index → completed`。**跳過本步 = run 失敗**。
+6. 全部完成後，才把 plan/task tracker 的 `reconcile_index` 標成 `completed`。**跳過本步 = run 失敗**。
 
 ## 注意事項
 

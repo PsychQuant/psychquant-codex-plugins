@@ -1,9 +1,13 @@
 ---
 name: mcp-deploy
-description: "部署 MCP Server 專案（編譯、打包 mcpb、建立 GitHub Release） Use when the user asks for mcp-deploy or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-deploy or perform its named state-changing action; never trigger automatically. 部署 MCP Server 專案（編譯、打包 mcpb、建立 GitHub Release）"
 ---
 
 # MCP Deploy - 部署 MCP 專案
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 完整的 MCP 專案部署流程：編譯 → 打包 → 發布。
 
@@ -583,10 +587,14 @@ mkdir -p "$PLUGIN_DIR/bin"
 ```bash
 cat > "$PLUGIN_DIR/.mcp.json" << 'EOF'
 {
-  "{project-name}": {
-    "type": "stdio",
-    "command": "$PLUGIN_ROOT/bin/{project-name}-wrapper.sh",
-    "description": "{description}"
+  "mcpServers": {
+    "{project-name}": {
+      "type": "stdio",
+      "command": "./bin/{project-name}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description}"
+    }
   }
 }
 EOF

@@ -1,9 +1,13 @@
 ---
 name: mcp-clone-references
-description: "搜尋同類 MCP Server 競品（給關鍵字）、列出候選讓你挑選、批次 clone 選定的 repo 到 references/ 供後續分析。 與鄰近 skill 的分工：已有特定 GitHub URL 要 clone 用 mcp-clone；本 skill 多了「搜尋競品 + 挑選」的前置階段，適合還不知道市面上有什麼的時候。 Use when the user asks for mcp-clone-references or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-clone-references or perform its named state-changing action; never trigger automatically. 搜尋同類 MCP Server 競品（給關鍵字）、列出候選讓你挑選、批次 clone 選定的 repo 到 references/ 供後續分析。 與鄰近 skill 的分工：已有特定 GitHub URL 要 clone 用 mcp-clone；本 skill 多了「搜尋競品 + 挑選」的前置階段，適合還不知道市面上有什麼的時候。"
 ---
 
 # MCP Clone References - 競品原始碼分析
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 搜尋並 clone 相關 MCP Server 的原始碼到 `references/` 資料夾，用於競品分析。
 

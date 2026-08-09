@@ -356,6 +356,43 @@ SOURCE_FIELDS = set(SOURCE_PROJECTION_FIELDS)
 COMPONENT_FIELDS = {"name", "skills", "commands", "agents", "hooks", "mcpServers"}
 HOOK_TARGET_PREFIXES = ("skill:", "reference:", "preflight:", "documented:")
 TARGET_PREFIXES = ("skill:", "reference:", "mcp:", "preflight:", "documented:")
+CLAUDE_ONLY_ADAPTER_TOKENS = (
+    "$ARGUMENTS",
+    "TaskCreate",
+    "TaskUpdate",
+    "AskUserQuestion",
+    "run_in_background",
+)
+DIRECT_REQUEST_ONLY_SKILLS = (
+    "plugins/cli-tools/skills/cli-deploy/SKILL.md",
+    "plugins/harness-devtools/skills/cli-deploy/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-clone-references/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-clone/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-deploy/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-install/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-new-app/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-publish/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-sync/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-upgrade/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-clone-references/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-clone/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-deploy/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-install/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-new-app/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-publish/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-sync/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-upgrade/SKILL.md",
+)
+MCP_CONFIG_GENERATOR_SKILLS = (
+    "plugins/harness-devtools/skills/mcp-deploy/SKILL.md",
+    "plugins/harness-devtools/skills/mcp-to-plugin/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-deploy/SKILL.md",
+    "plugins/mcp-tools/skills/mcp-to-plugin/SKILL.md",
+)
+MCP_CONFIG_HEALTH_SKILLS = (
+    "plugins/harness-devtools/skills/plugin-health/SKILL.md",
+    "plugins/plugin-tools/skills/plugin-health/SKILL.md",
+)
 
 
 def reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -489,6 +526,19 @@ def component_target_errors(root: Path, ledger: dict[str, object]) -> list[str]:
                 errors.append(f"{plugin_name} duplicate skill {skill_name}: {locations}")
 
     return sorted(errors)
+
+
+def component_adapter_paths(root: Path, ledger: dict[str, object]) -> list[Path]:
+    paths: list[Path] = []
+    for entry in ledger["plugins"]:
+        plugin_name = entry["name"]
+        for source_kind in ("commands", "agents"):
+            for target in entry[source_kind].values():
+                prefix, skill_name = target.split(":", 1)
+                if prefix == "skill":
+                    paths.append(root / "plugins" / plugin_name / "skills" / skill_name / "SKILL.md")
+    paths.append(root / "plugins/codex-batch/skills/codex-batch/SKILL.md")
+    return paths
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -841,3 +891,87 @@ class PublicAuditTest(unittest.TestCase):
         errors = component_target_errors(root, ledger)
         self.assertTrue(any("alpha nested skill:" in error for error in errors), errors)
         self.assertTrue(any("alpha duplicate skill shared:" in error for error in errors), errors)
+
+    def test_all_44_component_adapters_use_codex_interfaces(self):
+        ledger = load_contract_json(REPOSITORY_ROOT / "sources/components.json")
+        adapters = component_adapter_paths(REPOSITORY_ROOT, ledger)
+        self.assertEqual(44, len(adapters))
+        self.assertEqual(44, len(set(adapters)))
+
+        violations: list[str] = []
+        for path in adapters:
+            text = path.read_text(encoding="utf-8")
+            for token in CLAUDE_ONLY_ADAPTER_TOKENS:
+                if token in text:
+                    violations.append(f"{path.relative_to(REPOSITORY_ROOT)}: {token}")
+        self.assertEqual([], violations)
+
+    def test_base_disable_model_invocation_skills_require_a_direct_user_request(self):
+        self.assertEqual(18, len(DIRECT_REQUEST_ONLY_SKILLS))
+        violations: list[str] = []
+        for relative in DIRECT_REQUEST_ONLY_SKILLS:
+            metadata, body = parse_skill(REPOSITORY_ROOT / relative)
+            description = str(metadata.get("description", ""))
+            if not description.lower().startswith("use only when the user explicitly asks"):
+                violations.append(f"{relative}: description")
+            if "Direct-request-only gate" not in body:
+                violations.append(f"{relative}: body gate")
+            if "Do not infer permission" not in body:
+                violations.append(f"{relative}: autonomous invocation")
+        self.assertEqual([], violations)
+
+    def test_mcp_config_generator_skills_emit_canonical_codex_schema(self):
+        violations: list[str] = []
+        for relative in MCP_CONFIG_GENERATOR_SKILLS:
+            _, body = parse_skill(REPOSITORY_ROOT / relative)
+            if re.search(r'"command"\s*:\s*"\$PLUGIN_ROOT/bin/', body):
+                violations.append(f"{relative}: absolute plugin-root command")
+
+            examples = re.findall(
+                r'cat > "\$PLUGIN_DIR/\.mcp\.json" << \'EOF\'\n(\{.*?\})\nEOF',
+                body,
+                flags=re.DOTALL,
+            )
+            examples.extend(
+                block
+                for block in re.findall(r"```json\s*\n(.*?)\n```", body, flags=re.DOTALL)
+                if '"type": "stdio"' in block
+            )
+            if not examples:
+                violations.append(f"{relative}: no generated MCP config example")
+
+            for index, example in enumerate(examples, start=1):
+                try:
+                    config = json.loads(example)
+                except json.JSONDecodeError as error:
+                    violations.append(f"{relative}: example {index} invalid JSON: {error}")
+                    continue
+                if set(config) != {"mcpServers"} or not isinstance(config["mcpServers"], dict):
+                    violations.append(f"{relative}: example {index} top-level schema")
+                    continue
+                for server_name, server in config["mcpServers"].items():
+                    if not isinstance(server, dict):
+                        violations.append(f"{relative}: example {index} server {server_name} is not an object")
+                        continue
+                    command = server.get("command")
+                    if not isinstance(command, str) or not command.startswith("./bin/"):
+                        violations.append(f"{relative}: example {index} server {server_name} command")
+                    if not isinstance(server.get("args"), list):
+                        violations.append(f"{relative}: example {index} server {server_name} args")
+                    if server.get("cwd") != ".":
+                        violations.append(f"{relative}: example {index} server {server_name} cwd")
+        self.assertEqual([], violations)
+
+    def test_plugin_health_skills_read_mcp_servers_and_allow_an_empty_map(self):
+        violations: list[str] = []
+        for relative in MCP_CONFIG_HEALTH_SKILLS:
+            _, body = parse_skill(REPOSITORY_ROOT / relative)
+            if "if set(d) != {'mcpServers'}" not in body:
+                violations.append(f"{relative}: does not reject a non-canonical top level")
+            if "d.get('mcpServers', {})" not in body:
+                violations.append(f"{relative}: does not select mcpServers")
+            if "for name, cfg in d.items()" in body:
+                violations.append(f"{relative}: iterates top level")
+            if "if not servers:" not in body:
+                violations.append(f"{relative}: no empty-map handling")
+        self.assertEqual([], violations)

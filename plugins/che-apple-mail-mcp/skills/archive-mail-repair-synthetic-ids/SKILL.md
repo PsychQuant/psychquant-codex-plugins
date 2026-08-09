@@ -21,13 +21,13 @@ description: "Run the archive-mail-repair-synthetic-ids command workflow and pre
 
 ### Step 0: Bootstrap Task List（強制）
 
-```
-TaskCreate(name="scan_synthetic", description="glob 頂層 *.md，抓 frontmatter message_id 匹配 ^synthetic: 的清單")
-TaskCreate(name="rekey_attempts", description="逐檔嘗試從 Mail 重新定位真 Message-ID（保守匹配，見下）")
-TaskCreate(name="apply_repairs", description="可修者：改寫 frontmatter message_id + email_index.json 換 key（temp+rename 原子寫）")
-TaskCreate(name="dedupe_pass", description="re-key 後同一真 Message-ID 對到多檔 → 內容比對確認重複 → 保留最早、其餘移 duplicates/ 子目錄（不刪）")
-TaskCreate(name="report", description="修復報告：repaired / still-unparseable / duplicates-quarantined 三清單")
-```
+開始前用 Codex plan/task tracker（可用時）建立以下五個 `pending` 項目；若 tracker 不可用，改用同內容的可見 checklist。每項開始時標成 `in_progress`，驗證後才標成 `completed`：
+
+- `scan_synthetic` — glob 頂層 `*.md`，抓 frontmatter `message_id` 匹配 `^synthetic:` 的清單。
+- `rekey_attempts` — 逐檔嘗試從 Mail 重新定位真 Message-ID（保守匹配，見下）。
+- `apply_repairs` — 可修者改寫 frontmatter `message_id`，並以 temp+rename 原子方式替換 `email_index.json` key。
+- `dedupe_pass` — re-key 後同一真 Message-ID 對到多檔時，比對內容確認重複，保留最早者並把其餘移至 `duplicates/` 子目錄；不得刪除。
+- `report` — 輸出 repaired、still-unparseable、duplicates-quarantined 三份清單。
 
 ### Step 1: 掃描
 

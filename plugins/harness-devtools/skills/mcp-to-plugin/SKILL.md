@@ -126,10 +126,14 @@ mkdir -p "$PLUGIN_DIR/skills/{skill_name}"
 單一 MCP：
 ```json
 {
-  "{server_id}": {
-    "type": "stdio",
-    "command": "$PLUGIN_ROOT/bin/{plugin_name}-wrapper.sh",
-    "description": "{description}"
+  "mcpServers": {
+    "{server_id}": {
+      "type": "stdio",
+      "command": "./bin/{plugin_name}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description}"
+    }
   }
 }
 ```
@@ -137,15 +141,21 @@ mkdir -p "$PLUGIN_DIR/skills/{skill_name}"
 多 MCP（合併情境）：
 ```json
 {
-  "{server_id_1}": {
-    "type": "stdio",
-    "command": "$PLUGIN_ROOT/bin/{mcp1}-wrapper.sh",
-    "description": "{description_1}"
-  },
-  "{server_id_2}": {
-    "type": "stdio",
-    "command": "$PLUGIN_ROOT/bin/{mcp2}-wrapper.sh",
-    "description": "{description_2}"
+  "mcpServers": {
+    "{server_id_1}": {
+      "type": "stdio",
+      "command": "./bin/{mcp1}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description_1}"
+    },
+    "{server_id_2}": {
+      "type": "stdio",
+      "command": "./bin/{mcp2}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description_2}"
+    }
   }
 }
 ```

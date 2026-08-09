@@ -1,9 +1,13 @@
 ---
 name: cli-deploy
-description: "部署 Swift CLI 工具（編譯 universal binary、建立 GitHub Release、安裝到 ~/bin）。在 Swift CLI 專案目錄中使用。 Use when the user asks for cli-deploy or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run cli-deploy or perform its named state-changing action; never trigger automatically. 部署 Swift CLI 工具（編譯 universal binary、建立 GitHub Release、安裝到 ~/bin）。在 Swift CLI 專案目錄中使用。"
 ---
 
 # CLI Deploy — 部署 Swift CLI 工具
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 完整的 CLI 工具部署流程：版本更新 → 編譯 universal binary → GitHub Release。
 

@@ -1,9 +1,13 @@
 ---
 name: mcp-upgrade
-description: "分析並提議 MCP Server 專案升級（依賴更新、結構優化、新功能建議） Use when the user asks for mcp-upgrade or needs this workflow's documented capabilities."
+description: "Use only when the user explicitly asks to run mcp-upgrade or perform its named state-changing action; never trigger automatically. 分析並提議 MCP Server 專案升級（依賴更新、結構優化、新功能建議）"
 ---
 
 # MCP Upgrade - 專案升級建議
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 分析現有 MCP 專案，提出升級和改進建議，等待核可後執行。
 
