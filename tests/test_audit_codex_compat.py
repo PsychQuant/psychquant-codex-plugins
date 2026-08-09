@@ -682,6 +682,178 @@ class PublicAuditTest(unittest.TestCase):
         )
         return root
 
+    def assert_cli_contract_error(self, root: Path, expected_error: str) -> None:
+        result = subprocess.run(
+            [sys.executable, "scripts/audit_codex_compat.py", "--root", str(root)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn(expected_error, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_rejects_malformed_and_wrong_container_json_without_traceback(self):
+        cases = (
+            (
+                ".agents/plugins/marketplace.json",
+                '{"plugins": [}',
+                "invalid JSON in .agents/plugins/marketplace.json",
+            ),
+            (
+                ".agents/plugins/marketplace.json",
+                "[]",
+                ".agents/plugins/marketplace.json must contain a JSON object",
+            ),
+            (
+                ".agents/plugins/marketplace.json",
+                '{"plugins": {}}',
+                ".agents/plugins/marketplace.json field plugins must be a list",
+            ),
+            (
+                "sources/plugins.json",
+                '{"schemaVersion": 1, "codexOnlyNames": [], "plugins": "alpha"}',
+                "sources/plugins.json field plugins must be a list",
+            ),
+            (
+                "sources/components.json",
+                '"components"',
+                "sources/components.json must contain a JSON object",
+            ),
+        )
+        for relative, raw_json, expected_error in cases:
+            with self.subTest(path=relative, expected=expected_error):
+                root = self.make_fixture()
+                (root / relative).write_text(raw_json, encoding="utf-8")
+                self.assert_cli_contract_error(root, expected_error)
+
+    def test_cli_rejects_duplicate_json_keys_at_any_depth_without_traceback(self):
+        cases = (
+            (
+                '{"plugins": [], "plugins": []}',
+                "duplicate JSON key in .agents/plugins/marketplace.json: plugins",
+            ),
+            (
+                """{
+                  "plugins": [{
+                    "name": "alpha",
+                    "source": {
+                      "source": "local",
+                      "source": "remote",
+                      "path": "./plugins/alpha"
+                    },
+                    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+                    "category": "Developer Tools"
+                  }]
+                }""",
+                "duplicate JSON key in .agents/plugins/marketplace.json: source",
+            ),
+        )
+        for raw_json, expected_error in cases:
+            with self.subTest(expected=expected_error):
+                root = self.make_fixture()
+                (root / ".agents/plugins/marketplace.json").write_text(
+                    raw_json,
+                    encoding="utf-8",
+                )
+                self.assert_cli_contract_error(root, expected_error)
+
+    def test_cli_rejects_wrong_field_types_and_non_object_manifest_without_traceback(self):
+        cases = (
+            (
+                ".agents/plugins/marketplace.json",
+                {
+                    "plugins": [
+                        {
+                            "name": ["alpha"],
+                            "source": {"source": "local", "path": "./plugins/alpha"},
+                            "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+                            "category": "Developer Tools",
+                        }
+                    ]
+                },
+                "marketplace entry 0 field name must be a string",
+            ),
+            (
+                "sources/plugins.json",
+                {
+                    "schemaVersion": 1,
+                    "codexOnlyNames": [],
+                    "plugins": [
+                        {
+                            "name": ["alpha"],
+                            "sourceRepo": "Public/example",
+                            "sourcePath": "plugins/alpha",
+                            "sourceRef": "a" * 40,
+                            "sourceVersion": "1.0.0",
+                            "visibility": "public",
+                            "license": "MIT",
+                            "syncMode": "overlay",
+                        }
+                    ],
+                },
+                "source entry 0 field name must be a string",
+            ),
+            (
+                "sources/components.json",
+                {
+                    "schemaVersion": 1,
+                    "plugins": [
+                        {
+                            "name": ["alpha"],
+                            "skills": [],
+                            "commands": {},
+                            "agents": {},
+                            "hooks": {},
+                            "mcpServers": [],
+                        }
+                    ],
+                },
+                "component entry 0 field name must be a string",
+            ),
+        )
+        for relative, payload, expected_error in cases:
+            with self.subTest(path=relative, expected=expected_error):
+                root = self.make_fixture()
+                write_json(root / relative, payload)
+                self.assert_cli_contract_error(root, expected_error)
+
+        root = self.make_fixture()
+        sources = load_contract_json(root / "sources/plugins.json")
+        sources["plugins"][0]["sourceRef"] = 7
+        write_json(root / "sources/plugins.json", sources)
+        self.assert_cli_contract_error(
+            root,
+            "source entry alpha field sourceRef must be a string",
+        )
+
+        root = self.make_fixture()
+        marketplace = load_contract_json(root / ".agents/plugins/marketplace.json")
+        marketplace["plugins"][0]["source"]["path"] = 7
+        write_json(root / ".agents/plugins/marketplace.json", marketplace)
+        self.assert_cli_contract_error(
+            root,
+            "marketplace entry alpha field source.path must be a string",
+        )
+
+        root = self.make_fixture()
+        marketplace = load_contract_json(root / ".agents/plugins/marketplace.json")
+        marketplace["plugins"][0]["category"] = ["Developer Tools"]
+        write_json(root / ".agents/plugins/marketplace.json", marketplace)
+        self.assert_cli_contract_error(
+            root,
+            "marketplace entry alpha field category must be a string",
+        )
+
+        root = self.make_fixture()
+        write_json(root / "plugins/alpha/.codex-plugin/plugin.json", [])
+        self.assert_cli_contract_error(
+            root,
+            "plugins/alpha/.codex-plugin/plugin.json must contain a JSON object",
+        )
+
     def test_rejects_duplicate_marketplace_name(self):
         root = self.make_fixture(marketplace_names=["alpha", "alpha"])
         self.assertIn("duplicate marketplace name: alpha", audit_repository(root))
