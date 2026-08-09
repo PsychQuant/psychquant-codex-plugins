@@ -8,7 +8,7 @@ from pathlib import Path
 from scripts.audit_codex_compat import audit_repository
 
 
-EXPECTED_PUBLIC_SOURCE_NAMES = {
+EXPECTED_PUBLIC_SOURCE_NAMES = (
     "agent-cacher",
     "akashic-mcp",
     "anything-downloader",
@@ -67,16 +67,274 @@ EXPECTED_PUBLIC_SOURCE_NAMES = {
     "skill-best-practices",
     "tool-finder",
     "truth-conditions",
-}
-EXPECTED_CODEX_ONLY_NAMES = {
+)
+EXPECTED_CODEX_ONLY_NAMES = (
     "ai-docs-guide",
     "claude-config-guide",
     "cli-tools",
     "codex-batch",
     "mcp-tools",
     "plugin-tools",
-}
+)
+SOURCE_PROJECTION_FIELDS = ('name', 'sourceRepo', 'sourcePath', 'sourceRef', 'sourceVersion', 'visibility', 'license', 'syncMode')
+EXPECTED_SOURCE_PROJECTION = (('agent-cacher', 'PsychQuant/psychquant-claude-plugins', 'plugins/agent-cacher', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('akashic-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/akashic-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.4.0', 'public', 'MIT', 'overlay'),
+ ('anything-downloader', 'PsychQuant/anything-downloader', 'plugins/anything-downloader', '95447f134dcb33e69c54d7ec46456e6a5f55a1ef', '0.2.0', 'public', 'UNSPECIFIED', 'overlay'),
+ ('archive-first', 'PsychQuant/psychquant-claude-plugins', 'plugins/archive-first', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '2.2.0', 'public', 'MIT', 'overlay'),
+ ('batch-ocr', 'PsychQuant/psychquant-claude-plugins', 'plugins/batch-ocr', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('bestasr', 'PsychQuant/bestASR', 'plugins/bestasr', 'c9c1aa777ed0e5a0f3f0ebec2b8197bcb23127e6', '0.16.0', 'public', 'UNSPECIFIED', 'overlay'),
+ ('bestocr', 'PsychQuant/bestOCR', 'plugins/bestocr', '86b4b3b5fee2bf3a5c510b578d1d2cc137722684', '0.10.0', 'public', 'UNSPECIFIED', 'overlay'),
+ ('che-apple-dev', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-apple-dev', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.2.0', 'public', 'MIT', 'overlay'),
+ ('che-apple-mail-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-apple-mail-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '2.44.1', 'public', 'MIT', 'overlay'),
+ ('che-apple-notes-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-apple-notes-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.2.1', 'public', 'MIT', 'overlay'),
+ ('che-archive-lines', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-archive-lines', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.0', 'public', 'MIT', 'overlay'),
+ ('che-axiom-systems', 'PsychQuant/che-axiom-systems', 'plugins/che-axiom-systems', '34764672acd4ef0886358bab9525c7842a0a815d', '1.5.0', 'public', 'MIT', 'overlay'),
+ ('che-biblatex-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-biblatex-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.4.0', 'public', 'MIT', 'overlay'),
+ ('che-bot-toolkit', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-bot-toolkit', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('che-creative-suite', 'PsychQuant/macreate', 'plugins/che-creative-suite', '3425b498b01cce4d8a894c12327435baba00b571', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('che-dropbox-ignore', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-dropbox-ignore', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '2.1.0', 'public', 'MIT', 'overlay'),
+ ('che-duckdb-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-duckdb-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '2.3.0', 'public', 'MIT', 'overlay'),
+ ('che-ical-mcp', 'PsychQuant/che-ical-mcp', 'plugin', '756a70cfbc15411ca80274c5d7fea6636eb9623a', '1.15.0', 'public', 'MIT', 'overlay'),
+ ('che-keychain', 'PsychQuant/che-keychain', 'plugin', '6da3af60b8458b28f7c5239b5e49b4e1fe8e099d', '0.2.0', 'public', 'MIT', 'overlay'),
+ ('che-latex-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-latex-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.5.0', 'public', 'MIT', 'overlay'),
+ ('che-pdf-mcp', 'PsychQuant/macdoc', 'plugins/che-pdf-mcp', 'f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5', '0.1.3', 'public', 'UNSPECIFIED', 'overlay'),
+ ('che-pixel-mcp', 'PsychQuant/macreate', 'plugins/che-pixel-mcp', '3425b498b01cce4d8a894c12327435baba00b571', '0.1.1', 'public', 'MIT', 'overlay'),
+ ('che-pptx-mcp', 'PsychQuant/macdoc', 'plugins/che-pptx-mcp', 'f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5', '0.1.2', 'public', 'UNSPECIFIED', 'overlay'),
+ ('che-svg-mcp', 'PsychQuant/macreate', 'plugins/che-svg-mcp', '3425b498b01cce4d8a894c12327435baba00b571', '0.1.1', 'public', 'MIT', 'overlay'),
+ ('che-telegram-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-telegram-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.3.2', 'public', 'MIT', 'overlay'),
+ ('che-things-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-things-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.6.2', 'public', 'MIT', 'overlay'),
+ ('che-word-mcp', 'PsychQuant/macdoc', 'plugins/che-word-mcp', 'f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5', '3.22.0', 'public', 'MIT', 'overlay'),
+ ('che-xcode-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-xcode-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.1', 'public', 'MIT', 'overlay'),
+ ('che-zotero-mcp', 'PsychQuant/psychquant-claude-plugins', 'plugins/che-zotero-mcp', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.2', 'public', 'MIT', 'overlay'),
+ ('checklist-visibility', 'PsychQuant/claude-code-logos', 'plugins/checklist-visibility', '0e58dd04a2accf0c827e65c7340bb6be4874c0e4', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('claude-hot-limit', 'PsychQuant/claude-hot-limit', 'plugins/claude-hot-limit', 'c7fe5abe8dbedda1eabe33ac5a3df63448ff5782', '1.19.0', 'public', 'UNSPECIFIED', 'overlay'),
+ ('claude-switch', 'PsychQuant/psychquant-claude-plugins', 'plugins/claude-switch', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.0', 'public', 'MIT', 'overlay'),
+ ('codex-pro', 'PsychQuant/codex-pro', 'plugins/codex-pro', '96ecb15b4724c1eab9d2e2c2944b6ba7811faf26', '0.7.0', 'public', 'MIT', 'overlay'),
+ ('doc-guardian', 'PsychQuant/che-plugin-devtools', 'plugins/doc-guardian', 'b3c5129c059f540cc9aa57201e466dd8e8f2e024', '2.0.2', 'public', 'MIT', 'overlay'),
+ ('docflow', 'PsychQuant/psychquant-claude-plugins', 'plugins/docflow', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.1', 'public', 'MIT', 'overlay'),
+ ('gifthub', 'PsychQuant/psychquant-claude-plugins', 'plugins/gifthub', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.2.1', 'public', 'MIT', 'overlay'),
+ ('harness-devtools', 'PsychQuant/che-plugin-devtools', 'plugins/harness-devtools', 'b3c5129c059f540cc9aa57201e466dd8e8f2e024', '2.1.0', 'public', 'MIT', 'overlay'),
+ ('idd-route', 'PsychQuant/issue-driven-development', 'plugins/idd-route', '8d0ec33df4134e5f324f5154c2eb3c6edfbd0f80', '0.2.1', 'public', 'MIT', 'overlay'),
+ ('issue-driven-dev', 'PsychQuant/issue-driven-development', 'plugins/issue-driven-dev', '8d0ec33df4134e5f324f5154c2eb3c6edfbd0f80', '2.103.0', 'public', 'MIT', 'overlay'),
+ ('lean-prover', 'PsychQuant/psychquant-claude-plugins', 'plugins/lean-prover', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.1.0', 'public', 'MIT', 'overlay'),
+ ('live-submission-guidelines', 'PsychQuant/live-submission-guidelines', 'plugins/live-submission-guidelines', '554d75cb8635dec054286820bb301cc16076612c', '0.2.0', 'public', 'MIT', 'overlay'),
+ ('livedocs', 'PsychQuant/livedocs', 'plugins/livedocs', 'f4c0c3c5bb83180638c8514814b5b20aa2f5662d', '0.9.0', 'public', 'MIT', 'overlay'),
+ ('macdoc', 'PsychQuant/macdoc', 'plugins/macdoc', 'f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5', '1.2.0', 'public', 'UNSPECIFIED', 'overlay'),
+ ('math-tools', 'PsychQuant/psychquant-claude-plugins', 'plugins/math-tools', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '0.5.0', 'public', 'MIT', 'overlay'),
+ ('mic-frequency-response', 'PsychQuantMusic/mic-frequency-response', '.', '01274bca66e5bc5d07276aca9a029a78db9b2d29', '0.1.0', 'public', 'UNSPECIFIED', 'overlay'),
+ ('pai-lenses', 'PsychQuant/pai-lenses', '.', 'b550683111c8ddcc4d359741bc649981cad43f49', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('parallel-ai-agents', 'PsychQuant/parallel-ai-agents', 'plugins/parallel-ai-agents', '6fc6883ef1d655f5f782a97accc0a5adacc76226', '2.22.0', 'public', 'MIT', 'overlay'),
+ ('perspective-writer', 'PsychQuant/perspective-writer', 'plugins/perspective-writer', '327f43698335d8f126f9a34b95206096cd890779', '4.2.0', 'public', 'UNSPECIFIED', 'overlay'),
+ ('plaud-mcp-connector', 'PsychQuant/plaud-mcp-connector', '.', '911fc85813ecd177f81f0b0b07a2d6fc124304ab', '0.8.1', 'public', 'MIT', 'overlay'),
+ ('postgresql-guide', 'PsychQuant/psychquant-claude-plugins', 'plugins/postgresql-guide', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.0', 'public', 'MIT', 'overlay'),
+ ('propositions', 'PsychQuantHsu/propositions-projects', 'plugins/propositions', '37003e9ffb506b53ef0ae8c9278c42474067ace5', '0.2.1', 'public', 'MIT', 'overlay'),
+ ('r-docs-guide', 'PsychQuant/psychquant-claude-plugins', 'plugins/r-docs-guide', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.0', 'public', 'MIT', 'overlay'),
+ ('r-shiny-debugger', 'PsychQuant/psychquant-claude-plugins', 'plugins/r-shiny-debugger', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.3.0', 'public', 'MIT', 'overlay'),
+ ('rush', 'PsychQuant/rush', 'plugin', '1f2b49385e954ce5dbeca31070182883c6cd6c71', '1.0.2', 'public', 'MIT', 'overlay'),
+ ('safari-browser', 'PsychQuant/psychquant-claude-plugins', 'plugins/safari-browser', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '2.6.0', 'public', 'MIT', 'overlay'),
+ ('skill-best-practices', 'PsychQuant/claude-code-logos', 'plugins/skill-best-practices', '0e58dd04a2accf0c827e65c7340bb6be4874c0e4', '0.1.0', 'public', 'MIT', 'overlay'),
+ ('tool-finder', 'PsychQuant/psychquant-claude-plugins', 'plugins/tool-finder', 'a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600', '1.0.0', 'public', 'MIT', 'overlay'),
+ ('truth-conditions', 'PsychQuant/truth-conditions', 'plugins/truth-conditions', 'edb4856543580a95121d5caa846b5d321bd46ed8', '0.3.0', 'public', 'UNSPECIFIED', 'overlay'))
+EXPECTED_COMPONENT_TOKENS = {'agent-cacher': ('mcp:agent-cacher',),
+ 'akashic-mcp': ('skill:akashic-bootstrap', 'skill:akashic-bootstrap-workspace', 'mcp:akashic'),
+ 'anything-downloader': ('skill:add-download-recipe', 'skill:download-from', 'skill:verify-recipes'),
+ 'archive-first': ('command:archive-files->skill:archive-files',
+                   'command:archived-lock->skill:archived-lock',
+                   'command:archived-unlock->skill:archived-unlock',
+                   'hook:PreToolUse->preflight:archive-first-preflight'),
+ 'batch-ocr': ('skill:batch-ocr', 'command:batch-ocr->skill:batch-ocr-command', 'command:batch-ocr-resume->skill:batch-ocr-resume', 'command:batch-ocr-status->skill:batch-ocr-status'),
+ 'bestasr': ('skill:bench-contribute', 'skill:context-ingest', 'skill:srt-proofread', 'skill:transcript', 'skill:transcript-record', 'mcp:bestasr'),
+ 'bestocr': ('skill:compare', 'skill:consensus', 'skill:evidence-ingest', 'skill:ocr', 'skill:ocr-to', 'mcp:bestocr'),
+ 'che-apple-dev': ('skill:apple-agreement-accept', 'skill:apple-oauth-setup', 'skill:build-deploy', 'skill:debug-crash', 'skill:device-manage'),
+ 'che-apple-mail-mcp': ('skill:bulk-operation-preview',
+                        'skill:confirmation-protocol',
+                        'skill:email-search-disambiguation',
+                        'command:archive-mail->skill:archive-mail',
+                        'command:archive-mail-migrate->skill:archive-mail-migrate',
+                        'command:archive-mail-rebuild-threads->skill:archive-mail-rebuild-threads',
+                        'command:archive-mail-repair-synthetic-ids->skill:archive-mail-repair-synthetic-ids',
+                        'command:archive-mail-view->skill:archive-mail-view',
+                        'hook:SessionStart->documented:README.md#codex-hook-limitations',
+                        'mcp:mail'),
+ 'che-apple-notes-mcp': ('skill:notes-management',
+                         'command:list-folders->skill:list-folders',
+                         'command:new-note->skill:new-note',
+                         'command:search-notes->skill:search-notes',
+                         'hook:SessionStart->documented:README.md#codex-hook-limitations',
+                         'mcp:notes'),
+ 'che-archive-lines': ('command:archive-lines->skill:archive-lines',),
+ 'che-axiom-systems': ('skill:axiom-based', 'skill:axiom-capture', 'skill:axiom-create', 'skill:axiom-validate'),
+ 'che-biblatex-mcp': ('mcp:biblatex',),
+ 'che-bot-toolkit': (),
+ 'che-creative-suite': ('skill:creative-router', 'agent:creative-agent->skill:creative-agent', 'hook:SessionStart->documented:README.md#codex-hook-limitations'),
+ 'che-dropbox-ignore': ('command:dropbox-ignore->skill:dropbox-ignore', 'hook:SessionStart->skill:dropbox-ignore'),
+ 'che-duckdb-mcp': ('skill:che-duckdb-mcp', 'hook:SessionStart->documented:README.md#codex-hook-limitations', 'mcp:duckdb'),
+ 'che-ical-mcp': ('skill:calendar-management',
+                  'skill:troubleshoot-tcc',
+                  'command:check-tcc->skill:check-tcc',
+                  'command:quick-event->skill:quick-event',
+                  'command:remind->skill:remind',
+                  'command:today->skill:today',
+                  'command:week->skill:week',
+                  'hook:PreToolUse->documented:README.md#codex-hook-limitations',
+                  'hook:SessionStart->documented:README.md#codex-hook-limitations',
+                  'mcp:ical'),
+ 'che-keychain': ('hook:SessionStart->preflight:keychain-preflight',),
+ 'che-latex-mcp': ('skill:latex-precompile', 'skill:latex-preview-chunk', 'skill:latex-validate', 'skill:latex-visual-diff', 'mcp:che-latex-mcp'),
+ 'che-pdf-mcp': ('skill:che-pdf-mcp', 'mcp:pdf'),
+ 'che-pixel-mcp': ('mcp:pixel',),
+ 'che-pptx-mcp': ('mcp:pptx',),
+ 'che-svg-mcp': ('mcp:svg',),
+ 'che-telegram-mcp': ('skill:telegram-messaging',
+                      'command:auth->skill:auth',
+                      'command:chats->skill:chats',
+                      'command:search->skill:search',
+                      'command:send->skill:send',
+                      'hook:SessionStart->documented:README.md#codex-hook-limitations',
+                      'mcp:telegram-all',
+                      'mcp:telegram-bot'),
+ 'che-things-mcp': ('command:inbox->skill:inbox',
+                    'command:projects->skill:projects',
+                    'command:quick-task->skill:quick-task',
+                    'command:today->skill:today',
+                    'command:upcoming->skill:upcoming',
+                    'hook:SessionStart->documented:README.md#codex-hook-limitations',
+                    'mcp:things'),
+ 'che-word-mcp': ('skill:che-word-mcp', 'mcp:word'),
+ 'che-xcode-mcp': ('mcp:xcode',),
+ 'che-zotero-mcp': ('skill:che-zotero-mcp',
+                    'command:add-doi->skill:add-doi',
+                    'command:cite->skill:cite',
+                    'command:recent->skill:recent',
+                    'command:search->skill:search',
+                    'hook:SessionStart->documented:README.md#codex-hook-limitations',
+                    'mcp:zotero'),
+ 'checklist-visibility': (),
+ 'claude-hot-limit': ('skill:pacing-playbook', 'hook:PreToolUse->preflight:pacing-preflight', 'hook:SessionStart->preflight:pacing-preflight', 'hook:StopFailure->preflight:pacing-preflight'),
+ 'claude-switch': ('command:current->skill:current', 'command:list->skill:list', 'command:setup->skill:setup', 'command:switch->skill:switch'),
+ 'codex-pro': ('skill:codex-adversarial-review',
+               'skill:codex-batch',
+               'skill:codex-cancel',
+               'skill:codex-config',
+               'skill:codex-rescue',
+               'skill:codex-result',
+               'skill:codex-review',
+               'skill:codex-setup',
+               'skill:codex-status'),
+ 'doc-guardian': ('skill:changelog-init',
+                  'skill:changelog-migrate',
+                  'skill:changelog-validate',
+                  'skill:doc-guardian',
+                  'hook:PostToolUse->preflight:doc-guardian-preflight',
+                  'hook:Stop->preflight:doc-guardian-preflight'),
+ 'docflow': ('skill:doc-synth',),
+ 'gifthub': ('skill:gfh-import', 'skill:gfh-status', 'hook:PostToolUse->documented:README.md#codex-hook-limitations', 'hook:SessionStart->documented:README.md#codex-hook-limitations'),
+ 'harness-devtools': ('skill:cli-deploy',
+                      'skill:cli-install',
+                      'skill:cli-new-app',
+                      'skill:cli-upgrade',
+                      'skill:mcp-clone',
+                      'skill:mcp-clone-references',
+                      'skill:mcp-debug',
+                      'skill:mcp-deploy',
+                      'skill:mcp-diagnose',
+                      'skill:mcp-install',
+                      'skill:mcp-issue',
+                      'skill:mcp-new-app',
+                      'skill:mcp-publish',
+                      'skill:mcp-sign-pipeline',
+                      'skill:mcp-sync',
+                      'skill:mcp-test',
+                      'skill:mcp-to-plugin',
+                      'skill:mcp-upgrade',
+                      'skill:plugin-create',
+                      'skill:plugin-debug',
+                      'skill:plugin-deploy',
+                      'skill:plugin-health',
+                      'skill:plugin-update',
+                      'skill:plugin-upgrade',
+                      'hook:PostToolUse->preflight:harness-preflight'),
+ 'idd-route': ('skill:idd-route-backfill', 'skill:idd-route-recommend', 'skill:idd-route-stats'),
+ 'issue-driven-dev': ('skill:idd-all',
+                      'skill:idd-all-chain',
+                      'skill:idd-ask',
+                      'skill:idd-clarify',
+                      'skill:idd-close',
+                      'skill:idd-comment',
+                      'skill:idd-config',
+                      'skill:idd-diagnose',
+                      'skill:idd-edit',
+                      'skill:idd-find',
+                      'skill:idd-implement',
+                      'skill:idd-issue',
+                      'skill:idd-list',
+                      'skill:idd-plan',
+                      'skill:idd-report',
+                      'skill:idd-update',
+                      'skill:idd-verify',
+                      'hook:SessionStart->preflight:idd-preflight'),
+ 'lean-prover': ('skill:codex-prove-assist', 'skill:grind', 'skill:status', 'agent:lean-prover->skill:lean-prover', 'hook:PostToolUse->documented:README.md#codex-hook-limitations'),
+ 'live-submission-guidelines': ('skill:add-venue', 'skill:submit-to'),
+ 'livedocs': ('skill:look-up', 'mcp:livedocs'),
+ 'macdoc': ('skill:macdoc', 'hook:SessionStart->documented:README.md#codex-hook-limitations'),
+ 'math-tools': ('skill:clarity-audit', 'skill:manuscript-audit', 'skill:proofread', 'skill:propositions'),
+ 'mic-frequency-response': ('skill:digitize-frequency-response', 'skill:digitize-polar-pattern'),
+ 'pai-lenses': (),
+ 'parallel-ai-agents': ('skill:ensemble-academic-review',
+                        'skill:ensemble-code-review',
+                        'skill:ensemble-compose',
+                        'skill:ensemble-eval',
+                        'skill:ensemble-lecture-review',
+                        'skill:ensemble-minutes-review'),
+ 'perspective-writer': ('skill:draft-learner', 'skill:perspective-writer', 'skill:perspective-writer-email', 'skill:role-calibrator', 'skill:save-feedback'),
+ 'plaud-mcp-connector': ('skill:plaud-audio',
+                         'skill:plaud-grep',
+                         'skill:plaud-index',
+                         'skill:plaud-outline',
+                         'skill:plaud-proofread',
+                         'skill:plaud-repo-audit',
+                         'skill:plaud-srt',
+                         'skill:plaud-upload',
+                         'hook:SessionStart->documented:README.md#codex-hook-limitations',
+                         'mcp:plaud'),
+ 'postgresql-guide': ('skill:postgresql-guide',),
+ 'propositions': ('skill:clarity-audit', 'skill:manuscript-audit', 'skill:proofread', 'skill:propositions'),
+ 'r-docs-guide': ('skill:cran-guide', 'skill:r-docs-guide', 'skill:shiny-guide', 'skill:tidyverse-guide'),
+ 'r-shiny-debugger': ('command:connect-cloud-logs->skill:connect-cloud-logs', 'command:shiny-adaptive-walk->skill:shiny-adaptive-walk', 'command:shiny-debug->skill:shiny-debug'),
+ 'rush': ('skill:nearby-bike', 'skill:setup-tdx', 'skill:today-rail', 'hook:SessionStart->documented:README.md#codex-hook-limitations', 'mcp:rush'),
+ 'safari-browser': ('skill:safari-browser', 'skill:safari-github-star', 'skill:safari-plaud-upload', 'hook:SessionStart->preflight:safari-preflight'),
+ 'skill-best-practices': ('skill:skill-best-practices',),
+ 'tool-finder': ('skill:which', 'skill:which-better'),
+ 'truth-conditions': ('skill:tschema-check',)}
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+SOURCE_FIELDS = set(SOURCE_PROJECTION_FIELDS)
+COMPONENT_FIELDS = {"name", "skills", "commands", "agents", "hooks", "mcpServers"}
+HOOK_TARGET_PREFIXES = ("skill:", "reference:", "preflight:", "documented:")
+
+
+def reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise AssertionError(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
+def load_contract_json(path: Path) -> dict[str, object]:
+    return json.loads(
+        path.read_text(encoding="utf-8"),
+        object_pairs_hook=reject_duplicate_json_keys,
+    )
+
+
+def flatten_component_tokens(entry: dict[str, object]) -> tuple[str, ...]:
+    tokens = [f"skill:{name}" for name in entry["skills"]]
+    tokens.extend(f"command:{name}->{target}" for name, target in entry["commands"].items())
+    tokens.extend(f"agent:{name}->{target}" for name, target in entry["agents"].items())
+    tokens.extend(f"hook:{name}->{target}" for name, target in entry["hooks"].items())
+    tokens.extend(f"mcp:{name}" for name in entry["mcpServers"])
+    return tuple(tokens)
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -219,29 +477,86 @@ class PublicAuditTest(unittest.TestCase):
         root = self.make_fixture()
         self.assertEqual([], audit_repository(root))
 
-    def test_public_source_ledger_has_exact_names(self):
-        ledger = json.loads((REPOSITORY_ROOT / "sources/plugins.json").read_text(encoding="utf-8"))
+    def test_public_source_ledger_matches_exact_contract(self):
+        ledger = load_contract_json(REPOSITORY_ROOT / "sources/plugins.json")
 
-        self.assertEqual(
-            EXPECTED_PUBLIC_SOURCE_NAMES,
-            {entry["name"] for entry in ledger["plugins"]},
-        )
-        self.assertEqual(EXPECTED_CODEX_ONLY_NAMES, set(ledger["codexOnlyNames"]))
+        self.assertEqual({"schemaVersion", "codexOnlyNames", "plugins"}, set(ledger))
+        self.assertIs(type(ledger["schemaVersion"]), int)
+        self.assertEqual(1, ledger["schemaVersion"])
+        self.assertIsInstance(ledger["codexOnlyNames"], list)
+        self.assertEqual(6, len(ledger["codexOnlyNames"]))
+        self.assertTrue(all(isinstance(name, str) for name in ledger["codexOnlyNames"]))
+        self.assertEqual(len(ledger["codexOnlyNames"]), len(set(ledger["codexOnlyNames"])))
+        self.assertEqual(sorted(ledger["codexOnlyNames"]), ledger["codexOnlyNames"])
+        self.assertEqual(list(EXPECTED_CODEX_ONLY_NAMES), ledger["codexOnlyNames"])
 
-    def test_public_component_ledger_covers_each_source_with_typed_mappings(self):
-        ledger = json.loads((REPOSITORY_ROOT / "sources/components.json").read_text(encoding="utf-8"))
+        self.assertIsInstance(ledger["plugins"], list)
+        self.assertEqual(58, len(ledger["plugins"]))
+        names = [entry["name"] for entry in ledger["plugins"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(sorted(names), names)
+        self.assertEqual(list(EXPECTED_PUBLIC_SOURCE_NAMES), names)
 
-        self.assertEqual(
-            EXPECTED_PUBLIC_SOURCE_NAMES,
-            {entry["name"] for entry in ledger["plugins"]},
-        )
         for entry in ledger["plugins"]:
-            self.assertEqual(
-                {"name", "skills", "commands", "agents", "hooks", "mcpServers"},
-                set(entry),
-            )
-            self.assertIsInstance(entry["skills"], list)
-            self.assertIsInstance(entry["commands"], dict)
-            self.assertIsInstance(entry["agents"], dict)
-            self.assertIsInstance(entry["hooks"], dict)
-            self.assertIsInstance(entry["mcpServers"], list)
+            with self.subTest(source=entry["name"]):
+                self.assertIsInstance(entry, dict)
+                self.assertEqual(SOURCE_FIELDS, set(entry))
+                for field in SOURCE_PROJECTION_FIELDS:
+                    self.assertIsInstance(entry[field], str)
+                    self.assertNotEqual("", entry[field])
+                self.assertRegex(entry["sourceRef"], r"\A[0-9a-f]{40}\Z")
+                self.assertEqual("public", entry["visibility"])
+                self.assertEqual("overlay", entry["syncMode"])
+
+        actual_projection = tuple(
+            tuple(entry[field] for field in SOURCE_PROJECTION_FIELDS)
+            for entry in ledger["plugins"]
+        )
+        self.assertEqual(EXPECTED_SOURCE_PROJECTION, actual_projection)
+
+    def test_public_component_ledger_matches_exact_contract(self):
+        ledger = load_contract_json(REPOSITORY_ROOT / "sources/components.json")
+
+        self.assertEqual({"schemaVersion", "plugins"}, set(ledger))
+        self.assertIs(type(ledger["schemaVersion"]), int)
+        self.assertEqual(1, ledger["schemaVersion"])
+        self.assertIsInstance(ledger["plugins"], list)
+        self.assertEqual(58, len(ledger["plugins"]))
+        names = [entry["name"] for entry in ledger["plugins"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(sorted(names), names)
+        self.assertEqual(list(EXPECTED_PUBLIC_SOURCE_NAMES), names)
+
+        for entry in ledger["plugins"]:
+            with self.subTest(component=entry["name"]):
+                self.assertIsInstance(entry, dict)
+                self.assertEqual(COMPONENT_FIELDS, set(entry))
+                self.assertIsInstance(entry["name"], str)
+
+                for field in ("skills", "mcpServers"):
+                    values = entry[field]
+                    self.assertIsInstance(values, list)
+                    self.assertTrue(all(isinstance(value, str) for value in values))
+                    self.assertEqual(len(values), len(set(values)))
+                    self.assertEqual(sorted(values), values)
+
+                for field in ("commands", "agents", "hooks"):
+                    mapping = entry[field]
+                    self.assertIsInstance(mapping, dict)
+                    self.assertTrue(all(isinstance(key, str) for key in mapping))
+                    self.assertTrue(all(isinstance(target, str) for target in mapping.values()))
+                    self.assertEqual(sorted(mapping), list(mapping))
+
+                for target in entry["commands"].values():
+                    self.assertTrue(target.startswith("skill:"), target)
+                for target in entry["agents"].values():
+                    self.assertTrue(target.startswith("skill:"), target)
+                for target in entry["hooks"].values():
+                    self.assertFalse(target.startswith("agent:"), target)
+                    self.assertTrue(target.startswith(HOOK_TARGET_PREFIXES), target)
+
+        actual_tokens = {
+            entry["name"]: flatten_component_tokens(entry)
+            for entry in ledger["plugins"]
+        }
+        self.assertEqual(EXPECTED_COMPONENT_TOKENS, actual_tokens)
