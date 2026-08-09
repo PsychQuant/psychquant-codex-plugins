@@ -99,3 +99,7 @@ See [CHANGELOG.md](https://github.com/PsychQuant/che-apple-notes-mcp/blob/main/C
 ## License
 
 MIT © Che Cheng
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before first use, setup, or stale-version diagnosis, run `"$PLUGIN_ROOT/hooks/check-mcp.sh"` manually. The exact replacement reference is `hooks/check-mcp.sh`; it checks the same binary locations, reports installed/latest versions, and prints setup guidance. Treat any download or permission setup as an explicit system change and obtain user authorization before performing it. Use the `notes-management` skill for Notes operations; never infer that Full Disk Access or Automation permission was granted merely because the check ran.

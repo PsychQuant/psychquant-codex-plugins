@@ -1,16 +1,6 @@
 ---
 name: changelog-validate
-description: |
-  驗證 plugin 的 CHANGELOG.md 是否符合 Keep a Changelog 1.1.0 規範，並檢查三處同步（CHANGELOG.md latest entry ↔ plugin.json description ↔ marketplace.json description）。
-  Exit codes: 0 pass / 1 missing CHANGELOG / 2 KAC violation / 3 sync drift / 4 IO error。CI 友善。
-  Use when: 發 release 前檢查格式對不對；audit 一個 marketplace 的 CHANGELOG 健康度；改完 description 後驗 sync 沒漏。
-  防止的失敗：plugin.json 跟 CHANGELOG 版本不同步（marketplace 顯示舊版）；用了非 KAC section name（### 改進、### Bug Fix 等）；忘記寫日期。
-argument-hint: "<plugin-path> [--marketplace <marketplace-json-path>] [--sync-chars N] [--quiet]"
-allowed-tools:
-  - Bash(python3:*)
-  - Bash(realpath:*)
-  - Bash(ls:*)
-  - Read
+description: "驗證 plugin 的 CHANGELOG.md 是否符合 Keep a Changelog 1.1.0 規範，並檢查三處同步（CHANGELOG.md latest entry ↔ plugin.json description ↔ marketplace.json description）。 Exit codes: 0 pass / 1 missing CHANGELOG / 2 KAC violation / 3 sync drift / 4 IO error。CI 友善。 Use when: 發 release 前檢查格式對不對；audit 一個 marketplace 的 CHANGELOG 健康度；改完 description 後驗 sync 沒漏。 防止的失敗：plugin.json 跟 CHANGELOG 版本不同步（marketplace 顯示舊版）；用了非 KAC section name（### 改進、### Bug Fix 等）；忘記寫日期。 Use when the user asks for changelog-validate or needs this workflow's documented capabilities."
 ---
 
 # /changelog-validate — 驗證 CHANGELOG
@@ -54,7 +44,7 @@ fi
 ### Step 2: Run validator
 
 ```bash
-python3 "$CLAUDE_PLUGIN_ROOT/scripts/validate-changelog.py" \
+python3 "$PLUGIN_ROOT/scripts/validate-changelog.py" \
     "$PLUGIN_PATH" \
     $MARKETPLACE_FLAG \
     --sync-chars ${ARG_SYNC_CHARS:-200} \

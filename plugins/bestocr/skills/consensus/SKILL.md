@@ -1,6 +1,6 @@
 ---
 name: consensus
-description: 多引擎共識 OCR——同一份文件逐一跑多個本機引擎,對齊後用 CCT/Dawid-Skene 式估計裁決分歧,輸出共識轉錄＋各引擎分類型 competence＋低共識複核清單。當使用者說「多個模型一起辨識」「OCR 結果互相驗證」「哪個引擎在這類內容比較準」「只想人工複核有分歧的地方」時使用。純本機,文件不離機。
+description: "多引擎共識 OCR——同一份文件逐一跑多個本機引擎,對齊後用 CCT/Dawid-Skene 式估計裁決分歧,輸出共識轉錄＋各引擎分類型 competence＋低共識複核清單。當使用者說「多個模型一起辨識」「OCR 結果互相驗證」「哪個引擎在這類內容比較準」「只想人工複核有分歧的地方」時使用。純本機,文件不離機。 Use when the user asks for consensus or needs this workflow's documented capabilities."
 ---
 
 # consensus — 多引擎共識 OCR（CCT/Dawid-Skene-lite）

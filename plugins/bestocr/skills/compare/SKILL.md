@@ -1,6 +1,6 @@
 ---
 name: compare
-description: 把本地 OCR 引擎與 cloud 參照(Claude/OpenAI/Gemini vision)在同一頁面上並排,回報 token recall(具名公式,非 ground truth)。當使用者說「這個引擎準不準」「跟 Claude 比一下 OCR 品質」「本地跟雲端差多少」時使用。需要對應的 API key env;文件會離開本機——執行前先跟使用者確認這點。
+description: "把本地 OCR 引擎與 cloud 參照(Claude/OpenAI/Gemini vision)在同一頁面上並排,回報 token recall(具名公式,非 ground truth)。當使用者說「這個引擎準不準」「跟 Claude 比一下 OCR 品質」「本地跟雲端差多少」時使用。需要對應的 API key env;文件會離開本機——執行前先跟使用者確認這點。 Use when the user asks for compare or needs this workflow's documented capabilities."
 ---
 
 # compare — 本地引擎 vs cloud 參照

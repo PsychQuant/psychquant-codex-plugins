@@ -1,19 +1,6 @@
 ---
 name: plugin-upgrade
-description: |
-  分析現有 plugin 的結構和能力，找出缺少的組件、過時的格式、
-  可以從相關專案匯入的 rules/skills/agents，然後自動補上。
-  當用戶想要「改善 plugin」、「升級 plugin」、「plugin 缺什麼」、
-  「把 X 的設定加進 plugin」、「plugin upgrade」時使用。
-argument-hint: "<plugin-name> [--source /path/to/related/project]"
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Glob
-  - Grep
-  - AskUserQuestion
+description: "分析現有 plugin 的結構和能力，找出缺少的組件、過時的格式、 可以從相關專案匯入的 rules/skills/agents，然後自動補上。 當用戶想要「改善 plugin」、「升級 plugin」、「plugin 缺什麼」、 「把 X 的設定加進 plugin」、「plugin upgrade」時使用。 Use when the user asks for plugin-upgrade or needs this workflow's documented capabilities."
 ---
 
 # Plugin Upgrade — 分析與增強現有 Plugin

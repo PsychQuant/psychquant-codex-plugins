@@ -1,12 +1,6 @@
 ---
 name: digitize-polar-pattern
-description: >
-  Digitize a microphone polar pattern (directivity) chart into CSVs of (angle_deg, level_db) —
-  one CSV per frequency — and ingest into the mic-frequency-response database. Use this skill
-  whenever the user wants to extract data from a polar plot / directivity plot / 指向性圖 /
-  極座標圖 on a mic datasheet, add polar pattern data for a microphone, or asks about the
-  "circular chart" on a spec sheet — even when they only say "把 SM58 的指向性圖也拓進來"
-  or "read the polar plot".
+description: "Digitize a microphone polar pattern (directivity) chart into CSVs of (angle_deg, level_db) — one CSV per frequency — and ingest into the mic-frequency-response database. Use this skill whenever the user wants to extract data from a polar plot / directivity plot / 指向性圖 / 極座標圖 on a mic datasheet, add polar pattern data for a microphone, or asks about the \"circular chart\" on a spec sheet — even when they only say \"把 SM58 的指向性圖也拓進來\" or \"read the polar plot\". Use when the user asks for digitize-polar-pattern or needs this workflow's documented capabilities."
 ---
 
 # Digitize Polar Pattern

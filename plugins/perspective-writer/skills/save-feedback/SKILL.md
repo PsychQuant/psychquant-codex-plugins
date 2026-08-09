@@ -1,12 +1,6 @@
 ---
 name: save-feedback
-description: >
-  Capture conversational feedback during a perspective-writer drafting session into
-  reusable rules. Trigger when user explicitly requests it (e.g. /perspective-writer:save-feedback)
-  or when they say "存 feedback" / "save what you learned" / "把這些建議記下來" mid-draft.
-  Distinct from draft-learner (which only triggers on file modification).
-argument-hint: (auto-triggered or invoked manually mid-draft)
-allowed-tools: Read, Edit, Write, Grep, Glob, TaskCreate, TaskUpdate, TaskList
+description: "Capture conversational feedback during a perspective-writer drafting session into reusable rules. Trigger when user explicitly requests it (e.g. /perspective-writer:save-feedback) or when they say \"存 feedback\" / \"save what you learned\" / \"把這些建議記下來\" mid-draft. Distinct from draft-learner (which only triggers on file modification). Use when the user asks for save-feedback or needs this workflow's documented capabilities."
 ---
 
 # Save Feedback

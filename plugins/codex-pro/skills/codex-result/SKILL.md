@@ -1,14 +1,6 @@
 ---
 name: codex-result
-description: |
-  顯示 .codex-pro/ 內特定 producer result file 的完整內容（frontmatter + body）。Read-only consumer category — 純檔案讀取、無 Codex HTTP wrapper 呼叫、無 subprocess、無 file mutation。
-  與 status（list 性質）區隔 — result 是 detail 性質、檢視單一 result 的完整 markdown 內容。三 selection mode：(a) 位置 <filename> / (b) --latest <skill> / (c) --latest 無 arg。
-  Selection 決勝權為 filename lexical order（filename ISO8601 prefix 是 producer 寫檔時 atomic 決定的時序 source of truth、不諮詢 filesystem mtime、也不諮詢 frontmatter timestamp field）。
-  Fail-fast with remediation：file 不存在 / .codex-pro/ 不存在 / --latest <skill> 零 match 皆 abort 非 0、不 silent fallback。
-  Trigger keywords: show codex result file, display codex review output, 顯示 codex 結果, 看 codex 完整輸出, codex result detail, codex-pro result, --latest
-allowed-tools:
-  - Bash
-  - Read
+description: "顯示 .codex-pro/ 內特定 producer result file 的完整內容（frontmatter + body）。Read-only consumer category — 純檔案讀取、無 Codex HTTP wrapper 呼叫、無 subprocess、無 file mutation。 與 status（list 性質）區隔 — result 是 detail 性質、檢視單一 result 的完整 markdown 內容。三 selection mode：(a) 位置 [filename] / (b) --latest [skill] / (c) --latest 無 arg。 Selection 決勝權為 filename lexical order（filename ISO8601 prefix 是 producer 寫檔時 atomic 決定的時序 source of truth、不諮詢 filesystem mtime、也不諮詢 frontmatter timestamp field）。 Fail-fast with remediation：file 不存在 / .codex-pro/ 不存在 / --latest [skill] 零 match 皆 abort 非 0、不 silent fallback。 Trigger keywords: show codex result file, display codex review output, 顯示 codex 結果, 看 codex 完整輸出, codex result detail, codex-pro result, --latest Use when the user asks for codex-result or needs this workflow's documented capabilities."
 ---
 
 # /codex-pro:codex-result — Display Specific Result File (v0.1 read-only consumer)
@@ -121,7 +113,7 @@ Display = verbatim、無過濾、無排版改變、stdout-only。
 | `.codex-pro/` 不存在 | 「`.codex-pro/` not yet created — run /codex-pro:codex-review, /codex-pro:codex-rescue, or /codex-pro:codex-adversarial-review to produce a result file first.」 |
 | `.codex-pro/` 空（無 *.md） | 同上 |
 | 位置 `<filename>` 不存在於 `.codex-pro/` | 「File not found in .codex-pro/. Run /codex-pro:codex-status to list available files.」 |
-| `--latest <skill>` 零 match | 「No <skill> result files in .codex-pro/. Run /codex-pro:codex-<skill> to produce one.」 |
+| `--latest <skill>` 零 match | 「No <skill> result files in .codex-pro/. Run the matching codex-pro producer skill to produce one.」 |
 
 **嚴禁 silent fallback**：例如 `--latest adversarial-review` 找不到時、絕不抓最近 review 假裝是 adversarial-review。所有 unresolvable case 顯式 abort + 引導 user 走正確 producer skill。
 
@@ -134,7 +126,7 @@ fi
 if [ -z "$TARGET" ] || [ ! -f "$TARGET" ]; then
   case "$SELECT_MODE" in
     positional) echo "Error: File not found in .codex-pro/. Run /codex-pro:codex-status to list available files." >&2 ;;
-    latest_skill) echo "Error: No ${LATEST_SKILL} result files in .codex-pro/. Run /codex-pro:codex-${LATEST_SKILL} to produce one." >&2 ;;
+    latest_skill) echo "Error: No ${LATEST_SKILL} result files in .codex-pro/. Run the matching codex-pro producer skill to produce one." >&2 ;;
     latest_all) echo "Error: No result files in .codex-pro/. Run any producer skill to create one." >&2 ;;
   esac
   exit 2

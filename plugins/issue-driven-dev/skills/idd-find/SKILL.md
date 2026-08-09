@@ -1,20 +1,6 @@
 ---
 name: idd-find
-description: |
-  對 open+closed 全語料做語意查找：「之前是不是處理過類似的問題？」
-  GitHub search relevance 排序 + IDD phase / PR overlay。surfacing-only（read-only）。
-  Use when: 建新 issue 前查重、找舊案考古、想引用過往結案紀錄。
-  防止的失敗：重複 diagnose 已解過的問題；忘記三個月前的同類 fix 在哪。
-argument-hint: "<free-text query> [--repo owner/repo] [--limit N]"
-allowed-tools:
-  - Bash(gh search:*)
-  - Bash(gh issue list:*)
-  - Bash(gh issue view:*)
-  - Bash(gh pr list:*)
-  - Read
-  - Grep
-  - TaskCreate
-  - TaskUpdate
+description: "對 open+closed 全語料做語意查找：「之前是不是處理過類似的問題？」 GitHub search relevance 排序 + IDD phase / PR overlay。surfacing-only（read-only）。 Use when: 建新 issue 前查重、找舊案考古、想引用過往結案紀錄。 防止的失敗：重複 diagnose 已解過的問題；忘記三個月前的同類 fix 在哪。 Use when the user asks for idd-find or needs this workflow's documented capabilities."
 ---
 
 # /idd-find — 語意查找（surfacing-only）

@@ -1,10 +1,6 @@
 ---
 name: idd-clarify
-description: |
-  Scan an existing GitHub issue body for terminology / ambiguity / missing-context gaps and annotate via surfacing-only `### Clarity Surface` block.
-  Standalone primitive — also delegated by `idd-issue` Step 4.6, gated by `idd-diagnose` Step 0.5.
-  Use when: issue 已經存在但讀起來含糊 —— 術語沒定義、指涉不明、前提缺失，想在往下走之前先把不清楚的地方標出來讓人補。
-  防止的失敗：帶著沒對齊的假設一路做到底，交付後才發現雙方講的根本不是同一件事。
+description: "Scan an existing GitHub issue body for terminology / ambiguity / missing-context gaps and annotate via surfacing-only `### Clarity Surface` block. Standalone primitive — also delegated by `idd-issue` Step 4.6, gated by `idd-diagnose` Step 0.5. Use when: issue 已經存在但讀起來含糊 —— 術語沒定義、指涉不明、前提缺失，想在往下走之前先把不清楚的地方標出來讓人補。 防止的失敗：帶著沒對齊的假設一路做到底，交付後才發現雙方講的根本不是同一件事。 Use when the user asks for idd-clarify or needs this workflow's documented capabilities."
 ---
 
 # /idd-clarify — 語意校正 surface
@@ -171,7 +167,7 @@ Step 5a (scan mode) 開始前,偵測 unattended mode。 若 unattended → 寫�
 ```bash
 # TTY check 在 harness 內恆真（#222）— 不得用。唯一可靠訊號 = state file + env var
 # （contract 見 references/unattended-contract.md）。
-. "$CLAUDE_PLUGIN_ROOT/scripts/lib/unattended-state.sh"
+. "$PLUGIN_ROOT/scripts/lib/unattended-state.sh"
 IS_UNATTENDED="false"
 if is_unattended "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"; then
   IS_UNATTENDED="true"
@@ -194,7 +190,7 @@ fi
 **Library load**:每次 invocation **fresh read**,no cache(per spec idd-clarify-skill scenario):
 
 ```bash
-LIBRARY_FILE="$CLAUDE_PLUGIN_ROOT/references/terminology-canonical.md"
+LIBRARY_FILE="$PLUGIN_ROOT/references/terminology-canonical.md"
 [ -f "$LIBRARY_FILE" ] || abort "Terminology library missing: $LIBRARY_FILE"
 LIBRARY_CONTENT=$(cat "$LIBRARY_FILE")
 ```

@@ -1,24 +1,13 @@
 ---
 name: idd-route-backfill
-description: |
-  一次性 seed routing-stats.jsonl — 從 GH 歷史 verify comments 解析 (agent, complexity, blocking findings, round_trips) 寫成過去資料。
-  Cold start 救星：新 marketplace 跑 idd-diagnose 馬上有資料推薦、不只 static heuristic。
-  Use when: 新 repo 第一次裝 idd-route；已有歷史 verify comments 但都在 GH issue 上沒寫進 stats.jsonl；想補做之前手動 verify 的記錄。
-  防止的失敗：永遠在 cold start fallback；過去手動 verify 的 30 個 outcome 都浪費掉。
-argument-hint: "<owner/repo> <repo-path> [--since 2026-04-01]"
-allowed-tools:
-  - Bash(${CLAUDE_PLUGIN_ROOT}/bin/idd-route-wrapper.sh:*)
-  - Bash(realpath:*)
-  - Bash(gh:*)
-  - Read
-  - AskUserQuestion
+description: "一次性 seed routing-stats.jsonl — 從 GH 歷史 verify comments 解析 (agent, complexity, blocking findings, round_trips) 寫成過去資料。 Cold start 救星：新 marketplace 跑 idd-diagnose 馬上有資料推薦、不只 static heuristic。 Use when: 新 repo 第一次裝 idd-route；已有歷史 verify comments 但都在 GH issue 上沒寫進 stats.jsonl；想補做之前手動 verify 的記錄。 防止的失敗：永遠在 cold start fallback；過去手動 verify 的 30 個 outcome 都浪費掉。 Use when the user asks for idd-route-backfill or needs this workflow's documented capabilities."
 ---
 
-# /idd-route:backfill — Seed routing-stats from GH history
+# /idd-route:idd-route-backfill — Seed routing-stats from GH history
 
 > **NOTE — v0.1.0 status**: `backfill` command ships in `idd-route-swift` v0.3.0 (P2 of the plan).
 > 在 binary v0.3.0 之前這個 skill 會回 "command not found"。
-> 解法：等 P2 ship 後再跑，或先靠 `/idd-route:recommend` 的 static heuristic fallback 過渡。
+> 解法：等 P2 ship 後再跑，或先靠 `/idd-route:idd-route-recommend` 的 static heuristic fallback 過渡。
 
 Thin skill — `idd-route-wrapper.sh backfill ...` 直接 forward。
 
@@ -33,7 +22,7 @@ Thin skill — `idd-route-wrapper.sh backfill ...` 直接 forward。
 ```bash
 STATS=$(realpath "$REPO_PATH")/.claude/.idd/routing-stats.jsonl
 
-${CLAUDE_PLUGIN_ROOT}/bin/idd-route-wrapper.sh backfill \
+$PLUGIN_ROOT/bin/idd-route-wrapper.sh backfill \
   --repo "$GH_REPO" \
   --stats-file "$STATS" \
   --since "${SINCE:-2026-01-01}" \
@@ -57,7 +46,7 @@ ${CLAUDE_PLUGIN_ROOT}/bin/idd-route-wrapper.sh backfill \
 - **skipped_existing**: 已在 jsonl（idempotent — 重跑不重複）
 - **skipped_unparseable**: verify comment 無法解析（過舊格式 / 手寫亂寫 / non-IDD comment）
 
-跑完建議跟 `/idd-route:stats` 確認 bucket 看起來合理。
+跑完建議跟 `/idd-route:idd-route-stats` 確認 bucket 看起來合理。
 
 ## 解析規則
 

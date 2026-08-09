@@ -1,17 +1,9 @@
 ---
 name: idd-route-stats
-description: |
-  顯示 routing-stats.jsonl 的人讀 markdown 摘要 — 兩個表格：by agent（總體）+ by (agent × complexity × scope_class) bucket。
-  Use when: 想看 Codex 跟 Claude 在你 marketplace 上的實際 track record；驗證 idd-verify / idd-close 有正確 record；偵錯為什麼推薦走某條路。
-  防止的失敗：盲目相信推薦但不知道資料長相；jsonl 太大手動 grep 困難。
-argument-hint: "<repo-path> [--decay-half-life-days 30]"
-allowed-tools:
-  - Bash(${CLAUDE_PLUGIN_ROOT}/bin/idd-route-wrapper.sh:*)
-  - Bash(realpath:*)
-  - Read
+description: "顯示 routing-stats.jsonl 的人讀 markdown 摘要 — 兩個表格：by agent（總體）+ by (agent × complexity × scope_class) bucket。 Use when: 想看 Codex 跟 Claude 在你 marketplace 上的實際 track record；驗證 idd-verify / idd-close 有正確 record；偵錯為什麼推薦走某條路。 防止的失敗：盲目相信推薦但不知道資料長相；jsonl 太大手動 grep 困難。 Use when the user asks for idd-route-stats or needs this workflow's documented capabilities."
 ---
 
-# /idd-route:stats — 看 routing 歷史
+# /idd-route:idd-route-stats — 看 routing 歷史
 
 Thin skill — `idd-route-wrapper.sh stats ...` 直接 forward。
 
@@ -25,7 +17,7 @@ Thin skill — `idd-route-wrapper.sh stats ...` 直接 forward。
 ```bash
 STATS=$(realpath "$REPO_PATH")/.claude/.idd/routing-stats.jsonl
 
-${CLAUDE_PLUGIN_ROOT}/bin/idd-route-wrapper.sh stats \
+$PLUGIN_ROOT/bin/idd-route-wrapper.sh stats \
   --stats-file "$STATS" \
   --decay-half-life-days "${DECAY:-30}"
 ```
@@ -65,7 +57,7 @@ Markdown 兩個表：
 _No data yet._ Cold start — recommendations will use static heuristic.
 ```
 
-可以跑 `/idd-route:backfill` 從 GH 歷史 seed。
+可以跑 `/idd-route:idd-route-backfill` 從 GH 歷史 seed。
 
 ## 鐵律
 

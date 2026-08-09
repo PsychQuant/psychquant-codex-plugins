@@ -1,6 +1,6 @@
 ---
 name: add-venue
-description: Use when a journal or conference is NOT yet in the live-submission-guidelines corpus and needs to be added, or when an existing record must be re-fetched because verify.py reported CHANGED. Triggers on "把 <期刊> 加進來", "add <venue> to the corpus", "這個期刊還沒收錄", "收錄 <conference>", "來源變了要更新". Fetches the venue's primary sources, asserts fetch validity, and writes a schema-valid YAML record with full provenance.
+description: "Use when a journal or conference is NOT yet in the live-submission-guidelines corpus and needs to be added, or when an existing record must be re-fetched because verify.py reported CHANGED. Triggers on \"把 [期刊] 加進來\", \"add [venue] to the corpus\", \"這個期刊還沒收錄\", \"收錄 [conference]\", \"來源變了要更新\". Fetches the venue's primary sources, asserts fetch validity, and writes a schema-valid YAML record with full provenance. Use when the user asks for add-venue or needs this workflow's documented capabilities."
 ---
 
 # add-venue
@@ -50,7 +50,7 @@ validity:
 從既有樣本複製起手最快：
 
 ```bash
-ls ${CLAUDE_PLUGIN_ROOT}/venues/*/          # apa/psychological-methods.yaml（期刊）
+ls $PLUGIN_ROOT/venues/*/          # apa/psychological-methods.yaml（期刊）
                                             # psychometric-society/imps.yaml（研討會）
 ```
 
@@ -64,8 +64,8 @@ ls ${CLAUDE_PLUGIN_ROOT}/venues/*/          # apa/psychological-methods.yaml（�
 ## Step 5 — 驗證（兩支都要跑）
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/validate.py    # schema + 5 條 lint
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/verify.py <venue-id>   # 建 hash 基準
+python3 $PLUGIN_ROOT/scripts/validate.py    # schema + 5 條 lint
+python3 $PLUGIN_ROOT/scripts/verify.py <venue-id>   # 建 hash 基準
 ```
 
 `validate.py` 的錯誤代碼：

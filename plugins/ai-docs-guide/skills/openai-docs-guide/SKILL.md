@@ -1,17 +1,6 @@
 ---
 name: openai-docs-guide
-description: |
-  Query OpenAI API documentation with accurate, up-to-date information.
-  Use this skill proactively when the conversation involves:
-  - OpenAI API usage (Responses API, Chat Completions, models, pricing)
-  - OpenAI SDK (Python, Node.js, Go, Java, C#)
-  - Function calling, structured outputs, tool use
-  - Agents SDK, Agent Builder, ChatKit
-  - Realtime API, WebRTC, WebSocket
-  - Fine-tuning, embeddings, moderation
-  - Image/video/audio generation, speech-to-text, text-to-speech
-  - OpenAI model selection (GPT-4.1, GPT-5, o3, gpt-oss)
-allowed-tools: WebFetch
+description: "Query OpenAI API documentation with accurate, up-to-date information. Use this skill proactively when the conversation involves: - OpenAI API usage (Responses API, Chat Completions, models, pricing) - OpenAI SDK (Python, Node.js, Go, Java, C#) - Function calling, structured outputs, tool use - Agents SDK, Agent Builder, ChatKit - Realtime API, WebRTC, WebSocket - Fine-tuning, embeddings, moderation - Image/video/audio generation, speech-to-text, text-to-speech - OpenAI model selection (GPT-4.1, GPT-5, o3, gpt-oss) Use when the user asks for openai-docs-guide or needs this workflow's documented capabilities."
 ---
 
 # OpenAI Docs Guide

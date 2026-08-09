@@ -1,18 +1,6 @@
 ---
 name: idd-update
-description: |
-  更新 GitHub Issue body 的 Current Status 區塊，反映最新進度。
-  保留原始記錄（Problem/Type/Expected），只更新狀態區塊。
-  由其他 idd-* skills 自動呼叫，也可手動執行。
-  支援 batch mode（v2.34.0+）：多個 #N 依序 sync（如 `#34 #36 #38`），最 idempotent 的 batch。
-  Use when: issue 狀態改變時（自動）、或手動同步現狀。
-  防止的失敗：issue body 過時，要讀完所有 comments 才知道現狀。
-argument-hint: "#issue [#issue ...] e.g. '#42' or '#34 #36 #38' (batch)"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Read
-  - Edit
+description: "更新 GitHub Issue body 的 Current Status 區塊，反映最新進度。 保留原始記錄（Problem/Type/Expected），只更新狀態區塊。 由其他 idd-* skills 自動呼叫，也可手動執行。 支援 batch mode（v2.34.0+）：多個 #N 依序 sync（如 `#34 #36 #38`），最 idempotent 的 batch。 Use when: issue 狀態改變時（自動）、或手動同步現狀。 防止的失敗：issue body 過時，要讀完所有 comments 才知道現狀。 Use when the user asks for idd-update or needs this workflow's documented capabilities."
 ---
 
 # /idd-update — 同步 Issue 現狀
@@ -291,7 +279,7 @@ Managed zone 錨在 **`## Current Status` heading**，**不是**第一個 `---`�
 # （#226）egress 經 gh-egress.sh 派送：$SCRUB_LEVEL 依 rules/privacy-scrubbing.md 解析
 # （third-party=enforce / own-public=warn / private=light），派送前先跑 LLM 隱私自審；
 # 有 @mention 時另帶 --mention-attested（rules/tagging-collaborators.md 5-step 後）。
-bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" edit $NUMBER --repo $GITHUB_REPO --body "$UPDATED_BODY" --scrub-attested "$SCRUB_LEVEL"
+bash "$PLUGIN_ROOT/scripts/gh-egress.sh" edit $NUMBER --repo $GITHUB_REPO --body "$UPDATED_BODY" --scrub-attested "$SCRUB_LEVEL"
 ```
 
 ### Step 6: Report Update

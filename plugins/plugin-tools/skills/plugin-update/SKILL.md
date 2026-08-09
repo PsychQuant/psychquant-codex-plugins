@@ -1,18 +1,6 @@
 ---
 name: plugin-update
-description: 更新 Plugin 到最新版本（marketplace.json 同步 + marketplace update + plugin update + 安裝檢查）。當修改了任何 plugin 原始碼後需要同步、或用戶提到「更新 plugin」、「同步 plugin」、「plugin 沒生效」、「reload plugins」時使用。
-argument-hint: [plugin-name]
-allowed-tools:
-  - Bash(git:*)
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(python3:*)
-  - Read
-  - Edit
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "更新 Plugin 到最新版本（marketplace.json 同步 + marketplace update + plugin update + 安裝檢查）。當修改了任何 plugin 原始碼後需要同步、或用戶提到「更新 plugin」、「同步 plugin」、「plugin 沒生效」、「reload plugins」時使用。 Use when the user asks for plugin-update or needs this workflow's documented capabilities."
 ---
 
 # Plugin Update — 同步與更新流程
@@ -48,7 +36,7 @@ TaskCreate(name="verify_and_report", description="Phase 5: claude plugin list �
 
 **若 Phase 1.5 使用者選「順便更新」**，補加一筆：
 ```
-TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /mcp-tools:mcp-deploy 或 /cli-tools:cli-upgrade")
+TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
 ```
 
 **為什麼強制**：plugin-update 有 5 個常被漏掉的環節（marketplace.json 沒更新、沒 push、cache 沒 sync、plugin 沒 update、沒重啟），task list 讓每一步都有可見證據。
@@ -134,7 +122,7 @@ for wrapper in plugins/{name}/bin/*-wrapper.sh; do
     if [ "$HAS_BINARY" = "0" ]; then
         echo "⚠️  $BINARY_NAME not in $GITHUB_REPO latest release"
         echo "   Plugin will install but wrapper auto-download will fail."
-        echo "   → cd <MCP-source-repo> && /mcp-tools:mcp-deploy"
+        echo "   → cd <MCP-source-repo> && /harness-devtools:mcp-deploy"
     fi
 done
 ```
@@ -152,7 +140,7 @@ LATEST_VERSION=$(curl -sL "https://api.github.com/repos/$GFH_REPO/releases/lates
 
 if [ "$LOCAL_VERSION" != "$LATEST_VERSION" ]; then
     echo "⚠️  $BINARY_NAME local v$LOCAL_VERSION, latest v$LATEST_VERSION"
-    echo "   → /cli-tools:cli-upgrade $BINARY_NAME"
+    echo "   → /harness-devtools:cli-upgrade $BINARY_NAME"
 fi
 ```
 
@@ -175,8 +163,8 @@ options:
 
 | 依賴類型 | 自動觸發 | 時機 |
 |---------|---------|------|
-| MCP binary | `/mcp-tools:mcp-deploy` | 在此 phase 內執行，完成後才繼續 Phase 2 |
-| CLI tool | `/cli-tools:cli-upgrade $BINARY` | 同上 |
+| MCP binary | `/harness-devtools:mcp-deploy` | 在此 phase 內執行，完成後才繼續 Phase 2 |
+| CLI tool | `/harness-devtools:cli-upgrade $BINARY` | 同上 |
 
 **狀況表**：
 
@@ -204,10 +192,10 @@ MCP_SOURCE=$(find ~/Developer -maxdepth 3 -name "Package.swift" -exec grep -l "$
 if [ -n "$MCP_SOURCE" ]; then
     cd "$MCP_SOURCE"
     # 呼叫 mcp-deploy skill（建議用 Skill tool，不是 shell）
-    echo "Invoking /mcp-tools:mcp-deploy in $MCP_SOURCE..."
+    echo "Invoking /harness-devtools:mcp-deploy in $MCP_SOURCE..."
     # Skill invocation: Skill(skill="mcp-tools:mcp-deploy")
 else
-    echo "MCP source repo not found. Please run /mcp-tools:mcp-deploy manually from the MCP repo."
+    echo "MCP source repo not found. Please run /harness-devtools:mcp-deploy manually from the MCP repo."
 fi
 ```
 

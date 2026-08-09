@@ -1,12 +1,6 @@
 ---
 name: download-from
-description: |
-  從任何影音網址下載檔案到本機 —— 查詢下載配方語料庫，命中就照配方做，沒命中就現場探測
-  出方法並收錄回去。當使用者貼出影音網址並想要本地檔案時使用，觸發語句包括「幫我下載」
-  「這個抓得到嗎」「存一下這個影片」「download this」「這個錄影可以下載嗎」，以及只貼了
-  網址而語境明顯是想要檔案的情況。已收錄 zoom.us 雲端錄影、mixwiththemasters.com、
-  goldcast.io webinar、youtube.com 字幕；未收錄的站台一樣可用（走探測階梯）。
-  不繞過 DRM 或權限控制 —— 站方沒開放的內容，本 skill 明確告知拿不到。
+description: "從任何影音網址下載檔案到本機 —— 查詢下載配方語料庫，命中就照配方做，沒命中就現場探測 出方法並收錄回去。當使用者貼出影音網址並想要本地檔案時使用，觸發語句包括「幫我下載」 「這個抓得到嗎」「存一下這個影片」「download this」「這個錄影可以下載嗎」，以及只貼了 網址而語境明顯是想要檔案的情況。已收錄 zoom.us 雲端錄影、mixwiththemasters.com、 goldcast.io webinar、youtube.com 字幕；未收錄的站台一樣可用（走探測階梯）。 不繞過 DRM 或權限控制 —— 站方沒開放的內容，本 skill 明確告知拿不到。 Use when the user asks for download-from or needs this workflow's documented capabilities."
 ---
 
 # download-from
@@ -30,7 +24,7 @@ description: |
 ## Step 1 — 比對語料庫
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/../../scripts/match.py "<url>"
+python3 $PLUGIN_ROOT/../../scripts/match.py "<url>"
 ```
 
 或直接掃：讀 `sites/*/*/record.yaml`，用 `match.url_patterns`（Python 正則）比對網址。
@@ -91,7 +85,7 @@ safari-browser snapshot -c --window N --tab-in-window M
 多數影音站只有 master playlist 需要簽章，**variant 與 segment 不需要**：
 
 ```bash
-MASTER=$(${CLAUDE_PLUGIN_ROOT}/../../lib/fetch_via_safari.sh "<分頁URL子字串>" "$MASTER_URL")
+MASTER=$($PLUGIN_ROOT/../../lib/fetch_via_safari.sh "<分頁URL子字串>" "$MASTER_URL")
 VARIANT=$(printf '%s\n' "$MASTER" | grep -m1 '^https.*1080')
 yt-dlp --hls-prefer-native -f b -o out.mp4 "$VARIANT"       # 這步不需要任何 cookie
 ```

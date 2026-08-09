@@ -1,12 +1,6 @@
 ---
 name: codex-cancel
-description: |
-  informational only — codex-pro v0.2 為 stateless single-shot model、無 background job 可 cancel。本 skill 輸出 explainer + 3 remediation lines、永不 error、永不 mutate disk、永不 signal any process。
-  與 status / result / setup 同屬 read-only consumer category — 本 skill 屬 stdout-only informational subtype。Drop-in 對應上游 codex-plugin-cc /codex:cancel、但因 codex-pro stateless model 而為 displayed limitation 而非 silent stub。
-  零 argument acceptance（任何 argument 都印 usage 但仍 exit 0、因為 cancel 永不為 error）。
-  Trigger keywords: cancel codex-pro, cancel codex run, abort codex review, 取消 codex, codex-pro cancel
-allowed-tools:
-  - Bash
+description: "informational only — codex-pro v0.2 為 stateless single-shot model、無 background job 可 cancel。本 skill 輸出 explainer + 3 remediation lines、永不 error、永不 mutate disk、永不 signal any process。 與 status / result / setup 同屬 read-only consumer category — 本 skill 屬 stdout-only informational subtype。Drop-in 對應上游 codex-plugin-cc /codex:cancel、但因 codex-pro stateless model 而為 displayed limitation 而非 silent stub。 零 argument acceptance（任何 argument 都印 usage 但仍 exit 0、因為 cancel 永不為 error）。 Trigger keywords: cancel codex-pro, cancel codex run, abort codex review, 取消 codex, codex-pro cancel Use when the user asks for codex-cancel or needs this workflow's documented capabilities."
 ---
 
 # /codex-pro:codex-cancel — Informational Only (v0.2 stateless limitation)

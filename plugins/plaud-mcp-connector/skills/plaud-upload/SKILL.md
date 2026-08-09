@@ -1,17 +1,6 @@
 ---
 name: plaud-upload
-description: |
-  Upload an audio or video file into your own Plaud library and start
-  transcription. Use when the user says "upload to Plaud", "上傳到 Plaud",
-  "transcribe this recording", "把這個音檔丟去 Plaud 轉錄", or hands over a local
-  audio/video file to be transcribed. Both halves of the official Plaud surface
-  — the MCP and the CLI — are read-only, so uploading needs something outside
-  them; this skill does it by driving Safari against web.plaud.ai, and is
-  macOS-only for that reason. It uploads and hands off — the transcript reaches
-  your machine later, when `plaud-index` fetches it into the local cache.
-  Also triggers in the languages Plaud localises for (its own hreflang list):
-  "zu Plaud hochladen", "subir a Plaud", "téléverser vers Plaud", "Plaudにアップロード", "carica su Plaud", "uploaden naar Plaud", "enviar para o Plaud", "tải lên Plaud", "อัปโหลดไปยัง Plaud", "muat naik ke Plaud", "رفع إلى بلود".
-argument-hint: "<file_path_or_glob>"
+description: "Upload an audio or video file into your own Plaud library and start transcription. Use when the user says \"upload to Plaud\", \"上傳到 Plaud\", \"transcribe this recording\", \"把這個音檔丟去 Plaud 轉錄\", or hands over a local audio/video file to be transcribed. Both halves of the official Plaud surface — the MCP and the CLI — are read-only, so uploading needs something outside them; this skill does it by driving Safari against web.plaud.ai, and is macOS-only for that reason. It uploads and hands off — the transcript reaches your machine later, when `plaud-index` fetches it into the local cache. Use when the user asks for plaud-upload or needs this workflow's documented capabilities."
 ---
 
 # Plaud Upload
@@ -140,7 +129,7 @@ opens and receives keystrokes but the file never lands — use the bundled
 fallback, which constructs a `File` inside the page and feeds the dropzone:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/plaud-upload/scripts/inject_upload.sh" "<file>"
+bash "$PLUGIN_ROOT/skills/plaud-upload/scripts/inject_upload.sh" "<file>"
 ```
 
 Limited to roughly 3 MB: the base64 payload is embedded in the injected

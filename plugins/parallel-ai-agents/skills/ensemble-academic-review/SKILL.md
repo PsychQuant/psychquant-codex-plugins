@@ -1,33 +1,6 @@
 ---
 name: ensemble-academic-review
-description: |
-  學術論文 ensemble 審閱：methodology、writing、reference verification、number-verification、devils-advocate。
-  用 che-zotero-mcp 驗證文獻真實性（抓幻覺文獻）、用 R/Python 重跑 ground-truth 抓幻覺數字，用 perspective-writer 審查寫作風格。
-  三種模式：independent（獨立單輪）、hybrid（DA 看前輪的單輪）、mix N（交替 N 輪）。
-  Use when: 碩博論文、期刊投稿、學術報告、計量／實證作業需要嚴格審閱。
-argument-hint: "FILE [--mode independent|hybrid|mix] [--rounds N] [--prior summary.md] [--focus 'topic'] [--no-numeric|--no-references]"
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Grep
-  - Glob
-  - Agent
-  - TeamCreate
-  - SendMessage
-  - TaskCreate
-  - TaskUpdate
-  - TaskList
-  - TaskGet
-  - AskUserQuestion
-  - Skill
-  - mcp__plugin_che-zotero-mcp_zotero__zotero_search
-  - mcp__plugin_che-zotero-mcp_zotero__zotero_search_by_doi
-  - mcp__plugin_che-zotero-mcp_zotero__academic_search
-  - mcp__plugin_che-zotero-mcp_zotero__academic_lookup_doi
-  - mcp__plugin_che-zotero-mcp_zotero__academic_get_references
-  - mcp__plugin_che-zotero-mcp_zotero__academic_get_citations
+description: "學術論文 ensemble 審閱：methodology、writing、reference verification、number-verification、devils-advocate。 用 che-zotero-mcp 驗證文獻真實性（抓幻覺文獻）、用 R/Python 重跑 ground-truth 抓幻覺數字，用 perspective-writer 審查寫作風格。 三種模式：independent（獨立單輪）、hybrid（DA 看前輪的單輪）、mix N（交替 N 輪）。 Use when: 碩博論文、期刊投稿、學術報告、計量／實證作業需要嚴格審閱。 Use when the user asks for ensemble-academic-review or needs this workflow's documented capabilities."
 ---
 
 # /ensemble-academic-review — 學術論文 Ensemble 審閱
@@ -188,8 +161,8 @@ TaskCreate: "Final: merge all rounds"
 
 每一輪這樣呼叫：
 
-1. 解析 harness 絕對路徑 `${CLAUDE_PLUGIN_ROOT}/workflows/ensemble-workflow.js`；wrapper 絕對路徑 `${CLAUDE_PLUGIN_ROOT}/bin/codex-call`。並依 [`references/codex-governance.md`](../../references/codex-governance.md) 解析 `CODEX_MODEL`/`CODEX_EFFORT`（#23，codex-pro 契約；缺席 fail-fast）。
-2. **蒐集 lens 層 ②③**（#29）：`python3 "${CLAUDE_PLUGIN_ROOT}/bin/pai-collect-lens-layers" academic` → `lenses` **原樣**（含 `override` 欄）進 `args.customLenses`；`layers` / `warnings` 留給 Phase 4 的 provenance 行。完整契約見 [`references/lens-layers.md`](../../references/lens-layers.md)。⚠️ **`profile` 維持 `"academic"`，不可改成 `"custom"`**。多輪模式**每一輪都重新蒐集**（使用者可能在輪次之間改了 `~/.claude/pai-lenses/`）。
+1. 解析 harness 絕對路徑 `$PLUGIN_ROOT/workflows/ensemble-workflow.js`；wrapper 絕對路徑 `$PLUGIN_ROOT/bin/codex-call`。並依 [`references/codex-governance.md`](../../references/codex-governance.md) 解析 `CODEX_MODEL`/`CODEX_EFFORT`（#23，codex-pro 契約；缺席 fail-fast）。
+2. **蒐集 lens 層 ②③**（#29）：`python3 "$PLUGIN_ROOT/bin/pai-collect-lens-layers" academic` → `lenses` **原樣**（含 `override` 欄）進 `args.customLenses`；`layers` / `warnings` 留給 Phase 4 的 provenance 行。完整契約見 [`references/lens-layers.md`](../../references/lens-layers.md)。⚠️ **`profile` 維持 `"academic"`，不可改成 `"custom"`**。多輪模式**每一輪都重新蒐集**（使用者可能在輪次之間改了 `~/.claude/pai-lenses/`）。
 3. 解析 dispatch model（#20）：`PAI_AGENT_MODEL` 未設 → `opus`；設了但不在 `sonnet|opus|haiku|fable` → **abort with usage error**（fail-loud，不靜默換模型；engine 對顯式非法值亦會於派發前 throw 作第二層）。解析值經 `args.agentModel` 傳入。接著呼叫 `Workflow` tool，傳 `scriptPath` + `args`：
 
    ```json
@@ -200,7 +173,7 @@ TaskCreate: "Final: merge all rounds"
      "customLenses": "<pai-collect-lens-layers 的 lenses（層 ②③）；無則省略>",
      "contextBlock": "<全文/文獻列表/ground-truth artifact 清單/focus>",
      "codexEnabled": true,
-     "codexCallPath": "${CLAUDE_PLUGIN_ROOT}/bin/codex-call",
+     "codexCallPath": "$PLUGIN_ROOT/bin/codex-call",
      "codexModel": "<依 references/codex-governance.md 解析（codex-pro 契約；#23）>",
      "codexEffort": "<同上>",
      "replicas": 1,
@@ -579,12 +552,12 @@ loop:
     action = ( jq -nc --argjson r "$N" --argjson m "$max_rounds" --arg v "$verdict" \
                        --arg co "$converge_on" --arg f "$current_focus" --argjson h "$focus_history" \
                        '{round:$r,maxRounds:$m,verdict:$v,convergeOn:$co,currentFocus:$f,focusHistory:$h}' \
-               | node "${CLAUDE_PLUGIN_ROOT}/bin/pai-iterate-decide" )
+               | node "$PLUGIN_ROOT/bin/pai-iterate-decide" )
 
     # 4. 套 HIGH fix（若 action.applyFixes）+ checkpoint commit（pai-iter-commit 空輪自動跳過、不留空 commit）
     if action.applyFixes:
         apply_fixes(parse_findings(review-round-{N}.md, severity='HIGH'))   # ← 唯一非確定性步驟（Edit）
-        "${CLAUDE_PLUGIN_ROOT}/bin/pai-iter-commit" {N}
+        "$PLUGIN_ROOT/bin/pai-iter-commit" {N}
 
     # 5. 追加歷史（供下一輪 rotation 判定）
     focus_history += [ {focus: current_focus, verdict: verdict} ]
@@ -617,7 +590,7 @@ Choose conservatively. If unsure, NEEDS_ITER_{N}.
 Skill 用 `bin/pai-parse-verdict` 從 Codex output 抓 tag（bash + grep，version-pinned、bats 覆蓋的單一真相源）：
 
 ```bash
-verdict="$("${CLAUDE_PLUGIN_ROOT}/bin/pai-parse-verdict" review-round-{N}.md)" || verdict=""   # 查無 tag → 空 → 視為未收斂
+verdict="$("$PLUGIN_ROOT/bin/pai-parse-verdict" review-round-{N}.md)" || verdict=""   # 查無 tag → 空 → 視為未收斂
 ```
 
 **取最後一個** `<verdict>TAG</verdict>` match（TAG ∈ `[A-Z_0-9]+`）—— verdict 在 review 最末，前面可能 echo 到 instruction 範例標籤（`<verdict>CONVERGED</verdict>` 字面寫在輸出格式說明裡），first-match 會誤抓成**假收斂**而提前 halt。查無 tag → 非零退出 → caller 視為「未收斂、繼續迭代」（保守，對齊 "If unsure, NEEDS_ITER"）。結構化 tag 對 phrasing 變異 robust（不靠語意近義詞）。**改解析改 `bin/pai-parse-verdict` + `test/pai-parse-verdict.bats`，不要 inline 重寫 regex。**

@@ -1,14 +1,6 @@
 ---
 name: device-manage
-description: |
-  List, manage, and interact with connected Apple devices (iPad, iPhone, Mac).
-  Use when user asks "what devices are connected", "list devices",
-  "launch app on iPad", "kill app on device", "reset permissions",
-  or needs to manage TCC permissions for Screen Recording/Accessibility.
-allowed-tools:
-  - Bash
-  - Read
-  - AskUserQuestion
+description: "List, manage, and interact with connected Apple devices (iPad, iPhone, Mac). Use when user asks \"what devices are connected\", \"list devices\", \"launch app on iPad\", \"kill app on device\", \"reset permissions\", or needs to manage TCC permissions for Screen Recording/Accessibility. Use when the user asks for device-manage or needs this workflow's documented capabilities."
 ---
 
 # Device Management

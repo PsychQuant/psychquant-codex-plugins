@@ -1,14 +1,6 @@
 ---
 name: plaud-repo-audit
-description: |
-  Audit THIS repo against Plaud's official CLI and MCP — re-measure the official
-  surface, compare it to what `docs/official-surface.md` records, and report what
-  changed and what it means for this plugin. Not an audit of your recordings. Use when
-  the official packages have been updated, before relying on the surface doc for
-  a design decision, when something that used to work stops working, or on a
-  periodic check: "audit the official surface", "did Plaud change anything",
-  "re-measure the CLI", "官方有沒有改", "重測 Plaud 介面", "surface 文件還準嗎".
-  Run it before trusting the doc, not after being surprised by it.
+description: "Audit THIS repo against Plaud's official CLI and MCP — re-measure the official surface, compare it to what `docs/official-surface.md` records, and report what changed and what it means for this plugin. Not an audit of your recordings. Use when the official packages have been updated, before relying on the surface doc for a design decision, when something that used to work stops working, or on a periodic check: \"audit the official surface\", \"did Plaud change anything\", \"re-measure the CLI\", \"官方有沒有改\", \"重測 Plaud 介面\", \"surface 文件還準嗎\". Run it before trusting the doc, not after being surprised by it. Use when the user asks for plaud-repo-audit or needs this workflow's documented capabilities."
 ---
 
 # Plaud Repo Audit — re-measure, don't re-assume

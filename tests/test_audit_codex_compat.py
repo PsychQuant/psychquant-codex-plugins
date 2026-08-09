@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -354,6 +355,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_FIELDS = set(SOURCE_PROJECTION_FIELDS)
 COMPONENT_FIELDS = {"name", "skills", "commands", "agents", "hooks", "mcpServers"}
 HOOK_TARGET_PREFIXES = ("skill:", "reference:", "preflight:", "documented:")
+TARGET_PREFIXES = ("skill:", "reference:", "mcp:", "preflight:", "documented:")
 
 
 def reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -379,6 +381,114 @@ def flatten_component_tokens(entry: dict[str, object]) -> tuple[str, ...]:
     tokens.extend(f"hook:{name}->{target}" for name, target in entry["hooks"].items())
     tokens.extend(f"mcp:{name}" for name in entry["mcpServers"])
     return tuple(tokens)
+
+
+def markdown_heading_anchors(markdown: str) -> set[str]:
+    anchors: set[str] = set()
+    counts: dict[str, int] = {}
+    for line in markdown.splitlines():
+        match = re.match(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
+        if not match:
+            continue
+        heading = re.sub(r"<[^>]+>", "", match.group(1)).strip().lower()
+        heading = re.sub(r"[`*_~]", "", heading)
+        anchor = re.sub(r"[^\w\- ]", "", heading, flags=re.UNICODE)
+        anchor = re.sub(r"\s+", "-", anchor)
+        duplicate_index = counts.get(anchor, 0)
+        counts[anchor] = duplicate_index + 1
+        anchors.add(anchor if duplicate_index == 0 else f"{anchor}-{duplicate_index}")
+    return anchors
+
+
+def parse_skill(path: Path) -> tuple[dict[str, object], str]:
+    text = path.read_text(encoding="utf-8")
+    match = re.match(r"\A---\s*\n(.*?)\n---\s*\n?(.*)\Z", text, flags=re.DOTALL)
+    if not match:
+        return {}, ""
+
+    metadata: dict[str, object] = {}
+    for line in match.group(1).splitlines():
+        if not line.strip() or line.startswith((" ", "\t")) or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        metadata[key.strip()] = value.strip().strip('"\'')
+    return metadata, match.group(2).strip()
+
+
+def component_target_errors(root: Path, ledger: dict[str, object]) -> list[str]:
+    errors: list[str] = []
+    for entry in ledger["plugins"]:
+        plugin_name = entry["name"]
+        plugin_root = root / "plugins" / plugin_name
+        targets: list[tuple[str, str]] = []
+        targets.extend((f"skill:{name}", "skill") for name in entry["skills"])
+        targets.extend((target, "command") for target in entry["commands"].values())
+        targets.extend((target, "agent") for target in entry["agents"].values())
+        targets.extend((target, "hook") for target in entry["hooks"].values())
+        targets.extend((f"mcp:{name}", "mcp") for name in entry["mcpServers"])
+
+        for target, source_kind in targets:
+            if not target.startswith(TARGET_PREFIXES):
+                errors.append(f"{plugin_name} {source_kind} has unsupported target: {target}")
+                continue
+
+            prefix, value = target.split(":", 1)
+            if not value:
+                errors.append(f"{plugin_name} {source_kind} has empty target: {target}")
+                continue
+
+            if prefix in {"skill", "preflight"}:
+                skill_path = plugin_root / "skills" / value / "SKILL.md"
+                if not skill_path.is_file():
+                    errors.append(f"{plugin_name} missing {prefix} target: {value}")
+                    continue
+                metadata, body = parse_skill(skill_path)
+                if set(metadata) != {"name", "description"}:
+                    errors.append(f"{plugin_name} invalid {prefix} frontmatter: {value}")
+                if metadata.get("name") != value:
+                    errors.append(f"{plugin_name} mismatched {prefix} name: {value}")
+                if not metadata.get("description") or not body:
+                    errors.append(f"{plugin_name} empty {prefix} target: {value}")
+            elif prefix == "reference":
+                reference_path = plugin_root / value
+                if not reference_path.is_file():
+                    errors.append(f"{plugin_name} missing reference target: {value}")
+            elif prefix == "mcp":
+                mcp_path = plugin_root / ".mcp.json"
+                if not mcp_path.is_file():
+                    errors.append(f"{plugin_name} missing MCP file for target: {value}")
+                    continue
+                mcp_config = load_contract_json(mcp_path)
+                if value not in mcp_config.get("mcpServers", {}):
+                    errors.append(f"{plugin_name} missing MCP server target: {value}")
+            elif prefix == "documented":
+                document, separator, anchor = value.partition("#")
+                document_path = plugin_root / document
+                if not separator or not anchor or not document_path.is_file():
+                    errors.append(f"{plugin_name} missing documented target: {value}")
+                    continue
+                anchors = markdown_heading_anchors(document_path.read_text(encoding="utf-8"))
+                if anchor not in anchors:
+                    errors.append(f"{plugin_name} missing documented anchor: {value}")
+
+        skills_root = plugin_root / "skills"
+        if not skills_root.is_dir():
+            continue
+        canonical_by_name: dict[str, list[Path]] = {}
+        for skill_path in skills_root.rglob("SKILL.md"):
+            relative = skill_path.relative_to(skills_root)
+            if len(relative.parts) != 2:
+                errors.append(f"{plugin_name} nested skill: {relative.as_posix()}")
+            metadata, _ = parse_skill(skill_path)
+            skill_name = metadata.get("name")
+            if isinstance(skill_name, str) and skill_name:
+                canonical_by_name.setdefault(skill_name, []).append(relative)
+        for skill_name, paths in canonical_by_name.items():
+            if len(paths) > 1:
+                locations = ", ".join(path.as_posix() for path in paths)
+                errors.append(f"{plugin_name} duplicate skill {skill_name}: {locations}")
+
+    return sorted(errors)
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -652,3 +762,82 @@ class PublicAuditTest(unittest.TestCase):
             for entry in ledger["plugins"]
         }
         self.assertEqual(EXPECTED_COMPONENT_TOKENS, actual_tokens)
+
+    def test_every_public_component_mapping_resolves_to_a_real_target(self):
+        ledger = load_contract_json(REPOSITORY_ROOT / "sources/components.json")
+        self.assertEqual([], component_target_errors(REPOSITORY_ROOT, ledger))
+
+    def test_component_target_check_rejects_missing_or_cross_plugin_skill(self):
+        root = Path(self.temp.name)
+        ledger = {
+            "schemaVersion": 1,
+            "plugins": [
+                {
+                    "name": "alpha",
+                    "skills": ["shared"],
+                    "commands": {},
+                    "agents": {},
+                    "hooks": {},
+                    "mcpServers": [],
+                }
+            ],
+        }
+        skill = root / "plugins/beta/skills/shared/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text(
+            "---\nname: shared\ndescription: Use when testing shared behavior.\n---\n\n# Shared\n",
+            encoding="utf-8",
+        )
+
+        self.assertIn("alpha missing skill target: shared", component_target_errors(root, ledger))
+
+    def test_component_target_check_rejects_bad_documented_anchor(self):
+        root = Path(self.temp.name)
+        ledger = {
+            "schemaVersion": 1,
+            "plugins": [
+                {
+                    "name": "alpha",
+                    "skills": [],
+                    "commands": {},
+                    "agents": {},
+                    "hooks": {"SessionStart": "documented:README.md#missing-anchor"},
+                    "mcpServers": [],
+                }
+            ],
+        }
+        readme = root / "plugins/alpha/README.md"
+        readme.parent.mkdir(parents=True)
+        readme.write_text("# Alpha\n\n## Actual anchor\n", encoding="utf-8")
+
+        self.assertIn(
+            "alpha missing documented anchor: README.md#missing-anchor",
+            component_target_errors(root, ledger),
+        )
+
+    def test_component_target_check_rejects_nested_and_duplicate_skills(self):
+        root = Path(self.temp.name)
+        ledger = {
+            "schemaVersion": 1,
+            "plugins": [
+                {
+                    "name": "alpha",
+                    "skills": ["shared"],
+                    "commands": {},
+                    "agents": {},
+                    "hooks": {},
+                    "mcpServers": [],
+                }
+            ],
+        }
+        for relative in ("shared/SKILL.md", "wrapper/shared-copy/SKILL.md"):
+            skill = root / "plugins/alpha/skills" / relative
+            skill.parent.mkdir(parents=True)
+            skill.write_text(
+                "---\nname: shared\ndescription: Use when testing shared behavior.\n---\n\n# Shared\n",
+                encoding="utf-8",
+            )
+
+        errors = component_target_errors(root, ledger)
+        self.assertTrue(any("alpha nested skill:" in error for error in errors), errors)
+        self.assertTrue(any("alpha duplicate skill shared:" in error for error in errors), errors)

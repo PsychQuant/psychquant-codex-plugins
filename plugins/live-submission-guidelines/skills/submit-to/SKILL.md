@@ -1,6 +1,6 @@
 ---
 name: submit-to
-description: Use when the user is submitting to, choosing between, or preparing a manuscript for an academic journal or conference — word limits, abstract rules, masked/blind review, required sections, data/code availability, reporting standards (JARS/TOP), deadlines, or formatting. Triggers on "投稿", "submit to <journal>", "這篇該投哪", "字數上限", "截稿日", "abstract word limit", "does <venue> require preregistration", "check my draft against <venue>", or any named venue (Psychological Methods, IMPS, …). Reads a timestamped primary-source corpus instead of model memory, and forces live re-verification before an actual submission. NOTE despite the name this skill NEVER performs the submission itself — it prepares and checks, then stops before the portal.
+description: "Use when the user is submitting to, choosing between, or preparing a manuscript for an academic journal or conference — word limits, abstract rules, masked/blind review, required sections, data/code availability, reporting standards (JARS/TOP), deadlines, or formatting. Triggers on \"投稿\", \"submit to [journal]\", \"這篇該投哪\", \"字數上限\", \"截稿日\", \"abstract word limit\", \"does [venue] require preregistration\", \"check my draft against [venue]\", or any named venue (Psychological Methods, IMPS, …). Reads a timestamped primary-source corpus instead of model memory, and forces live re-verification before an actual submission. NOTE despite the name this skill NEVER performs the submission itself — it prepares and checks, then stops before the portal. Use when the user asks for submit-to or needs this workflow's documented capabilities."
 ---
 
 # submit-to
@@ -9,7 +9,7 @@ description: Use when the user is submitting to, choosing between, or preparing 
 
 投稿須知**不要憑記憶回答**。模型記憶對期刊規定特別不可靠：規定會改、各刊差異細碎，而錯誤的代價不對稱——照著錯的字數上限寫完一整篇稿，是不可逆的浪費。
 
-本 skill 讀 `${CLAUDE_PLUGIN_ROOT}/venues/**/*.yaml`，每筆記錄都帶 provenance（來源 URL、擷取日、最後驗證日、內容 hash）。
+本 skill 讀 `$PLUGIN_ROOT/venues/**/*.yaml`，每筆記錄都帶 provenance（來源 URL、擷取日、最後驗證日、內容 hash）。
 
 ## Step 0 — 判斷情境，決定嚴格度
 
@@ -25,15 +25,15 @@ description: Use when the user is submitting to, choosing between, or preparing 
 ## Step 1 — 找到 venue 記錄
 
 ```bash
-ls ${CLAUDE_PLUGIN_ROOT}/venues/*/          # 列出已收錄的場次
-grep -ril "<關鍵字>" ${CLAUDE_PLUGIN_ROOT}/venues/
+ls $PLUGIN_ROOT/venues/*/          # 列出已收錄的場次
+grep -ril "<關鍵字>" $PLUGIN_ROOT/venues/
 ```
 
 **找不到就明說找不到**，不要用記憶補。此時走 `add-venue` skill 現場建一筆（那個 skill 會抓一手來源），或直接告訴使用者這個場次尚未收錄。
 
 ## Step 2 — 讀取並回答
 
-記錄的結構（完整規格見 `${CLAUDE_PLUGIN_ROOT}/schema/venue.schema.json`）：
+記錄的結構（完整規格見 `$PLUGIN_ROOT/schema/venue.schema.json`）：
 
 - `requirements` — **慢**（數年不變）：篇幅、摘要、格式、必要段落、審查方式、資料/程式碼政策、外部標準
 - `cycle` — **快**（每年翻新）：截稿日、地點、報名窗口。期刊多為 `applies_to: null`，研討會的重心在這裡
@@ -57,7 +57,7 @@ grep -ril "<關鍵字>" ${CLAUDE_PLUGIN_ROOT}/venues/
 ## Step 3 — 投稿前的現場驗證（嚴格路徑才做）
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/verify.py <venue-id>
+python3 $PLUGIN_ROOT/scripts/verify.py <venue-id>
 ```
 
 輸出的意義：

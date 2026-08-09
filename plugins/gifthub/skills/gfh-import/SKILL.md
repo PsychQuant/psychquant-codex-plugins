@@ -1,11 +1,6 @@
 ---
 name: gfh-import
-description: Import a Google Drive file into a GiftHub repo — move to LFS folder, create pointer, and pull. Use when user says "download recording", "import video", "把 Drive 檔案拉下來", "gfh import".
-allowed-tools:
-  - Bash
-  - Read
-  - Grep
-  - Glob
+description: "Import a Google Drive file into a GiftHub repo — move to LFS folder, create pointer, and pull. Use when user says \"download recording\", \"import video\", \"把 Drive 檔案拉下來\", \"gfh import\". Use when the user asks for gfh-import or needs this workflow's documented capabilities."
 ---
 
 # /gfh-import — Import Drive File into GiftHub

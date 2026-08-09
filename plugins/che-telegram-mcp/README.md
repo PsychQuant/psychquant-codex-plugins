@@ -288,3 +288,7 @@ Plugin version: 1.3.2 (currently pins `che-telegram-all-mcp` v0.5.0 + `che-teleg
 ## Author
 
 Created by **Che Cheng** ([@kiki830621](https://github.com/kiki830621))
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before authentication or messaging, run `"$PLUGIN_ROOT/hooks/check-mcp.sh"` manually. The exact replacement reference is `hooks/check-mcp.sh`; it checks both bundled binaries, managed-version sidecars, and the required Keychain entries while discarding secret values. Use the `auth` skill for personal-account authentication. Never paste API hashes, bot tokens, phone numbers, or 2FA passwords into the conversation or command history; missing credentials must be added through an approved secure Keychain workflow.

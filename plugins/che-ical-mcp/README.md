@@ -223,3 +223,12 @@ Plugin version: 1.14.0 (matches MCP server version)
 ## Author
 
 Created by **Che Cheng** ([@kiki830621](https://github.com/kiki830621))
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` or `PreToolUse` hooks automatically.
+
+- Before first use, setup, or version diagnosis, consult `hooks/check-mcp.sh` and run `"$PLUGIN_ROOT/hooks/check-mcp.sh"` only after authorizing its possible binary download and legacy Claude registration side effects. The `.mcp.json` file is the Codex server declaration.
+- Before creating or updating an event, pass the proposed ISO date and title through the exact safety reference: `printf '%s\n' '{"tool_input":{"start_time":"YYYY-MM-DDTHH:MM:SS","title":"TITLE"}}' | "$PLUGIN_ROOT/hooks/verify-weekday.sh"`. Compare the reported weekday with the user's words and stop for clarification on any mismatch.
+
+Use `troubleshoot-tcc` or `check-tcc` for permission problems. A successful availability check never substitutes for weekday verification.

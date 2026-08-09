@@ -1,8 +1,6 @@
 ---
 name: cli-install
-description: 從 GitHub Release 安裝 CLI 工具到 ~/bin/（下載 binary、設定權限、驗證）
-argument-hint: <owner/repo> [version]
-allowed-tools: Bash, Read, AskUserQuestion
+description: "從 GitHub Release 安裝 CLI 工具到 ~/bin/（下載 binary、設定權限、驗證） Use when the user asks for cli-install or needs this workflow's documented capabilities."
 ---
 
 # CLI Install — 從 GitHub Release 安裝

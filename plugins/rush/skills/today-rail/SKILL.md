@@ -1,8 +1,6 @@
 ---
 name: today-rail
-description: Quick rail query helper — find the next train(s) between two stations today on TRA / THSR / metros. Use when user says "下一班高鐵 / 台北到左營 / 下午回新竹的高鐵 / 今天最後一班自強號 / 還來得及搭末班車嗎" or similar O/D timetable queries. Walks NSQL discipline (parse → confirm → call) using rail_search_stations to disambiguate Chinese station names like 中山 / 忠孝 across multiple systems, then rail_find_trains for the actual schedule, optionally rail_status_train for live delay.
-allowed-tools:
-  - AskUserQuestion
+description: "Quick rail query helper — find the next train(s) between two stations today on TRA / THSR / metros. Use when user says \"下一班高鐵 / 台北到左營 / 下午回新竹的高鐵 / 今天最後一班自強號 / 還來得及搭末班車嗎\" or similar O/D timetable queries. Walks NSQL discipline (parse → confirm → call) using rail_search_stations to disambiguate Chinese station names like 中山 / 忠孝 across multiple systems, then rail_find_trains for the actual schedule, optionally rail_status_train for live delay. Use when the user asks for today-rail or needs this workflow's documented capabilities."
 ---
 
 # today-rail — quick rail query

@@ -1,14 +1,6 @@
 ---
 name: perspective-writer
-description: >
-  Entry point for authentic-voice writing — letters, emails, autobiographies, personal statements,
-  and formal documents. Establishes the genre-independent discipline (concrete referents, fabrication
-  traps, understanding the writer, simulation) and then loads the matching genre facet for the
-  conventions that genre needs. Use when the user asks to draft an email, write a letter, compose a
-  message, write an autobiography or personal statement, or any task where authentic voice matters.
-  Also trigger when the user says "help me write to...", "draft a letter to...", "write an email
-  for...", or expresses frustration with AI-generated writing feeling inauthentic. Do NOT trigger for
-  blog posts or technical documentation.
+description: "Entry point for authentic-voice writing — letters, emails, autobiographies, personal statements, and formal documents. Establishes the genre-independent discipline (concrete referents, fabrication traps, understanding the writer, simulation) and then loads the matching genre facet for the conventions that genre needs. Use when the user asks to draft an email, write a letter, compose a message, write an autobiography or personal statement, or any task where authentic voice matters. Also trigger when the user says \"help me write to...\", \"draft a letter to...\", \"write an email for...\", or expresses frustration with AI-generated writing feeling inauthentic. Do NOT trigger for blog posts or technical documentation. Use when the user asks for perspective-writer or needs this workflow's documented capabilities."
 ---
 
 # Perspective Writer
@@ -306,7 +298,7 @@ Phase 5 是你自己對草稿的檢查。這一步是**第二層、獨立視角*
 ls -d ~/.claude/plugins/cache/*/parallel-ai-agents >/dev/null 2>&1
 ```
 
-有 → 提示使用者可跑 `/parallel-ai-agents:pai-ensemble` 複核，並附上下方三軸 lens 作為 review focus。
+有 → 提示使用者可跑 `/parallel-ai-agents:ensemble-compose` 複核，並附上下方三軸 lens 作為 review focus。
 
 **偵測為真但實際不可用，一律視同偵測失敗**：目錄存在不等於 plugin 可用 —— 可能是殘留的 cache、plugin 被停用、或 command 註冊失敗。若提示後 command 不存在、或複核執行失敗，**不重試、不追問，直接走下方降級路徑照常完成 Phase 6**。這條把假陽性收進同一個出口，讓「偵測」的任何錯誤都不會演變成阻斷。
 

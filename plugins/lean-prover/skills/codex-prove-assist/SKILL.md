@@ -1,29 +1,6 @@
 ---
 name: codex-prove-assist
-description: |
-  智慧分配 Lean 4 定理證明工作給 Codex。
-  我（Claude）先分析 sorry/stub，判斷 Codex 適合做什麼，
-  只把「Codex 擅長」的部分派給他，其餘自己處理。
-  Use when: 有 sorry 或 True := trivial 需要處理、想利用 Codex 的暴力搜索能力。
-argument-hint: "FILE [--scope all|sorry|stubs] e.g. 'Ch4_Estimation.lean', 'Ch3:145', 'all --scope stubs'"
-allowed-tools:
-  - Bash(codex:*)
-  - Bash(lake:*)
-  - Bash(grep:*)
-  - Bash(sed:*)
-  - Bash(cat:*)
-  - Bash(mktemp:*)
-  - Bash(rm:*)
-  - Bash(wc:*)
-  - Bash(head:*)
-  - Bash(tail:*)
-  - Bash(git:*)
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
-  - AskUserQuestion
+description: "智慧分配 Lean 4 定理證明工作給 Codex。 我（Claude）先分析 sorry/stub，判斷 Codex 適合做什麼， 只把「Codex 擅長」的部分派給他，其餘自己處理。 Use when: 有 sorry 或 True := trivial 需要處理、想利用 Codex 的暴力搜索能力。 Use when the user asks for codex-prove-assist or needs this workflow's documented capabilities."
 ---
 
 # /codex-prove-assist — 智慧分配 Lean 4 證明工作

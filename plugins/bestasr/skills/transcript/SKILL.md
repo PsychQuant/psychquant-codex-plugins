@@ -1,6 +1,6 @@
 ---
 name: transcript
-description: 把任意來源轉成 SRT 逐字稿——貼 YouTube（或任何 yt-dlp 支援的影音站）網址、本地音／視訊檔路徑、或現成字幕檔，skill 抓下來並用 bestASR ASR 轉錄。同時是 context pipeline 的中樞：轉錄前主動偵測領域文件（建議 context-ingest）、轉錄中自動帶 context biasing（top-down／topdown 術語偏引）、轉錄後建議 srt-proofread 沿用同一份 context。沒給來源就主動問。當使用者說「幫我轉錄這個」「做逐字稿」「這個影片／音檔轉字幕」「這個 YouTube 轉逐字稿」「下載並轉錄」並附上一個來源時使用。注意：這是「下載音訊 + bestASR 自己 ASR 轉」，品質由 bestASR 模型決定；若使用者要的是「抓 YouTube 上已有的官方／自動字幕」而不是重新辨識，那是 yt-subtitle-downloader 的工作，不要用本 skill。
+description: "把任意來源轉成 SRT 逐字稿——貼 YouTube（或任何 yt-dlp 支援的影音站）網址、本地音／視訊檔路徑、或現成字幕檔，skill 抓下來並用 bestASR ASR 轉錄。同時是 context pipeline 的中樞：轉錄前主動偵測領域文件（建議 context-ingest）、轉錄中自動帶 context biasing（top-down／topdown 術語偏引）、轉錄後建議 srt-proofread 沿用同一份 context。沒給來源就主動問。當使用者說「幫我轉錄這個」「做逐字稿」「這個影片／音檔轉字幕」「這個 YouTube 轉逐字稿」「下載並轉錄」並附上一個來源時使用。注意：這是「下載音訊 + bestASR 自己 ASR 轉」，品質由 bestASR 模型決定；若使用者要的是「抓 YouTube 上已有的官方／自動字幕」而不是重新辨識，那是 yt-subtitle-downloader 的工作，不要用本 skill。 Use when the user asks for transcript or needs this workflow's documented capabilities."
 ---
 
 # transcript — 任意來源 → SRT

@@ -1,27 +1,6 @@
 ---
 name: calendar-management
-description: Guide for effective use of che-ical-mcp for macOS Calendar & Reminders management. Use when user asks about calendar events, reminders, scheduling, or time management.
-allowed-tools:
-  - mcp__che-ical-mcp__list_calendars
-  - mcp__che-ical-mcp__create_calendar
-  - mcp__che-ical-mcp__delete_calendar
-  - mcp__che-ical-mcp__list_events
-  - mcp__che-ical-mcp__create_event
-  - mcp__che-ical-mcp__update_event
-  - mcp__che-ical-mcp__delete_event
-  - mcp__che-ical-mcp__list_reminders
-  - mcp__che-ical-mcp__create_reminder
-  - mcp__che-ical-mcp__update_reminder
-  - mcp__che-ical-mcp__complete_reminder
-  - mcp__che-ical-mcp__delete_reminder
-  - mcp__che-ical-mcp__search_events
-  - mcp__che-ical-mcp__list_events_quick
-  - mcp__che-ical-mcp__create_events_batch
-  - mcp__che-ical-mcp__check_conflicts
-  - mcp__che-ical-mcp__copy_event
-  - mcp__che-ical-mcp__move_events_batch
-  - mcp__che-ical-mcp__delete_events_batch
-  - mcp__che-ical-mcp__find_duplicate_events
+description: "Guide for effective use of che-ical-mcp for macOS Calendar & Reminders management. Use when user asks about calendar events, reminders, scheduling, or time management. Use when the user asks for calendar-management or needs this workflow's documented capabilities."
 ---
 
 # macOS Calendar & Reminders Management

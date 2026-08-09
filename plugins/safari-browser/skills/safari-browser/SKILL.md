@@ -1,15 +1,6 @@
 ---
 name: safari-browser
-description: >-
-  macOS native browser automation via Safari + AppleScript. Use when the user needs to automate
-  websites that require login (Plaud, Elementor, banking, social media) — Safari preserves
-  localStorage and cookies permanently. Also use when agent-browser fails due to session/auth
-  issues, or when the user explicitly asks to use Safari. Triggers on: "login to site",
-  "automate with Safari", "use Safari", "session expired with agent-browser", "Plaud upload",
-  or any website automation where persistent auth is needed.
-allowed-tools:
-  - Bash(safari-browser:*)
-  - Bash(safari-browser *)
+description: "macOS native browser automation via Safari + AppleScript. Use when the user needs to automate websites that require login (Plaud, Elementor, banking, social media) — Safari preserves localStorage and cookies permanently. Also use when agent-browser fails due to session/auth issues, or when the user explicitly asks to use Safari. Triggers on: \"login to site\", \"automate with Safari\", \"use Safari\", \"session expired with agent-browser\", \"Plaud upload\", or any website automation where persistent auth is needed. Use when the user asks for safari-browser or needs this workflow's documented capabilities."
 ---
 
 # Safari Browser Automation

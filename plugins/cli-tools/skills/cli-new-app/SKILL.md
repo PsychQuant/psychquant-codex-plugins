@@ -1,8 +1,6 @@
 ---
 name: cli-new-app
-description: 建立新的 Swift CLI 專案骨架（Package.swift + ArgumentParser + Version.swift + .gitignore）
-argument-hint: <project-name>
-allowed-tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
+description: "建立新的 Swift CLI 專案骨架（Package.swift + ArgumentParser + Version.swift + .gitignore） Use when the user asks for cli-new-app or needs this workflow's documented capabilities."
 ---
 
 # CLI New App — 建立 Swift CLI 專案
@@ -158,5 +156,5 @@ swift build
 下一步：
 1. 加入你的 subcommands
 2. `swift build` 測試
-3. `/cli-tools:cli-deploy` 發布
+3. `/harness-devtools:cli-deploy` 發布
 ```

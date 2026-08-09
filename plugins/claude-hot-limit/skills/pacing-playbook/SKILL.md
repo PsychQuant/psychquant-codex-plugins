@@ -1,15 +1,6 @@
 ---
 name: pacing-playbook
-description: |
-  Use BEFORE launching multiple agents, fanning out subagents, running a Workflow,
-  batching parallel tasks, or designing any multi-agent / parallel orchestration.
-  Encodes the anti-burst pacing discipline that prevents triggering Anthropic's
-  acceleration-limit / short-burst throttle (429, and 529 "Server is temporarily
-  limiting requests · not your usage limit"). Trigger whenever about to fan out,
-  open several workflows, or chain agent launches back-to-back.
-allowed-tools:
-  - Read
-  - Bash
+description: "Use BEFORE launching multiple agents, fanning out subagents, running a Workflow, batching parallel tasks, or designing any multi-agent / parallel orchestration. Encodes the anti-burst pacing discipline that prevents triggering Anthropic's acceleration-limit / short-burst throttle (429, and 529 \"Server is temporarily limiting requests · not your usage limit\"). Trigger whenever about to fan out, open several workflows, or chain agent launches back-to-back. Use when the user asks for pacing-playbook or needs this workflow's documented capabilities."
 ---
 
 # Pacing Playbook — 別把 bucket 燒燙

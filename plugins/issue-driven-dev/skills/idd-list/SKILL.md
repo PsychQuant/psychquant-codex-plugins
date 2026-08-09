@@ -1,15 +1,6 @@
 ---
 name: idd-list
-description: |
-  列出 GitHub issues（預設 open），顯示每個 issue 的 IDD phase 和建議 next action。
-  按 config-protocol 解析 target repo(walk-up cascading + --target flag),支援 --state / --label / --limit filter。
-  Use when: 開工前 triage、想知道有哪些還沒處理完的 issue、回到專案看進度。
-  防止的失敗：不知道有什麼要做、重複 diagnose 已處理的 issue、漏掉卡在 verify 的 issue。
-argument-hint: "[--state open|closed|all] [--label <name>] [--limit N] [--target owner/repo] [--audit-closes]"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Read
+description: "列出 GitHub issues（預設 open），顯示每個 issue 的 IDD phase 和建議 next action。 按 config-protocol 解析 target repo(walk-up cascading + --target flag),支援 --state / --label / --limit filter。 Use when: 開工前 triage、想知道有哪些還沒處理完的 issue、回到專案看進度。 防止的失敗：不知道有什麼要做、重複 diagnose 已處理的 issue、漏掉卡在 verify 的 issue。 Use when the user asks for idd-list or needs this workflow's documented capabilities."
 ---
 
 # /idd-list — 列出 Issues

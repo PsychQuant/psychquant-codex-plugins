@@ -1,6 +1,6 @@
 ---
 name: look-up
-description: Use when answering questions about any library, framework, SDK, API, CLI tool, or cloud service — how to use it, its config, its latest version, API signatures, migration, or CLI usage. Routes the question to the highest-fidelity PRIMARY source via the LiveDocs MCP (llms.txt / package registry / repo / OpenAPI / GraphQL / CLI introspection) instead of relying on possibly-stale training data or a lossy pre-built index.
+description: "Use when answering questions about any library, framework, SDK, API, CLI tool, or cloud service — how to use it, its config, its latest version, API signatures, migration, or CLI usage. Routes the question to the highest-fidelity PRIMARY source via the LiveDocs MCP (llms.txt / package registry / repo / OpenAPI / GraphQL / CLI introspection) instead of relying on possibly-stale training data or a lossy pre-built index. Use when the user asks for look-up or needs this workflow's documented capabilities."
 ---
 
 # look-up

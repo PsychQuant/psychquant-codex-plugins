@@ -98,3 +98,7 @@ cp .build/release/CheDuckDBMCP ~/bin/
 - **原始碼**: https://github.com/PsychQuant/che-duckdb-mcp
 - **Releases**: https://github.com/PsychQuant/che-duckdb-mcp/releases
 - **Issues**: https://github.com/PsychQuant/che-duckdb-mcp/issues
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before first use or when the local server may be stale, run `"$PLUGIN_ROOT/hooks/check-duckdb.sh"` manually. The exact replacement reference is `hooks/check-duckdb.sh`; it checks the wrapper's supported binary locations, performs a bounded version probe, and reports an available update or the first-call auto-download behavior. It does not prove that a database mutation is safe; continue to apply the `che-duckdb-mcp` skill's path and query safeguards.

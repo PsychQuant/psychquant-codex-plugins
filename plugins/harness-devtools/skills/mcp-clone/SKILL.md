@@ -1,11 +1,6 @@
 ---
 name: mcp-clone
-description: |
-  Clone 一個指定的參考 MCP Server（給定 GitHub URL）到目標專案的 references/，建立 references/README.md，並自動分析該 repo 有哪些功能值得移植。
-  與鄰近 skill 的分工：已經知道要看哪個 repo 用本 skill；還不知道有哪些競品、想先搜尋再挑，用 mcp-clone-references。
-argument-hint: <github-url> [target-mcp-project]
-allowed-tools: Bash(git:*), Bash(ls:*), Bash(mkdir:*), Bash(rm:*), Bash(gh:*), Read, Write, Edit, Grep, Glob, AskUserQuestion, Task, Skill, WebFetch
-disable-model-invocation: true
+description: "Clone 一個指定的參考 MCP Server（給定 GitHub URL）到目標專案的 references/，建立 references/README.md，並自動分析該 repo 有哪些功能值得移植。 與鄰近 skill 的分工：已經知道要看哪個 repo 用本 skill；還不知道有哪些競品、想先搜尋再挑，用 mcp-clone-references。 Use when the user asks for mcp-clone or needs this workflow's documented capabilities."
 ---
 
 # MCP Clone - 參考原始碼 Clone + 升級分析
@@ -60,7 +55,7 @@ TaskCreate(name="auto_analyze", description="Phase 3: 快速掃描 ref + 比對�
 **情況 A**：`$2` 有指定 → 直接使用
 
 ```bash
-source "$CLAUDE_PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
+source "$PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
 MCP_PROJECT_DIR=$(require_mcp_project "$2") || exit 1
 ```
 
@@ -69,7 +64,7 @@ MCP_PROJECT_DIR=$(require_mcp_project "$2") || exit 1
 **情況 C**：都沒有 → 列出所有已知 umbrella 底下的 MCP 專案，讓使用者選
 
 ```bash
-source "$CLAUDE_PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
+source "$PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
 list_mcp_projects
 ```
 
@@ -283,7 +278,7 @@ Args: features
 
 ```bash
 echo "=== MCP 專案 References ==="
-source "$CLAUDE_PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
+source "$PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
 for name in $(list_mcp_projects); do
   project=$(resolve_mcp_project "$name")
   if [ -d "$project/references" ]; then

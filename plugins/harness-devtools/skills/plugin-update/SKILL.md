@@ -1,18 +1,6 @@
 ---
 name: plugin-update
-description: 更新 Plugin 到最新版本（marketplace.json 同步 + marketplace update + plugin update + 安裝檢查）。當修改了任何 plugin 原始碼後需要同步、或用戶提到「更新 plugin」、「同步 plugin」、「plugin 沒生效」、「reload plugins」時使用。
-argument-hint: [plugin-name]
-allowed-tools:
-  - Bash(git:*)
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(python3:*)
-  - Read
-  - Edit
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "更新 Plugin 到最新版本（marketplace.json 同步 + marketplace update + plugin update + 安裝檢查）。當修改了任何 plugin 原始碼後需要同步、或用戶提到「更新 plugin」、「同步 plugin」、「plugin 沒生效」、「reload plugins」時使用。 Use when the user asks for plugin-update or needs this workflow's documented capabilities."
 ---
 
 # Plugin Update — 同步與更新流程
@@ -68,7 +56,7 @@ TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼
 **路徑一律由 `scripts/resolve-marketplace.sh` 解析——不要在這裡或任何 skill 裡寫死。**
 
 ```bash
-source "${CLAUDE_PLUGIN_ROOT:?}/scripts/resolve-marketplace.sh"
+source "$PLUGIN_ROOT/scripts/resolve-marketplace.sh"
 
 # 給 plugin 名，反查它屬於哪個 marketplace
 IFS="|" read -r MP_NAME MP_ROOT <<< "$(find_plugin_marketplace "$PLUGIN_NAME")"

@@ -1,7 +1,6 @@
 ---
 name: axiom-lookup
-description: 搜尋公理化系統中的公理、定理和概念。支援跨領域全文搜尋和特定領域查詢。
-user_invocable: true
+description: "搜尋公理化系統中的公理、定理和概念。支援跨領域全文搜尋和特定領域查詢。 Use when the user asks for axiom-lookup or needs this workflow's documented capabilities."
 ---
 
 # axiom-lookup

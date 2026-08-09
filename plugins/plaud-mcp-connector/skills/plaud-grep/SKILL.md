@@ -1,17 +1,6 @@
 ---
 name: plaud-grep
-description: |
-  Search the FULL TEXT of your Plaud transcripts — the actual words spoken, not
-  just recording names. Use whenever the user asks which recording mentioned a
-  topic, person, decision or number: "哪次會議談到 X", "which meeting did we
-  discuss the budget", "找出提到 Kubernetes 的錄音", "search my transcripts for
-  X", "Plaud 全文搜尋". Runs on the transcripts `plaud-index` has already put in
-  the local cache, so it matches what was said rather than what a file is
-  called, and it needs no network. The official Plaud MCP cannot answer these —
-  its query matches recording NAMES only, over the newest 500 recordings.
-  Also triggers in the languages Plaud localises for (its own hreflang list):
-  "welche Besprechung ging es ums Budget", "¿en qué reunión hablamos del presupuesto?", "quelle réunion parlait du budget", "どの録音で予算の話をしたか", "quale riunione parlava del budget", "welke opname ging over het budget", "qual gravação falou sobre o orçamento", "cuộc họp nào nói về ngân sách", "การประชุมไหนพูดถึงงบประมาณ", "mesyuarat mana yang bincang bajet", "أي اجتماع تحدث عن الميزانية".
-argument-hint: "<search terms>"
+description: "Search the FULL TEXT of your Plaud transcripts — the actual words spoken, not just recording names. Use whenever the user asks which recording mentioned a topic, person, decision or number: \"哪次會議談到 X\", \"which meeting did we discuss the budget\", \"找出提到 Kubernetes 的錄音\", \"search my transcripts for X\", \"Plaud 全文搜尋\". Runs on the transcripts `plaud-index` has already put in the local cache, so it matches what was said rather than what a file is called, and it needs no network. The official Plaud MCP cannot answer these — its query matches recording NAMES only, over the newest 500 recordings. Also triggers in the languages Plaud localises for (its own hreflang list): \"welche Besprechung ging es ums Budget\", \"¿en qué reunión hablamos del presupuesto? Use when the user asks for plaud-grep or needs this workflow's documented capabilities."
 ---
 
 # Plaud Grep — search what was actually said
@@ -24,7 +13,7 @@ this machine: no API calls, no quota, no network.
 ### 1. Search
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" search "<pattern>"
+python3 "$PLUGIN_ROOT/scripts/cache.py" search "<pattern>"
 ```
 
 `<pattern>` is a regular expression, case-insensitive by default. Useful forms:
@@ -52,7 +41,7 @@ A grep hit is a pointer, not an answer. To see what was actually being discussed
 print the cached transcript and read around the hit:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" show "<id>"
+python3 "$PLUGIN_ROOT/scripts/cache.py" show "<id>"
 ```
 
 For the AI summary and action items of that recording, call the Plaud MCP's

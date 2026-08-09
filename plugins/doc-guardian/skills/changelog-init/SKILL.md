@@ -1,18 +1,6 @@
 ---
 name: changelog-init
-description: |
-  為單一 plugin 從 plugin.json description 反向 bootstrap CHANGELOG.md（Keep a Changelog 1.1.0 格式）。
-  Parse description 的 vX.Y.Z 段落（同時支援 colon-style `vX.Y.Z:` 和 space-style `vX.Y.Z `），按 plugin 自己的 major version 過濾掉 dep version 噪音，git log pickaxe 解析每個 version 的引入日期，分類 prose 到 Added/Changed/Deprecated/Removed/Fixed/Security 六個 KAC section。
-  另一個 mode: normalize 把既有非 KAC CHANGELOG.md（如 PsychQuant 的 em-dash 格式 `## 2.37.0 — 2026-05-02`）改寫成 KAC 標準（`## [2.37.0] - 2026-05-02`）。
-  Use when: 你想為一個沒 CHANGELOG.md 的 plugin 補一個；或想把舊格式 normalize 成 KAC 標準。
-  防止的失敗：手寫 KAC entries 太繁瑣 → 索性不寫 CHANGELOG.md；或寫了但格式偏差被 marketplace consumer 解析錯。
-argument-hint: "<init|normalize> <plugin-path> [--force] [--dry-run]"
-allowed-tools:
-  - Bash(python3:*)
-  - Bash(git:*)
-  - Bash(realpath:*)
-  - Read
-  - Write
+description: "為單一 plugin 從 plugin.json description 反向 bootstrap CHANGELOG.md（Keep a Changelog 1.1.0 格式）。 Parse description 的 vX.Y.Z 段落（同時支援 colon-style `vX.Y.Z:` 和 space-style `vX.Y.Z `），按 plugin 自己的 major version 過濾掉 dep version 噪音，git log pickaxe 解析每個 version 的引入日期，分類 prose 到 Added/Changed/Deprecated/Removed/Fixed/Security 六個 KAC section。 另一個 mode: normalize 把既有非 KAC CHANGELOG.md（如 PsychQuant 的 em-dash 格式 `## 2.37.0 — 2026-05-02`）改寫成 KAC 標準（`## [2.37.0] - 2026-05-02`）。 Use when: 你想為一個沒 CHANGELOG.md 的 plugin 補一個；或想把舊格式 normalize 成 KAC 標準。 防止的失敗：手寫 KAC entries 太繁瑣 → 索性不寫 CHANGELOG.md；或寫了但格式偏差被 marketplace consumer 解析錯。 Use when the user asks for changelog-init or needs this workflow's documented capabilities."
 ---
 
 # /changelog-init — Bootstrap CHANGELOG.md
@@ -88,7 +76,7 @@ options:
 ### Step 3: Execute
 
 ```bash
-python3 "$CLAUDE_PLUGIN_ROOT/scripts/init-changelog.py" "$MODE" "$PLUGIN_PATH" [--force]
+python3 "$PLUGIN_ROOT/scripts/init-changelog.py" "$MODE" "$PLUGIN_PATH" [--force]
 ```
 
 ### Step 4: Route next

@@ -1,6 +1,6 @@
 ---
 name: ocr-to
-description: 把 PDF/圖片 OCR 後轉成使用者指定的目標檔案格式(v1 支援 docx)——一次呼叫走完 normalize → 路由 OCR → 組裝 → 轉檔。當使用者說「把這個 PDF 轉成 Word」「掃描檔轉 docx」「OCR 完給我 Word 檔」時使用。轉檔器依內容自動選擇:有數學且 pandoc 可用時輸出 Word 原生 OMath 公式,否則走 macdoc(公式為 LaTeX 字面,會聲明)。
+description: "把 PDF/圖片 OCR 後轉成使用者指定的目標檔案格式(v1 支援 docx)——一次呼叫走完 normalize → 路由 OCR → 組裝 → 轉檔。當使用者說「把這個 PDF 轉成 Word」「掃描檔轉 docx」「OCR 完給我 Word 檔」時使用。轉檔器依內容自動選擇:有數學且 pandoc 可用時輸出 Word 原生 OMath 公式,否則走 macdoc(公式為 LaTeX 字面,會聲明)。 Use when the user asks for ocr-to or needs this workflow's documented capabilities."
 ---
 
 # ocr-to — PDF/圖片 → 目標格式檔案(v1: docx)

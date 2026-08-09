@@ -1,12 +1,6 @@
 ---
 name: digitize-frequency-response
-description: >
-  Digitize a microphone (or any audio gear) frequency-response chart into a CSV of (freq_hz,
-  level_db), and optionally ingest it into the mic-frequency-response database. Use this skill
-  whenever the user wants to add a microphone to the frequency-response database, digitize or
-  extract data from a frequency-response graph/chart/curve, convert a spec-sheet response image
-  into numbers, or build a queryable dataset from published FR images — even when they only say
-  something like "add the SM7B", "get the numbers off this response chart", or "拓一支麥克風進資料庫".
+description: "Digitize a microphone (or any audio gear) frequency-response chart into a CSV of (freq_hz, level_db), and optionally ingest it into the mic-frequency-response database. Use this skill whenever the user wants to add a microphone to the frequency-response database, digitize or extract data from a frequency-response graph/chart/curve, convert a spec-sheet response image into numbers, or build a queryable dataset from published FR images — even when they only say something like \"add the SM7B\", \"get the numbers off this response chart\", or \"拓一支麥克風進資料庫\". Use when the user asks for digitize-frequency-response or needs this workflow's documented capabilities."
 ---
 
 # Digitize Frequency Response

@@ -1,17 +1,6 @@
 ---
 name: debug-crash
-description: |
-  Debug iPad/iPhone app crashes by deploying with console capture.
-  Use when user says "app crashed", "debug crash", "why did it crash",
-  "閃退", "當掉", or after a deploy-and-test cycle where the app dies.
-  Uses xcrun devicectl --console to capture stdout/stderr including
-  Swift fatal errors, then analyzes the output.
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - Grep
-  - AskUserQuestion
+description: "Debug iPad/iPhone app crashes by deploying with console capture. Use when user says \"app crashed\", \"debug crash\", \"why did it crash\", \"閃退\", \"當掉\", or after a deploy-and-test cycle where the app dies. Uses xcrun devicectl --console to capture stdout/stderr including Swift fatal errors, then analyzes the output. Use when the user asks for debug-crash or needs this workflow's documented capabilities."
 ---
 
 # Debug Crash

@@ -1,11 +1,6 @@
 ---
 name: mcp-test
-description: |
-  MCP Server 完整功能測試：發現該 server 的所有 tool、逐一實際呼叫驗證、產出測試報告與日誌。
-  Use when: 改完 MCP server 想確認沒有 regression；發 release 前的驗收；接手別人的 MCP 想知道哪些 tool 真的能用；「測一下這個 MCP」「跑 MCP 測試」。
-  與鄰近 skill 的分工：連不上用 mcp-diagnose；單一 tool 出錯用 mcp-debug；本 skill 是全面掃描，最慢但最完整。
-argument-hint: <mcp-server-name>
-allowed-tools: Bash(claude mcp:*), Bash(grep:*), Read, Grep, Glob
+description: "MCP Server 完整功能測試：發現該 server 的所有 tool、逐一實際呼叫驗證、產出測試報告與日誌。 Use when: 改完 MCP server 想確認沒有 regression；發 release 前的驗收；接手別人的 MCP 想知道哪些 tool 真的能用；「測一下這個 MCP」「跑 MCP 測試」。 與鄰近 skill 的分工：連不上用 mcp-diagnose；單一 tool 出錯用 mcp-debug；本 skill 是全面掃描，最慢但最完整。 Use when the user asks for mcp-test or needs this workflow's documented capabilities."
 ---
 
 # MCP Test - 完整功能測試
@@ -48,7 +43,7 @@ claude mcp list 2>&1 | grep -A1 "$1"
 ### Step 2: 識別框架（簡化）
 
 ```bash
-source "$CLAUDE_PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
+source "$PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
 PROJ=$(require_mcp_project "$1") || exit 1
 grep -r "^import" "$PROJ/Sources/" 2>/dev/null | head -10
 ```
@@ -58,7 +53,7 @@ grep -r "^import" "$PROJ/Sources/" 2>/dev/null | head -10
 在專案根目錄建立 `logs/mcptools/test/` 結構：
 
 ```bash
-source "$CLAUDE_PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
+source "$PLUGIN_ROOT/scripts/resolve-mcp-project.sh"
 cd "$(require_mcp_project "$1")" || exit 1
 mkdir -p logs/mcptools/test
 ```

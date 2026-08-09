@@ -1,24 +1,6 @@
 ---
 name: ensemble-compose
-description: |
-  自由組合 ensemble 審閱：跨 profile 挑既有 reviewer lens、或自訂任意 reviewer 角色，再用 Workflow 大量 fan-out。
-  當用戶要「自己挑審閱角度」「混搭 code/academic/lecture 的 reviewer」「自訂 reviewer 角色」「compose ensemble」「自由組合 agents」時使用。
-argument-hint: "FILE_OR_DIR [--lens-file pack.csv] [--include profile.lens]... [--lens 'key: focus']... [--base profile] [--replicas N] [--max-agents N] [--codex] [--focus '...']"
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Grep
-  - Glob
-  - Agent
-  - TeamCreate
-  - SendMessage
-  - TaskCreate
-  - TaskUpdate
-  - TaskList
-  - TaskGet
-  - AskUserQuestion
+description: "自由組合 ensemble 審閱：跨 profile 挑既有 reviewer lens、或自訂任意 reviewer 角色，再用 Workflow 大量 fan-out。 當用戶要「自己挑審閱角度」「混搭 code/academic/lecture 的 reviewer」「自訂 reviewer 角色」「compose ensemble」「自由組合 agents」時使用。 Use when the user asks for ensemble-compose or needs this workflow's documented capabilities."
 ---
 
 # /ensemble-compose — 自由組合 ensemble 審閱
@@ -73,7 +55,7 @@ i18n,"檢查硬編字串、日期/數字/貨幣格式、RTL、複數規則",fals
 
 ```bash
 # 輸出 JSON array：[{"key","focus","needsSrt"?}, ...]；空 key/focus 列已跳過。
-python3 "${CLAUDE_PLUGIN_ROOT}/bin/pai-parse-lens-csv" "$LENS_FILE"
+python3 "$PLUGIN_ROOT/bin/pai-parse-lens-csv" "$LENS_FILE"
 ```
 
 把輸出 array append 進 `customLenses`（與 `--lens` 合併）。撞名時**預設 first-wins 由 harness 處理，但標了 `override` 欄的列會取代同 key 的既有 lens**（#29，見下方 § 三層 lens 疊加）。**要改 CSV 解析就改 `bin/pai-parse-lens-csv` + `test/pai-parse-lens-csv.bats`，不要在這裡重寫 inline。** 範本見 `references/example-lenses.csv`。
@@ -94,7 +76,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/bin/pai-parse-lens-csv" "$LENS_FILE"
 `--base <profile>` 帶入時，該 profile 的 lens pack 與 user 層會**自動疊上來**：
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/bin/pai-collect-lens-layers" "$BASE_PROFILE"
+python3 "$PLUGIN_ROOT/bin/pai-collect-lens-layers" "$BASE_PROFILE"
 ```
 
 輸出的 `lenses` 排在 `--lens` / `--lens-file` **之前**（使用者當下打的指令優先序最高），`layers` / `warnings` 進 Phase 3 的 provenance 行。不帶 `--base` → 跳過本步（沒有 profile 就沒有對應的 pack 檔）。完整契約見 [`references/lens-layers.md`](../../references/lens-layers.md)。
@@ -123,7 +105,7 @@ FILE_OR_DIR      — 審閱對象（缺則問使用者）
 
 ### Phase 2: 組裝 + 派發（Workflow）
 
-1. 解析 harness 絕對路徑 `${CLAUDE_PLUGIN_ROOT}/workflows/ensemble-workflow.js`；wrapper `${CLAUDE_PLUGIN_ROOT}/bin/codex-call`。
+1. 解析 harness 絕對路徑 `$PLUGIN_ROOT/workflows/ensemble-workflow.js`；wrapper `$PLUGIN_ROOT/bin/codex-call`。
 2. 把 flag 解析成 args：
    - `--base` → `profile`（預設 `"custom"`）
    - `--include code.security` → `includeLenses: ["code.security", ...]`
@@ -144,7 +126,7 @@ FILE_OR_DIR      — 審閱對象（缺則問使用者）
      "replicas": 1,
      "maxAgents": 16,
      "codexEnabled": false,
-     "codexCallPath": "${CLAUDE_PLUGIN_ROOT}/bin/codex-call",
+     "codexCallPath": "$PLUGIN_ROOT/bin/codex-call",
      "codexModel": "<--codex 生效時依 references/codex-governance.md 解析（#23）；false 時省略>",
      "codexEffort": "<同上>"
    }

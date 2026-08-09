@@ -1,42 +1,6 @@
 ---
 name: idd-all-chain
-description: |
-  Drive root issue + auto-emergent spawned issues through ONE cluster branch + ONE review PR.
-  Recursive shell over /idd-all — sub-skill spawns (sister bug / follow-up finding / tangential / sister concern) detected via spawn manifest, chain-eligible enqueued automatically.
-  Use when: root issue likely ripples (refactor with sister bugs / spec change with cross-spec impact / multi-layer feature) and you want single PR review.
-  Stops at verified — never auto-close, /idd-close per issue still required.
-  防止的失敗：root issue 修完就收工，過程中冒出來的 sister bug / follow-up 散成孤兒 issue，沒人記得要一起 review。
-argument-hint: "[#NNN ...] [--bfs] [--review] [--cwd /path/to/clone] e.g. '#28', '#A #B #C --bfs', '#28 --review' (--review opt-in re-opens Foresay confirmation loop at terminal report)"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Bash(jq:*)
-  - Bash(uuidgen:*)
-  - Bash(mkdir:*)
-  - Bash(rm:*)
-  - Bash(mv:*)
-  - Bash(cat:*)
-  - Bash(echo:*)
-  - Bash(shasum:*)
-  - Bash(sed:*)
-  - Bash(tr:*)
-  - Bash(cut:*)
-  - Bash(sort:*)
-  - Bash(seq:*)
-  - Bash(grep:*)
-  - Bash(awk:*)
-  - Bash(printf:*)
-  - Bash(date:*)
-  - Bash(head:*)
-  - Bash(tail:*)
-  - Bash(wc:*)
-  - Bash(basename:*)
-  - Bash(comm:*)
-  - Read
-  - Glob
-  - Grep
-  - AskUserQuestion
-  - Skill
+description: "Drive root issue + auto-emergent spawned issues through ONE cluster branch + ONE review PR. Recursive shell over /idd-all — sub-skill spawns (sister bug / follow-up finding / tangential / sister concern) detected via spawn manifest, chain-eligible enqueued automatically. Use when: root issue likely ripples (refactor with sister bugs / spec change with cross-spec impact / multi-layer feature) and you want single PR review. Stops at verified — never auto-close, /idd-close per issue still required. 防止的失敗：root issue 修完就收工，過程中冒出來的 sister bug / follow-up 散成孤兒 issue，沒人記得要一起 review。 Use when the user asks for idd-all-chain or needs this workflow's documented capabilities."
 ---
 
 # /idd-all-chain — Auto-Emergent Multi-Issue Solve
@@ -94,7 +58,7 @@ TaskCreate(name="report_and_stop", description="Phase 4: 印 forest tree printou
 
 ### Phase 0: Pre-flight + cluster branch setup
 
-> **Unattended signal + 依賴 gate（v2.92+ #123/#211）**：chain 模式 = `(direct-commit, unattended)`，chain shell 在建 cluster branch 前先：(1) `. "$CLAUDE_PLUGIN_ROOT/scripts/lib/unattended-state.sh" && mark_unattended "$CWD" "idd-all-chain"`（契約見 `references/unattended-contract.md`；Phase 4 report 後與所有 abort path `clear_unattended`）；(2) superpowers hard gate（`check-plugin-presence.sh claude-plugins-official superpowers || abort`）+ spectra warn（同 idd-all Step 0.35 — 缺席時 unattended chain 中途 abort 留孤兒的正是本 gate 防的）。
+> **Unattended signal + 依賴 gate（v2.92+ #123/#211）**：chain 模式 = `(direct-commit, unattended)`，chain shell 在建 cluster branch 前先：(1) `. "$PLUGIN_ROOT/scripts/lib/unattended-state.sh" && mark_unattended "$CWD" "idd-all-chain"`（契約見 `references/unattended-contract.md`；Phase 4 report 後與所有 abort path `clear_unattended`）；(2) superpowers hard gate（`check-plugin-presence.sh claude-plugins-official superpowers || abort`）+ spectra warn（同 idd-all Step 0.35 — 缺席時 unattended chain 中途 abort 留孤兒的正是本 gate 防的）。
 
 
 #### Step 0.1: Argument Parsing
@@ -176,7 +140,7 @@ Delegated to `scripts/check-diagnosis-readiness.sh` (v2.57.0+, #51) — variadic
 # Multi-root (v2.60+, #46): pass all roots in one invocation; helper aggregates.
 set -e
 
-READINESS_JSON=$(bash "$CLAUDE_PLUGIN_ROOT/scripts/check-diagnosis-readiness.sh" \
+READINESS_JSON=$(bash "$PLUGIN_ROOT/scripts/check-diagnosis-readiness.sh" \
                   "$GITHUB_REPO" "${ROOT_ISSUES_SORTED[@]}")
 
 # Parse: count not_ready entries (aggregated across all roots).

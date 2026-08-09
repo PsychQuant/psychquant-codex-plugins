@@ -1,12 +1,6 @@
 ---
 name: mcp-upgrade
-description: |
-  分析既有 MCP Server 專案並提出升級建議，四個維度：依賴套件版本、MCP protocol 版本、專案結構、可加的新功能。彙整成報告後用 AskUserQuestion 讓你挑選，**核可的項目才動手改**（編輯 Package.swift、跑 swift package update / npm update / pip install --upgrade 等）。可用 focus-area 參數聚焦單一面向。
-  依賴版本與 protocol 版本是兩件事：前者是函式庫（swift-sdk 0.12.0），後者是 spec 本身（YYYY-MM-DD），升一個不保證升另一個。protocol 版本一律現查官方文檔，不寫死在 skill 裡。
-  與鄰近 skill 的分工：想看別人怎麼實作再決定要不要抄，用 mcp-clone（已知 repo）或 mcp-clone-references（要先搜尋）；本 skill 不建新專案（用 mcp-new-app）、不發布（用 mcp-deploy）。
-argument-hint: [focus-area]
-allowed-tools: Read, Write, Edit, Bash(swift:*), Bash(git:*), Bash(npm:*), Bash(pip:*), Bash(cat:*), Bash(grep:*), Bash(file:*), Bash(lipo:*), Bash(shasum:*), Bash(ls:*), Bash(rm:*), Grep, Glob, WebFetch, AskUserQuestion
-disable-model-invocation: true
+description: "分析既有 MCP Server 專案並提出升級建議，四個維度：依賴套件版本、MCP protocol 版本、專案結構、可加的新功能。彙整成報告後用 AskUserQuestion 讓你挑選，**核可的項目才動手改**（編輯 Package.swift、跑 swift package update / npm update / pip install --upgrade 等）。可用 focus-area 參數聚焦單一面向。 依賴版本與 protocol 版本是兩件事：前者是函式庫（swift-sdk 0.12.0），後者是 spec 本身（YYYY-MM-DD），升一個不保證升另一個。protocol 版本一律現查官方文檔，不寫死在 skill 裡。 與鄰近 skill 的分工：想看別人怎麼實作再決定要不要抄，用 mcp-clone（已知 repo）或 mcp-clone-references（要先搜尋）；本 skill 不建新專案（用 mcp-new-app）、不發布（用 mcp-deploy）。 Use when the user asks for mcp-upgrade or needs this workflow's documented capabilities."
 ---
 
 # MCP Upgrade - 專案升級建議

@@ -1,14 +1,6 @@
 ---
 name: manuscript-audit
-description: >-
-  Cross-document drift audit for a math manuscript via run-audit.sh: R1 working-file path leaks (a working filepath accidentally typeset in main.tex), R2 citation/bib drift and orphans, R3 code-vs-manuscript symbol drift, R4 proposition-iso bijection. Checks consistency across main.tex + propositions/*.jsonl + analysis/*.py + refs.bib. Use after a large rewrite, before submission, or entering a new stage (submission / major revision / camera-ready) — NOT per-PR (that's a hook + CI). The cross-artifact axis — distinct from /propositions:propositions (in-file JSONL gate) and /propositions:proofread (per-prop semantic walk).
-allowed-tools:
-  - Read
-  - Write
-  - Bash
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "Cross-document drift audit for a math manuscript via run-audit.sh: R1 working-file path leaks (a working filepath accidentally typeset in main.tex), R2 citation/bib drift and orphans, R3 code-vs-manuscript symbol drift, R4 proposition-iso bijection. Checks consistency across main.tex + propositions/*.jsonl + analysis/*.py + refs.bib. Use after a large rewrite, before submission, or entering a new stage (submission / major revision / camera-ready) — NOT per-PR (that's a hook + CI). The cross-artifact axis — distinct from /propositions:propositions (in-file JSONL gate) and /propositions:proofread (per-prop semantic walk). Use when the user asks for manuscript-audit or needs this workflow's documented capabilities."
 ---
 
 # Manuscript Audit — Cross-Doc Drift Detection
@@ -19,7 +11,7 @@ Full SOP (triggers, known patterns, report contract):
 ## Resolve the bundled orchestrator
 
 ```bash
-PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(ls -d "$HOME"/.claude/plugins/cache/propositions-projects/propositions/*/ 2>/dev/null | sort -V | tail -1)}"
+: "${PLUGIN_ROOT:?PLUGIN_ROOT is required}"
 RUNNER="$PLUGIN_ROOT/scripts/run-audit.sh"
 [ -f "$RUNNER" ] || { echo "run-audit.sh not found under $PLUGIN_ROOT/scripts/"; exit 2; }
 

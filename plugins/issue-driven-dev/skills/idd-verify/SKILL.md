@@ -1,30 +1,6 @@
 ---
 name: idd-verify
-description: |
-  驗證 uncommitted/committed/PR code 是否滿足 Issue 的所有要求。
-  預設用 5 個 general-purpose Agents（Claude reviewers 互相挑戰）+ Codex CLI（gpt-5.x）平行驗證。
-  6 個獨立 AI、兩個模型家族、互相看不到對方的結果。
-  支援 cluster verify（v2.34.0+）：多個 #N 共用 1 PR 時（如 `#34 #36 #38`），report 按 issue 分區段。
-  支援 external-agent / PR mode（v2.37.0+）：`--pr <N>` 驗證外部 agent（Codex/Copilot）開的 PR，PR 是 master comment、ref'd issue 拿 pointer；`--commits N` / `--since <ref>` / `--branch <name>` 為其他輸入來源；缺 flag 時 auto-detect 本地 commits 與 open PR 並 AskUserQuestion。
-  Use when: 實作完成後、commit 之前；或外部 agent 開了 PR 要回頭驗證。
-  防止的失敗：自以為修好了，沒跑驗證；外部 agent 的 PR 沒走 IDD discipline。
-argument-hint: "#issue [#issue ...] [engine] [--loop] [--pr N] [--commits N] [--branch X] [--since REF] [--cwd /path/to/clone] e.g. '#42', '#42 --pr 123', '#42 --commits 3', '#34 #36 #38' (cluster verify), '--pr 123' (auto-discover issues), '#43 --cwd /path/to/other/repo' (cross-repo)"
-allowed-tools:
-  - Bash(codex:*)
-  - Bash(git:*)
-  - Bash(gh:*)
-  - Bash(mktemp:*)
-  - Bash(rm:*)
-  - Bash(wc:*)
-  - Bash(sed:*)
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
-  - Agent
-  - SendMessage
-  - AskUserQuestion
+description: "驗證 uncommitted/committed/PR code 是否滿足 Issue 的所有要求。 預設用 5 個 general-purpose Agents（Claude reviewers 互相挑戰）+ Codex CLI（gpt-5.x）平行驗證。 6 個獨立 AI、兩個模型家族、互相看不到對方的結果。 支援 cluster verify（v2.34.0+）：多個 #N 共用 1 PR 時（如 `#34 #36 #38`），report 按 issue 分區段。 支援 external-agent / PR mode（v2.37.0+）：`--pr [N]` 驗證外部 agent（Codex/Copilot）開的 PR，PR 是 master comment、ref'd issue 拿 pointer；`--commits N` / `--since [ref]` / `--branch [name]` 為其他輸入來源；缺 flag 時 auto-detect 本地 commits 與 open PR 並 AskUserQuestion。 Use when: 實作完成後、commit 之前；或外部 agent 開了 PR 要回頭驗證。 防止的失敗：自以為修好了，沒跑驗證；外部 agent 的 PR 沒走 IDD discipline。 Use when the user asks for idd-verify or needs this workflow's documented capabilities."
 ---
 
 # /idd-verify — 驗證實作
@@ -517,7 +493,7 @@ done
 依 [`rules/process-attachments.md`](../../rules/process-attachments.md):
 
 ```bash
-IDD_CALLER=idd-verify bash $CLAUDE_PLUGIN_ROOT/scripts/process-attachments.sh check $NUMBER
+IDD_CALLER=idd-verify bash $PLUGIN_ROOT/scripts/process-attachments.sh check $NUMBER
 ```
 
 Exit code:
@@ -863,7 +839,7 @@ sed "s|__MASTER_URL__|$MASTER_URL|g" /tmp/pointer_template.md > /tmp/pointer.md
 
 # 3. Post pointer to each ref'd issue in parallel
 for I in $REFD_ISSUES; do
-  bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $I --repo $GITHUB_REPO --body-file /tmp/pointer.md --scrub-attested "$SCRUB_LEVEL" &
+  bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $I --repo $GITHUB_REPO --body-file /tmp/pointer.md --scrub-attested "$SCRUB_LEVEL" &
 done
 wait
 ```
@@ -886,7 +862,7 @@ This issue's findings: see "#__ISSUE__" section in the linked report.
 # （#226）egress 經 gh-egress.sh 派送：$SCRUB_LEVEL 依 rules/privacy-scrubbing.md 解析
 # （third-party=enforce / own-public=warn / private=light），派送前先跑 LLM 隱私自審；
 # 有 @mention 時另帶 --mention-attested（rules/tagging-collaborators.md 5-step 後）。
-bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$MERGED_FINDINGS" --scrub-attested "$SCRUB_LEVEL"
+bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$MERGED_FINDINGS" --scrub-attested "$SCRUB_LEVEL"
 ```
 
 Cluster（≥2 issue 共用一份 verify report）：
@@ -898,14 +874,14 @@ Cluster（≥2 issue 共用一份 verify report）：
 **Helper pattern**:
 ```bash
 # 1. Post master, capture URL
-MASTER_URL=$(bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $HUB_ISSUE --repo $REPO --body-file /tmp/master.md --scrub-attested "$SCRUB_LEVEL" 2>&1 | tail -1)
+MASTER_URL=$(bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $HUB_ISSUE --repo $REPO --body-file /tmp/master.md --scrub-attested "$SCRUB_LEVEL" 2>&1 | tail -1)
 
 # 2. Compose pointer body using captured URL
 sed "s|__MASTER_URL__|$MASTER_URL|g" /tmp/pointer_template.md > /tmp/pointer.md
 
 # 3. Post pointers in parallel
 for I in $POINTER_ISSUES; do
-  bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $I --repo $REPO --body-file /tmp/pointer.md --scrub-attested "$SCRUB_LEVEL" &
+  bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $I --repo $REPO --body-file /tmp/pointer.md --scrub-attested "$SCRUB_LEVEL" &
 done
 wait
 ```
@@ -1133,7 +1109,7 @@ git diff > /tmp/codex-quick-diff.patch
 當 invocation 含 `--loop` flag,**Step 0 Bootstrap 之前**先 invoke detector:
 
 ```bash
-"$CLAUDE_PLUGIN_ROOT/scripts/check-ralph-loop.sh" || exit 1
+"$PLUGIN_ROOT/scripts/check-ralph-loop.sh" || exit 1
 ```
 
 helper 行為見 `scripts/check-ralph-loop.sh`:exit 0 if installed, exit 1 with structured message + install hint if missing。Bypass 用 `IDD_SKIP_RALPH_CHECK=1`。

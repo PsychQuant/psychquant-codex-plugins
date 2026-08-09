@@ -1,26 +1,6 @@
 ---
 name: ensemble-code-review
-description: |
-  Claude + Codex 雙 AI 獨立審閱程式碼，交叉比對找共識和盲點。
-  4 Claude teammates（architecture, correctness, security, devils-advocate）+ Codex GPT-5.5 獨立審一遍，最後合成比較表。
-  可審：檔案/目錄現狀、uncommitted diff（--diff）、分支比較（--base <ref>）、最近 N 個 commit（--commits N）、--since <ref>、PR（--pr N）。
-  Use when: 程式碼、技術文件、設計文件發布前需要嚴格審閱；或 commit / PR 前審變更。
-argument-hint: "[FILE_OR_DIR | --diff | --base <ref> | --commits <N> | --since <ref> | --pr <N>] [--focus '...'] [--replicas N] e.g. 'src/auth/', '--diff', '--base main', '--pr 123'"
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Grep
-  - Glob
-  - Agent
-  - TeamCreate
-  - SendMessage
-  - TaskCreate
-  - TaskUpdate
-  - TaskList
-  - TaskGet
-  - AskUserQuestion
+description: "Claude + Codex 雙 AI 獨立審閱程式碼，交叉比對找共識和盲點。 4 Claude teammates（architecture, correctness, security, devils-advocate）+ Codex GPT-5.5 獨立審一遍，最後合成比較表。 可審：檔案/目錄現狀、uncommitted diff（--diff）、分支比較（--base [ref]）、最近 N 個 commit（--commits N）、--since [ref]、PR（--pr N）。 Use when: 程式碼、技術文件、設計文件發布前需要嚴格審閱；或 commit / PR 前審變更。 Use when the user asks for ensemble-code-review or needs this workflow's documented capabilities."
 ---
 
 # /ensemble-review — Orchestrated Team + Codex 交叉審閱
@@ -97,7 +77,7 @@ DIFF_FILE="$(mktemp -t pai-codereview-diff.XXXXXX)"   # ⚠ skill 自管：async
 
 # diff 建構統一交給 version-pinned 的 bin/pai-build-diff —— 3 輪硬化 + bats 覆蓋的「單一真相源」。
 # 絕對路徑不賭 PATH（同 codex-call 理由）。退出碼：0=有 diff／3=無變更（良性）／其它=錯誤。
-bash "${CLAUDE_PLUGIN_ROOT}/bin/pai-build-diff" "$MODE" ${ARG:+"$ARG"} >"$DIFF_FILE"; rc=$?
+bash "$PLUGIN_ROOT/bin/pai-build-diff" "$MODE" ${ARG:+"$ARG"} >"$DIFF_FILE"; rc=$?
 case "$rc" in
   0) : ;;                                                      # 有變更 → 往下派 ensemble
   3) rm -f "$DIFF_FILE"; echo "無變更可審 → 停（不空跑 ensemble）"; exit 0 ;;
@@ -131,10 +111,10 @@ esac
 
 #### Backend A — Workflow（預設）
 
-1. 解析 harness 絕對路徑：`${CLAUDE_PLUGIN_ROOT}/workflows/ensemble-workflow.js`。
+1. 解析 harness 絕對路徑：`$PLUGIN_ROOT/workflows/ensemble-workflow.js`。
 2. **解析 codex 治理**（#23，codexEnabled=true 必經）：依 [`references/codex-governance.md`](../../references/codex-governance.md) 從 codex-pro 契約解析 `CODEX_MODEL`/`CODEX_EFFORT`（缺席 fail-fast + 安裝指令）。
-3. 解析 wrapper 絕對路徑：`${CLAUDE_PLUGIN_ROOT}/bin/codex-call`（**用絕對路徑**，不賭 workflow agent shell 的 PATH —— install-time PATH 注入是 version-pinned、可能 stale/不存在）。
-4. **蒐集 lens 層 ②③**（#29）：`python3 "${CLAUDE_PLUGIN_ROOT}/bin/pai-collect-lens-layers" code` → `lenses` **原樣**（含 `override` 欄）進 `args.customLenses`；`layers` / `warnings` 留給 Phase 4 的 provenance 行。完整契約見 [`references/lens-layers.md`](../../references/lens-layers.md)。⚠️ **`profile` 維持 `"code"`，不可改成 `"custom"`** —— 理由（`profile.title` 無 args 覆寫路徑）在該文件。
+3. 解析 wrapper 絕對路徑：`$PLUGIN_ROOT/bin/codex-call`（**用絕對路徑**，不賭 workflow agent shell 的 PATH —— install-time PATH 注入是 version-pinned、可能 stale/不存在）。
+4. **蒐集 lens 層 ②③**（#29）：`python3 "$PLUGIN_ROOT/bin/pai-collect-lens-layers" code` → `lenses` **原樣**（含 `override` 欄）進 `args.customLenses`；`layers` / `warnings` 留給 Phase 4 的 provenance 行。完整契約見 [`references/lens-layers.md`](../../references/lens-layers.md)。⚠️ **`profile` 維持 `"code"`，不可改成 `"custom"`** —— 理由（`profile.title` 無 args 覆寫路徑）在該文件。
 5. 解析 dispatch model（#20）：`PAI_AGENT_MODEL` 未設 → `opus`；設了但不在 `sonnet|opus|haiku|fable` → **abort with usage error**（fail-loud，不靜默換模型；engine 對顯式非法值亦會於派發前 throw 作第二層）。解析值經 `args.agentModel` 傳入。接著呼叫 `Workflow` tool，傳 `scriptPath`（harness 絕對路徑）+ `args`：
 
    ```json
@@ -146,7 +126,7 @@ esac
      "customLenses": "<pai-collect-lens-layers 的 lenses（層 ②③）；無則省略>",
      "contextBlock": "<focus + 內容類型 emphasis（見 Phase 1 表）>",
      "codexEnabled": true,
-     "codexCallPath": "${CLAUDE_PLUGIN_ROOT}/bin/codex-call",
+     "codexCallPath": "$PLUGIN_ROOT/bin/codex-call",
      "codexModel": "<依 references/codex-governance.md 解析（codex-pro 契約；#23）>",
      "codexEffort": "<同上>",
      "replicas": 1

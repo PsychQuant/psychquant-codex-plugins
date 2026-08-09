@@ -1,17 +1,6 @@
 ---
 name: gemini-docs-guide
-description: |
-  Query Google Gemini API documentation with accurate, up-to-date information.
-  Use this skill proactively when the conversation involves:
-  - Gemini API usage (text generation, multimodal, structured output)
-  - Google AI SDK (Python, Node.js, Go, Java, C#)
-  - Function calling, tools, Google Search grounding
-  - Gemini models (Gemini 3, 2.5, Flash, Pro, Nano)
-  - Live API, WebSocket streaming
-  - Image/video/audio generation (Veo, Imagen, Lyria)
-  - Gemini model selection, pricing, rate limits
-  - Google AI Studio, computer use, deep research
-allowed-tools: WebFetch
+description: "Query Google Gemini API documentation with accurate, up-to-date information. Use this skill proactively when the conversation involves: - Gemini API usage (text generation, multimodal, structured output) - Google AI SDK (Python, Node.js, Go, Java, C#) - Function calling, tools, Google Search grounding - Gemini models (Gemini 3, 2.5, Flash, Pro, Nano) - Live API, WebSocket streaming - Image/video/audio generation (Veo, Imagen, Lyria) - Gemini model selection, pricing, rate limits - Google AI Studio, computer use, deep research Use when the user asks for gemini-docs-guide or needs this workflow's documented capabilities."
 ---
 
 # Gemini Docs Guide

@@ -1,16 +1,6 @@
 ---
 name: changelog-migrate
-description: |
-  跨整個 Claude Code marketplace 批次跑 changelog-init — 為所有缺 CHANGELOG.md 的 plugin 補上 KAC 1.1.0 格式的檔案，並產出 migration report。
-  Use when: 你的 marketplace 有大量 plugin 沒 CHANGELOG.md（PsychQuant 起初 35/36）；想一次性整頓 changelog 健康度；想看哪些 plugin 的 description 結構好/差（segment 數可作為品質代理指標）。
-  防止的失敗：手動為 N 個 plugin 跑 init 太費時；漏了某些 plugin；migration 結果沒留 audit trail。
-argument-hint: "<marketplace-path> [--force] [--dry-run] [--only name1,name2] [--exclude name1,name2] [--report-out PATH]"
-allowed-tools:
-  - Bash(python3:*)
-  - Bash(realpath:*)
-  - Bash(ls:*)
-  - Read
-  - AskUserQuestion
+description: "跨整個 Claude Code marketplace 批次跑 changelog-init — 為所有缺 CHANGELOG.md 的 plugin 補上 KAC 1.1.0 格式的檔案，並產出 migration report。 Use when: 你的 marketplace 有大量 plugin 沒 CHANGELOG.md（PsychQuant 起初 35/36）；想一次性整頓 changelog 健康度；想看哪些 plugin 的 description 結構好/差（segment 數可作為品質代理指標）。 防止的失敗：手動為 N 個 plugin 跑 init 太費時；漏了某些 plugin；migration 結果沒留 audit trail。 Use when the user asks for changelog-migrate or needs this workflow's documented capabilities."
 ---
 
 # /changelog-migrate — Batch CHANGELOG.md initialization
@@ -47,7 +37,7 @@ TaskCreate(name="post_process", description="提示 user 開 report 看哪些 pl
 ### Step 1: Dry-run preview
 
 ```bash
-python3 "$CLAUDE_PLUGIN_ROOT/scripts/migrate-marketplace.py" "$MARKETPLACE" --dry-run
+python3 "$PLUGIN_ROOT/scripts/migrate-marketplace.py" "$MARKETPLACE" --dry-run
 ```
 
 Stderr 印 plugin-by-plugin 處理狀態 + 完整 report；stdout 印 JSON summary（total / init_ok / skipped / failed）。
@@ -69,7 +59,7 @@ options:
 ### Step 3: Execute
 
 ```bash
-python3 "$CLAUDE_PLUGIN_ROOT/scripts/migrate-marketplace.py" "$MARKETPLACE" [其他 flags]
+python3 "$PLUGIN_ROOT/scripts/migrate-marketplace.py" "$MARKETPLACE" [其他 flags]
 ```
 
 執行後：

@@ -1,6 +1,6 @@
 ---
 name: bench-contribute
-description: 協助使用者把本機 benchmark 量測與校對好的 corpus 上傳到社群 benchmark（bestASR-bench + HF bestasr-corpus）。當使用者提到「上傳量測」「貢獻 corpus」「bench 提交」、或 transcript/srt-proofread 完成後的 TaskCreate 提醒觸發時使用。永遠先問、絕不自動上傳。
+description: "協助使用者把本機 benchmark 量測與校對好的 corpus 上傳到社群 benchmark（bestASR-bench + HF bestasr-corpus）。當使用者提到「上傳量測」「貢獻 corpus」「bench 提交」、或 transcript/srt-proofread 完成後的 TaskCreate 提醒觸發時使用。永遠先問、絕不自動上傳。 Use when the user asks for bench-contribute or needs this workflow's documented capabilities."
 ---
 
 # bench-contribute — 社群 benchmark 上傳助手

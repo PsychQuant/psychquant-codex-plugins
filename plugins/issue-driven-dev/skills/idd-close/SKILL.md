@@ -1,17 +1,6 @@
 ---
 name: idd-close
-description: |
-  寫 closing comment 並關閉 GitHub Issue。
-  強制記錄做了什麼、怎麼驗證的。
-  支援 cluster close（v2.34.0+）：多個 #N（如 `#34 #36 #38`）共用 PR 的 cluster 一次關閉，**每個 issue 各寫獨立 closing summary**（不偷懶合併）。
-  Use when: verify 通過後、commit 之後。
-  防止的失敗：修完了但三個月後沒人知道當時做了什麼。
-argument-hint: "#issue [#issue ...] e.g. '#42' or '#34 #36 #38' (cluster close after merge) | --retroactive [--via <channel>] (remediate an already-closed issue that has no Closing Summary)"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Read
-  - AskUserQuestion
+description: "寫 closing comment 並關閉 GitHub Issue。 強制記錄做了什麼、怎麼驗證的。 支援 cluster close（v2.34.0+）：多個 #N（如 `#34 #36 #38`）共用 PR 的 cluster 一次關閉，**每個 issue 各寫獨立 closing summary**（不偷懶合併）。 Use when: verify 通過後、commit 之後。 防止的失敗：修完了但三個月後沒人知道當時做了什麼。 Use when the user asks for idd-close or needs this workflow's documented capabilities."
 ---
 
 # /close — 結案
@@ -233,8 +222,8 @@ TaskCreate(name="publish_and_close", description="經 gh-egress.sh comment 派�
 TaskCreate(name="auto_update_body", description="跑 /idd-update #NNN 把 issue body 的 Current Status phase 改 closed（Step 6，常被漏）")
 TaskCreate(name="doc_sync_sweep", description="Step 6.3 (v2.92+, #220): git ls-files case-insensitive 枚舉 README*/CLAUDE.md（含 localized 變體）→ per-file staleness 語意判定（以本 issue diff+summary 為據）→ 更新 commit 或 surface 到 closing summary「### Doc-sync 檢查」段；結果必留痕（N files checked 一行）")
 TaskCreate(name="distribution_sync_chain_detection", description="Step 6.5 (v2.56.0+, #45): infer_distribution_type detection per references/distribution-detection.md; if hit → AskUserQuestion 3-option (chain to plugin-update/mcp-deploy/cli-deploy / skip — manual later / not applicable); patch closing comment with ### Distribution Sync section. Silent skip for non-distribution repos. IDD_DISTRIBUTION_SYNC_PROMPT=false env var bypasses prompt entirely (still 1-line audit).")
-TaskCreate(name="worktree_gc", description="Step 6.7 (v2.75.0+, #167): best-effort worktree GC — bash $CLAUDE_PLUGIN_ROOT/scripts/idd-worktree.sh cleanup <N>; absent helper or dirty-refuse (exit 5) → one-line warning + close still completes; never blocks close")
-TaskCreate(name="release_tree_lock", description="Step 6.8 (v2.85.0+, #183): best-effort release of the shared working-tree lock from idd-implement Step 0.4 — bash $CLAUDE_PLUGIN_ROOT/scripts/idd-tree-lock.sh release --repo <cwd> --id <session>; holder-scoped + idempotent (no lock / not-holder / absent helper → silent no-op); stale lock otherwise auto-reclaimed by next acquire via PID liveness. Never blocks close")
+TaskCreate(name="worktree_gc", description="Step 6.7 (v2.75.0+, #167): best-effort worktree GC — bash $PLUGIN_ROOT/scripts/idd-worktree.sh cleanup <N>; absent helper or dirty-refuse (exit 5) → one-line warning + close still completes; never blocks close")
+TaskCreate(name="release_tree_lock", description="Step 6.8 (v2.85.0+, #183): best-effort release of the shared working-tree lock from idd-implement Step 0.4 — bash $PLUGIN_ROOT/scripts/idd-tree-lock.sh release --repo <cwd> --id <session>; holder-scoped + idempotent (no lock / not-holder / absent helper → silent no-op); stale lock otherwise auto-reclaimed by next acquire via PID liveness. Never blocks close")
 TaskCreate(name="report_result", description="輸出關閉後的 issue URL 與 commits chain")
 ```
 
@@ -265,7 +254,7 @@ git log --oneline --grep="#$NUMBER" | head -10
 依 [`rules/process-attachments.md`](../../rules/process-attachments.md):
 
 ```bash
-IDD_CALLER=idd-close bash $CLAUDE_PLUGIN_ROOT/scripts/process-attachments.sh verify $NUMBER
+IDD_CALLER=idd-close bash $PLUGIN_ROOT/scripts/process-attachments.sh verify $NUMBER
 ```
 
 Exit code:
@@ -328,7 +317,7 @@ else
   else
     DEFAULT=$(gh repo view "$GITHUB_REPO" --json defaultBranchRef -q .defaultBranchRef.name)
     git -C "$WORKDIR" fetch -q origin -- "$DEFAULT" 2>/dev/null   # fresh baseline (-- guards $DEFAULT)
-    OUT=$(bash "$CLAUDE_PLUGIN_ROOT/scripts/check-merge-completeness.sh" \
+    OUT=$(bash "$PLUGIN_ROOT/scripts/check-merge-completeness.sh" \
             --repo "$WORKDIR" --branch "$BRANCH_REF" --baseline "origin/$DEFAULT" 2>/dev/null)
     RC=$?
     case "$RC" in
@@ -577,7 +566,7 @@ for item in $selected_items; do
   ROOT_ID_FOR_MANIFEST="${IDD_CHAIN_CURRENT_ROOT_ID:-${NUMBER:-}}"
   if [ -n "$ROOT_ID_FOR_MANIFEST" ]; then
     NEW_ISSUE=$(basename "$NEW_ISSUE_URL")
-    bash "$CLAUDE_PLUGIN_ROOT/scripts/manifest-append.sh" \
+    bash "$PLUGIN_ROOT/scripts/manifest-append.sh" \
       "$REPO_ROOT" "$NEW_ISSUE" "idd-close" "Step 3.6 residue acknowledgement" \
       "residue-followup" "$item_same_file" "$item_same_skill" "$item_title" "$ROOT_ID_FOR_MANIFEST" \
       2>/dev/null || true   # silent skip when chain context inactive
@@ -618,7 +607,7 @@ The closing summary (Step 2 已 drafted but not yet posted, same pattern as Step
 # （#226）egress 經 gh-egress.sh 派送：$SCRUB_LEVEL 依 rules/privacy-scrubbing.md 解析
 # （third-party=enforce / own-public=warn / private=light），派送前先跑 LLM 隱私自審；
 # 有 @mention 時另帶 --mention-attested（rules/tagging-collaborators.md 5-step 後）。
-CLOSING_COMMENT_URL=$(bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$CLOSING_COMMENT" --scrub-attested "$SCRUB_LEVEL") || {
+CLOSING_COMMENT_URL=$(bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$CLOSING_COMMENT" --scrub-attested "$SCRUB_LEVEL") || {
   echo "ERROR: gh issue comment failed for #$NUMBER" >&2
   exit 1
 }
@@ -727,7 +716,7 @@ echo "→ doc-sync sweep: $(echo "$DOC_FILES" | grep -c .) file(s) enumerated"
 
 ### Step 6.5: Distribution Sync chain (v2.56.0+, #45)
 
-> **Monorepo host 消歧（v2.92+, #68）**：`resolve_plugin_name` 在 marketplace host（一 repo 多 plugin）下有歧義 — 改用 `. "$CLAUDE_PLUGIN_ROOT/scripts/lib/resolve-plugin-candidates.sh"` 的 `resolve_plugin_candidates "$CWD" "$PWD"`：0 候選 → silent skip；1 → proceed；N>1 → attended 用 AskUserQuestion（top-3 依 cwd specificity + Other）、unattended 取首位 + audit note。
+> **Monorepo host 消歧（v2.92+, #68）**：`resolve_plugin_name` 在 marketplace host（一 repo 多 plugin）下有歧義 — 改用 `. "$PLUGIN_ROOT/scripts/lib/resolve-plugin-candidates.sh"` 的 `resolve_plugin_candidates "$CWD" "$PWD"`：0 候選 → silent skip；1 → proceed；N>1 → attended 用 AskUserQuestion（top-3 依 cwd specificity + Other）、unattended 取首位 + audit note。
 
 **Compliance**: this step implements close-tier distribution-sync checkpoint per IC_R011-style 3-option AskUserQuestion + audit trail pattern (canonical reference: [`references/ic-r011-checkpoint.md`](../../references/ic-r011-checkpoint.md)). Complements `che-claude-config/rules/common-release-flow.md` (release-tier trigger).
 
@@ -781,7 +770,7 @@ patch_closing_comment_append() {
 
 # resolve_plugin_name — emit matched plugin's `name` field from marketplace entry
 # (called AFTER is_plugin_marketplace_member returned true; required for SKILL_NAME
-# composition `/plugin-tools:plugin-update <plugin-name>`)
+# composition `/harness-devtools:plugin-update <plugin-name>`)
 resolve_plugin_name() {
   local repo_root="$1"
   local resolved_root
@@ -942,11 +931,11 @@ When `DISTRIBUTION_TYPE` is plugin/MCP/CLI/mixed, the agent **first** composes t
 # Compose chain command(s) — referenced as $CHAIN_DESC in AskUserQuestion below.
 # For mixed types, this is two skills with explicit ordering (D3 v1).
 case "$DISTRIBUTION_TYPE" in
-  plugin)       CHAIN_DESC="/plugin-tools:plugin-update ${PLUGIN_NAME}" ;;
-  mcp)          CHAIN_DESC="/mcp-tools:mcp-deploy" ;;
-  cli)          CHAIN_DESC="/cli-tools:cli-deploy" ;;
-  plugin+mcp)   CHAIN_DESC="/mcp-tools:mcp-deploy → /plugin-tools:plugin-update ${PLUGIN_NAME}" ;;
-  plugin+cli)   CHAIN_DESC="/cli-tools:cli-deploy → /plugin-tools:plugin-update ${PLUGIN_NAME}" ;;
+  plugin)       CHAIN_DESC="/harness-devtools:plugin-update ${PLUGIN_NAME}" ;;
+  mcp)          CHAIN_DESC="/harness-devtools:mcp-deploy" ;;
+  cli)          CHAIN_DESC="/harness-devtools:cli-deploy" ;;
+  plugin+mcp)   CHAIN_DESC="/harness-devtools:mcp-deploy → /harness-devtools:plugin-update ${PLUGIN_NAME}" ;;
+  plugin+cli)   CHAIN_DESC="/harness-devtools:cli-deploy → /harness-devtools:plugin-update ${PLUGIN_NAME}" ;;
 esac
 ```
 
@@ -965,11 +954,11 @@ Per #45 Plan tier D3 + #66 audit dependency: until `plugin-update` Phase 1.5 cas
 
 | `DISTRIBUTION_TYPE` | Sync skill(s) to invoke (in order) |
 |---------------------|-----------------------------------|
-| `plugin` | `/plugin-tools:plugin-update <plugin-name>` |
-| `mcp` | `/mcp-tools:mcp-deploy` |
-| `cli` | `/cli-tools:cli-deploy` |
-| `plugin+mcp` | `/mcp-tools:mcp-deploy` → then `/plugin-tools:plugin-update <plugin-name>` |
-| `plugin+cli` | `/cli-tools:cli-deploy` → then `/plugin-tools:plugin-update <plugin-name>` |
+| `plugin` | `/harness-devtools:plugin-update <plugin-name>` |
+| `mcp` | `/harness-devtools:mcp-deploy` |
+| `cli` | `/harness-devtools:cli-deploy` |
+| `plugin+mcp` | `/harness-devtools:mcp-deploy` → then `/harness-devtools:plugin-update <plugin-name>` |
+| `plugin+cli` | `/harness-devtools:cli-deploy` → then `/harness-devtools:plugin-update <plugin-name>` |
 
 **Plugin name resolution**: `<plugin-name>` is the `name` field of the matched `marketplace.json` `plugins[]` entry (algorithm in `references/distribution-detection.md`).
 
@@ -1041,8 +1030,8 @@ Issue 關閉後,**best-effort** 回收這個 issue 的並行 worktree(`.claude/w
 
 ```bash
 # 此時 issue 已 closed(Step 4)。worktree GC 是 post-close cleanup,不影響 close 結果。
-# helper 路徑用 $CLAUDE_PLUGIN_ROOT 解析;舊版 plugin 沒這個 script → 視為「helper 缺席」分支。
-WT_HELPER="$CLAUDE_PLUGIN_ROOT/scripts/idd-worktree.sh"
+# helper 路徑用 $PLUGIN_ROOT 解析;舊版 plugin 沒這個 script → 視為「helper 缺席」分支。
+WT_HELPER="$PLUGIN_ROOT/scripts/idd-worktree.sh"
 
 if [ ! -f "$WT_HELPER" ]; then
   # Helper 缺席(older plugin / 未安裝)— 一行 warning,close 已完成。
@@ -1078,7 +1067,7 @@ fi
 釋放 `idd-implement` Step 0.4 取得的 shared working-tree lock，讓下一個 session 能立刻 acquire（而非等 stale-reclaim TTL）。同 worktree GC 一樣 **best-effort**：lock 不存在、helper 缺席、或非本 session 持有都靜默無害（release 是 holder-scoped + idempotent）。
 
 ```bash
-TREE_LOCK="$CLAUDE_PLUGIN_ROOT/scripts/idd-tree-lock.sh"
+TREE_LOCK="$PLUGIN_ROOT/scripts/idd-tree-lock.sh"
 if [ -f "$TREE_LOCK" ]; then
   # Same id derivation as idd-implement Step 0.4 (tree-$PPID, the persistent
   # harness shell) so release matches within the same claude instance. A

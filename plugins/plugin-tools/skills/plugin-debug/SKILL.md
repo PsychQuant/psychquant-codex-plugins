@@ -1,20 +1,6 @@
 ---
 name: plugin-debug
-description: 深度除錯單一 plugin 的問題（hook 行為異常、PostToolUse 副作用、chflags/權限衝突、cache 版本不一致）。當用戶提到「plugin 行為怪怪的」、「hook 沒生效」、「hook 副作用」、「plugin debug」、「為什麼 archived 被鎖」時使用。
-argument-hint: <plugin-name>
-allowed-tools:
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(find:*)
-  - Bash(chflags:*)
-  - Bash(diff:*)
-  - Bash(python3:*)
-  - Bash(jq:*)
-  - Read
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "深度除錯單一 plugin 的問題（hook 行為異常、PostToolUse 副作用、chflags/權限衝突、cache 版本不一致）。當用戶提到「plugin 行為怪怪的」、「hook 沒生效」、「hook 副作用」、「plugin debug」、「為什麼 archived 被鎖」時使用。 Use when the user asks for plugin-debug or needs this workflow's documented capabilities."
 ---
 
 # Plugin Debug — 深度除錯

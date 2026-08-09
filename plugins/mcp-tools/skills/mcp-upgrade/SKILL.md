@@ -1,17 +1,14 @@
 ---
 name: mcp-upgrade
-description: 分析並提議 MCP Server 專案升級（依賴更新、結構優化、新功能建議）
-argument-hint: [focus-area]
-allowed-tools: Read, Write, Edit, Bash(swift:*), Bash(git:*), Bash(npm:*), Bash(pip:*), Bash(cat:*), Bash(grep:*), Bash(file:*), Bash(lipo:*), Bash(shasum:*), Bash(ls:*), Bash(rm:*), Grep, Glob, WebFetch, AskUserQuestion
-disable-model-invocation: true
+description: "分析並提議 MCP Server 專案升級（依賴更新、結構優化、新功能建議） Use when the user asks for mcp-upgrade or needs this workflow's documented capabilities."
 ---
 
 # MCP Upgrade - 專案升級建議
 
 分析現有 MCP 專案，提出升級和改進建議，等待核可後執行。
 
-**建立新專案請用 `/mcp-tools:mcp-new-app`**
-**部署專案請用 `/mcp-tools:mcp-deploy`**
+**建立新專案請用 `/harness-devtools:mcp-new-app`**
+**部署專案請用 `/harness-devtools:mcp-deploy`**
 
 ## 參數
 
@@ -239,7 +236,7 @@ lipo -info mcpb/server/$BINARY_NAME 2>/dev/null
 在報告中記錄以下資訊：
 - mcpb/server 和 ~/bin 的 hash 是否一致
 - 兩者的架構是否相同
-- 是否需要同步（建議使用 `/mcp-tools:mcp-sync`）
+- 是否需要同步（建議使用 `/harness-devtools:mcp-sync`）
 
 ---
 
@@ -369,7 +366,7 @@ swift package update
 | ~/bin/{Binary} | ✅/❌ | universal/arm64 | abc123... | - |
 
 - mcpb/server ↔ ~/bin: ✅ 一致 / ❌ 不一致
-- 建議: {如需同步，使用 `/mcp-tools:mcp-sync`}
+- 建議: {如需同步，使用 `/harness-devtools:mcp-sync`}
 
 ---
 
@@ -463,7 +460,7 @@ npm run build
 > 升級完成！是否要繼續部署新版本？
 
 **選項**：
-- **是，繼續部署** - 執行 `/mcp-tools:mcp-deploy`
+- **是，繼續部署** - 執行 `/harness-devtools:mcp-deploy`
 - **否，稍後部署** - 結束 upgrade 流程
 
 如果選擇「是」：

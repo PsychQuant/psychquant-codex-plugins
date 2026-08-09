@@ -1,20 +1,6 @@
 ---
 name: idd-ask
-description: |
-  對 issue 知識庫（issues + comments + linked PRs，open+closed）做 grounded 問答 — 鏡像 /spectra-ask。
-  「當時為什麼這樣決定？」「X 是怎麼運作的？」→ 讀 top-N 命中全文、合成有引用的答案。
-  Use when: 想還原 decision rationale、查歷史脈絡、不想自己翻 issue。
-  防止的失敗：三個月後沒人記得當時為什麼；AI 憑記憶腦補歷史。
-argument-hint: "<自然語言問題> [--repo owner/repo] [--limit N]"
-allowed-tools:
-  - Bash(gh search:*)
-  - Bash(gh issue list:*)
-  - Bash(gh issue view:*)
-  - Bash(gh pr view:*)
-  - Read
-  - Grep
-  - TaskCreate
-  - TaskUpdate
+description: "對 issue 知識庫（issues + comments + linked PRs，open+closed）做 grounded 問答 — 鏡像 /spectra-ask。 「當時為什麼這樣決定？」「X 是怎麼運作的？」→ 讀 top-N 命中全文、合成有引用的答案。 Use when: 想還原 decision rationale、查歷史脈絡、不想自己翻 issue。 防止的失敗：三個月後沒人記得當時為什麼；AI 憑記憶腦補歷史。 Use when the user asks for idd-ask or needs this workflow's documented capabilities."
 ---
 
 # /idd-ask — issue 知識庫問答（surfacing-only）

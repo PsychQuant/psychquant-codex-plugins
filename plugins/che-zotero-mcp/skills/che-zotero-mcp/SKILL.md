@@ -1,8 +1,6 @@
 ---
 name: che-zotero-mcp
-description: Guide for using Zotero MCP tools to manage references, search academic papers, generate citations, and build knowledge graphs. Use when user asks about Zotero, citations, bibliography, literature review, academic search, or knowledge graph.
-allowed-tools:
-  - mcp__che-zotero-mcp__*
+description: "Guide for using Zotero MCP tools to manage references, search academic papers, generate citations, and build knowledge graphs. Use when user asks about Zotero, citations, bibliography, literature review, academic search, or knowledge graph. Use when the user asks for che-zotero-mcp or needs this workflow's documented capabilities."
 ---
 
 # Zotero MCP — Academic Reference Management

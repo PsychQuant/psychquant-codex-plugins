@@ -1,25 +1,6 @@
 ---
 name: notes-management
-description: Guide for effective use of che-apple-notes-mcp for macOS Apple Notes management. Use when user asks about Apple Notes, 備忘錄, note taking on Mac, creating/searching/organizing notes.
-allowed-tools:
-  - mcp__che-apple-notes-mcp__list_folders
-  - mcp__che-apple-notes-mcp__create_folder
-  - mcp__che-apple-notes-mcp__update_folder
-  - mcp__che-apple-notes-mcp__delete_folder
-  - mcp__che-apple-notes-mcp__list_notes
-  - mcp__che-apple-notes-mcp__list_notes_quick
-  - mcp__che-apple-notes-mcp__get_note
-  - mcp__che-apple-notes-mcp__create_note
-  - mcp__che-apple-notes-mcp__update_note
-  - mcp__che-apple-notes-mcp__delete_note
-  - mcp__che-apple-notes-mcp__move_note
-  - mcp__che-apple-notes-mcp__search_notes
-  - mcp__che-apple-notes-mcp__create_notes_batch
-  - mcp__che-apple-notes-mcp__move_notes_batch
-  - mcp__che-apple-notes-mcp__delete_notes_batch
-  - mcp__che-apple-notes-mcp__undo
-  - mcp__che-apple-notes-mcp__redo
-  - mcp__che-apple-notes-mcp__undo_history
+description: "Guide for effective use of che-apple-notes-mcp for macOS Apple Notes management. Use when user asks about Apple Notes, 備忘錄, note taking on Mac, creating/searching/organizing notes. Use when the user asks for notes-management or needs this workflow's documented capabilities."
 ---
 
 # macOS Apple Notes Management

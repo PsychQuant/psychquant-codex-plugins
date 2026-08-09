@@ -1,22 +1,6 @@
 ---
 name: plugin-deploy
-description: |
-  發布 plugin 到自己的 marketplace（pre-flight check + version bump + commit + push + sync）。
-  完整的發布流程，確保 plugin 品質和 marketplace 同步。
-  當用戶提到「發布 plugin」「deploy plugin」「上架」「release plugin」時使用。
-argument-hint: "[plugin-name]"
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
-  - Bash(git:*)
-  - Bash(gh:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(claude:*)
-  - AskUserQuestion
+description: "發布 plugin 到自己的 marketplace（pre-flight check + version bump + commit + push + sync）。 完整的發布流程，確保 plugin 品質和 marketplace 同步。 當用戶提到「發布 plugin」「deploy plugin」「上架」「release plugin」時使用。 Use when the user asks for plugin-deploy or needs this workflow's documented capabilities."
 ---
 
 # Plugin Deploy — 發布到自己的 Marketplace
@@ -74,7 +58,7 @@ PLUGIN_DIR="$MARKETPLACE_ROOT/plugins/$PLUGIN_NAME"
 | **README.md 與新版本同步** | 見 Step 2.6 | **minor / major bump 必要**；patch 建議 |
 | CLAUDE.md 存在 | 檔案存在 | 建議 |
 | 無硬編碼絕對路徑 | grep `/Users/` 等 | 建議 |
-| hooks 用 ${CLAUDE_PLUGIN_ROOT} | grep hooks 中的路徑 | 如有 hooks |
+| hooks 用 $PLUGIN_ROOT | grep hooks 中的路徑 | 如有 hooks |
 | **MCP binary 已發布到 release** | 見 Step 2.5 | **MCP plugin 必要** |
 
 ### Step 2.5: MCP Binary Check（MCP plugin 必跑）

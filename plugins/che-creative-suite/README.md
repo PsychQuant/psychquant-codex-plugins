@@ -29,3 +29,7 @@ Auto-triggered — 當使用者提到圖形編輯、設計、影像處理時自�
 /plugin install che-pixel-mcp@PsychQuant/psychquant-claude-plugins
 /plugin install che-creative-suite@PsychQuant/psychquant-claude-plugins
 ```
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before a vector or raster workflow, run `"$PLUGIN_ROOT/hooks/check-creative-deps.sh"` manually. The exact replacement reference is `hooks/check-creative-deps.sh`; it is read-only and reports whether `CheSvgMCP` and `ChePixelMCP` are both available, only one is available, or neither is installed. Use `creative-router` to select the available server. If a required server is missing, stop and use the referenced `harness-devtools:mcp-deploy` workflow only with the normal build/deployment approvals.

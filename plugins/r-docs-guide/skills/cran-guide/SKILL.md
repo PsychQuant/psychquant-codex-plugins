@@ -1,15 +1,6 @@
 ---
 name: cran-guide
-description: |
-  Search and discover R packages on CRAN by topic or task.
-  Use this skill when:
-  - User needs to find R packages for a specific task
-  - Looking up CRAN Task Views for a domain
-  - Checking package dependencies or reverse dependencies
-  - Comparing packages for the same purpose
-  - User says "what R package for...", "find an R package", "CRAN search"
-argument-hint: "[task or domain to find packages for]"
-allowed-tools: WebFetch
+description: "Search and discover R packages on CRAN by topic or task. Use this skill when: - User needs to find R packages for a specific task - Looking up CRAN Task Views for a domain - Checking package dependencies or reverse dependencies - Comparing packages for the same purpose - User says \"what R package for...\", \"find an R package\", \"CRAN search\" Use when the user asks for cran-guide or needs this workflow's documented capabilities."
 ---
 
 # CRAN Package Discovery Guide

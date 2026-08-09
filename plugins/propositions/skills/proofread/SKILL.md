@@ -1,15 +1,6 @@
 ---
 name: proofread
-description: >-
-  JSONL-driven 6-layer per-proposition walk (L1-L5 + location): faithful decomposition, claim_type fit, cite completeness, cite validity, evidence_class consistency. Use for pre-submission polish, after a large rewrite, or to validate prop-extraction quality. The semantic-correctness axis (does each cited prop actually imply this one) — distinct from /propositions:propositions (mechanical R1-R13 gate) and /propositions:manuscript-audit (cross-artifact drift). Not for daily micro-edits (use the validator + sync rule).
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Grep
-  - Glob
-  - Bash
-  - AskUserQuestion
+description: "JSONL-driven 6-layer per-proposition walk (L1-L5 + location): faithful decomposition, claim_type fit, cite completeness, cite validity, evidence_class consistency. Use for pre-submission polish, after a large rewrite, or to validate prop-extraction quality. The semantic-correctness axis (does each cited prop actually imply this one) — distinct from /propositions:propositions (mechanical R1-R13 gate) and /propositions:manuscript-audit (cross-artifact drift). Not for daily micro-edits (use the validator + sync rule). Use when the user asks for proofread or needs this workflow's documented capabilities."
 ---
 
 # Proofread — 6-Layer Walk

@@ -1,7 +1,10 @@
 {
-  "word": {
-    "type": "stdio",
-    "command": "${CLAUDE_PLUGIN_ROOT}/bin/che-word-mcp-wrapper.sh",
-    "description": "Word (.docx) MCP server — Swift-native OOXML 讀寫，242 tools（段落/表格/樣式/註腳/追蹤修訂/方程式/內容控制/欄位等），無需安裝 Word。Built on ooxml-swift v0.24.0。release history 見 CHANGELOG。"
+  "mcpServers": {
+    "word": {
+      "type": "stdio",
+      "command": "./bin/che-word-mcp-wrapper.sh",
+      "description": "Word (.docx) MCP server — Swift-native OOXML 讀寫，242 tools（段落/表格/樣式/註腳/追蹤修訂/方程式/內容控制/欄位等），無需安裝 Word。Built on ooxml-swift v0.24.0。release history 見 CHANGELOG。",
+      "cwd": "."
+    }
   }
 }

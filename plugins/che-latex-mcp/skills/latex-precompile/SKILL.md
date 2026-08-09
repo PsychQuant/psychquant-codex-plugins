@@ -1,6 +1,6 @@
 ---
 name: latex-precompile
-description: LaTeX source 編譯前的 static check — punct_check（半形/全形標點）+ fonts_check（字型缺字，需既有 .log）+ source-level pattern audit。當用戶說「precompile check」「編譯前檢查」「跑 make check」「source audit」「掃半形標點」「掃缺字」時使用。對應暑期班 typesetting-checklist 的 #A1 字型缺字 + #A5 標點規則。
+description: "LaTeX source 編譯前的 static check — punct_check（半形/全形標點）+ fonts_check（字型缺字，需既有 .log）+ source-level pattern audit。當用戶說「precompile check」「編譯前檢查」「跑 make check」「source audit」「掃半形標點」「掃缺字」時使用。對應暑期班 typesetting-checklist 的 Use when the user asks for latex-precompile or needs this workflow's documented capabilities."
 ---
 
 # LaTeX Precompile Check

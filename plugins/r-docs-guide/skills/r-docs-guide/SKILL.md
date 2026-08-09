@@ -1,14 +1,6 @@
 ---
 name: r-docs-guide
-description: |
-  Query R package documentation across all ecosystems at once (CRAN, tidyverse, Bioconductor).
-  Use this skill when:
-  - Looking up R package usage, functions, or vignettes
-  - Comparing packages for the same task (e.g., data.table vs dplyr)
-  - User says "R docs", "how to use this R package", or asks about R functions
-  - Need to find the right R package for a task
-argument-hint: "[package name or topic to look up]"
-allowed-tools: WebFetch
+description: "Query R package documentation across all ecosystems at once (CRAN, tidyverse, Bioconductor). Use this skill when: - Looking up R package usage, functions, or vignettes - Comparing packages for the same task (e.g., data.table vs dplyr) - User says \"R docs\", \"how to use this R package\", or asks about R functions - Need to find the right R package for a task Use when the user asks for r-docs-guide or needs this workflow's documented capabilities."
 ---
 
 # R Docs Guide

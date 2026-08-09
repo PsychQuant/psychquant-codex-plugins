@@ -1,14 +1,6 @@
 ---
 name: claude-config-guide
-description: |
-  Query Claude Code configuration, file locations, MCP settings, and official documentation.
-  Use this skill proactively when the conversation involves:
-  - Claude Code settings, configuration, config, settings
-  - MCP server setup, mcp.json, mcpServers
-  - ~/.claude.json, .mcp.json, settings.json locations
-  - hooks, slash commands, skills configuration
-  - Claude Code features, API, SDK questions
-allowed-tools: WebFetch, Read, Glob, Grep
+description: "Query Claude Code configuration, file locations, MCP settings, and official documentation. Use this skill proactively when the conversation involves: - Claude Code settings, configuration, config, settings - MCP server setup, mcp.json, mcpServers - ~/.claude.json, .mcp.json, settings.json locations - hooks, slash commands, skills configuration - Claude Code features, API, SDK questions Use when the user asks for claude-config-guide or needs this workflow's documented capabilities."
 ---
 
 # Claude Config Guide

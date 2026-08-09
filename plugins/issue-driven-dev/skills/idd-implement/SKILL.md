@@ -1,24 +1,6 @@
 ---
 name: idd-implement
-description: |
-  按照 diagnosis 的策略實作，嚴格控制 scope。
-  只改 issue 要求的東西，每個 commit 引用 #NNN。
-  支援 cluster-PR mode（v2.34.0+）：多個 #N 共用 1 feature branch + 1 PR（如 `#34 #36 #38 --pr`），每個 commit 用 `Refs #N` 紀律標示。
-  Use when: diagnosis 確認後、開始寫 code 時。
-  防止的失敗：scope creep — 改 #42 順手重構了三個不相關的檔案。
-argument-hint: "#issue [#issue ...] [--pr | --no-pr] [--cwd /path/to/clone] [--with-skill <skill>] [--extra '<requirement>'] e.g. '#42 --with-skill perspective-writer --extra ''要 500–800 字''' or '#34 #36 #38 --pr' (cluster-PR mode) or '#43 --pr --cwd /path/to/other/repo' (cross-repo)"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
-  - AskUserQuestion
-  - TaskCreate
-  - TaskUpdate
-  - TaskList
+description: "按照 diagnosis 的策略實作，嚴格控制 scope。 只改 issue 要求的東西，每個 commit 引用 #NNN。 支援 cluster-PR mode（v2.34.0+）：多個 #N 共用 1 feature branch + 1 PR（如 `#34 #36 #38 --pr`），每個 commit 用 `Refs #N` 紀律標示。 Use when: diagnosis 確認後、開始寫 code 時。 防止的失敗：scope creep — 改 #42 順手重構了三個不相關的檔案。 Use when the user asks for idd-implement or needs this workflow's documented capabilities."
 ---
 
 # /implement — 紀律實作
@@ -105,7 +87,7 @@ TaskCreate(name="sister_bug_sweep", description="Step 5.7: review session log + 
 # own pid, dead the instant the command returns → the lock would never hold,
 # #183 verify B1). Same-instance sub-agent concurrency (shared $PPID) is the
 # already-deferred Case A (worktree-isolation.md), out of scope here.
-TREE_LOCK="$CLAUDE_PLUGIN_ROOT/scripts/idd-tree-lock.sh"
+TREE_LOCK="$PLUGIN_ROOT/scripts/idd-tree-lock.sh"
 bash "$TREE_LOCK" acquire --repo "$CWD" --pid "$PPID" --id "${IDD_SESSION_ID:-tree-$PPID}"
 LOCK_RC=$?
 case "$LOCK_RC" in
@@ -113,7 +95,7 @@ case "$LOCK_RC" in
   3) # Another LIVE session holds the tree. Self-escalate into an isolated
      #    worktree — do NOT wait for the holder (idle != done; isolate now).
      echo "→ tree held by a live session → escalating to an isolated worktree"
-     WT=$(bash "$CLAUDE_PLUGIN_ROOT/scripts/idd-worktree.sh" create "$NUMBER" --repo-root "$CWD" 2>/dev/null | tail -1)
+     WT=$(bash "$PLUGIN_ROOT/scripts/idd-worktree.sh" create "$NUMBER" --repo-root "$CWD" 2>/dev/null | tail -1)
      if [ -n "$WT" ] && [ -d "$WT" ]; then
        CWD="$WT"   # all later git -C "$CWD" plumbing now routes to the worktree
        echo "→ working in $CWD (own worktree + branch; merge back at close)"
@@ -280,7 +262,7 @@ gh issue view $NUMBER --repo $GITHUB_REPO --json title,body,labels
 依 [`rules/process-attachments.md`](../../rules/process-attachments.md):
 
 ```bash
-IDD_CALLER=idd-implement bash $CLAUDE_PLUGIN_ROOT/scripts/process-attachments.sh check $NUMBER
+IDD_CALLER=idd-implement bash $PLUGIN_ROOT/scripts/process-attachments.sh check $NUMBER
 ```
 
 Exit code:
@@ -359,7 +341,7 @@ idd-implement 是 **orchestration**（issue tracking、plan、checklist、body s
 # （#226）egress 經 gh-egress.sh 派送：$SCRUB_LEVEL 依 rules/privacy-scrubbing.md 解析
 # （third-party=enforce / own-public=warn / private=light），派送前先跑 LLM 隱私自審；
 # 有 @mention 時另帶 --mention-attested（rules/tagging-collaborators.md 5-step 後）。
-bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$IMPLEMENTATION_PLAN" --scrub-attested "$SCRUB_LEVEL"
+bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$IMPLEMENTATION_PLAN" --scrub-attested "$SCRUB_LEVEL"
 ```
 
 ### Step 2.5: Bootstrap TodoList（non-Spectra case）
@@ -398,7 +380,7 @@ bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_R
 **Pre-flight（code 變更項必經；適用範圍與例外見下段）** — per spec `superpowers-integration`「Dual pre-flight at delegation sites」：
 
 ```bash
-"$CLAUDE_PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
+"$PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
   claude-plugins-official superpowers test-driven-development || exit 1
 ```
 
@@ -485,7 +467,7 @@ git diff --stat HEAD~{N}
 Pre-flight（同 Step 3 的 dual pre-flight 契約，缺席 fail-fast）：
 
 ```bash
-"$CLAUDE_PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
+"$PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
   claude-plugins-official superpowers verification-before-completion || exit 1
 ```
 
@@ -511,7 +493,7 @@ gh release upload $ATTACHMENTS_RELEASE {figure_files}.png \
 **Comment 實作摘要到 issue**（含圖片）：
 
 ```bash
-bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --scrub-attested "$SCRUB_LEVEL" --body "$(cat <<'EOF'
+bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --scrub-attested "$SCRUB_LEVEL" --body "$(cat <<'EOF'
 ## Implementation Complete
 
 ### Checklist (synced from TaskList)
@@ -622,7 +604,7 @@ gh pr create --title "$PR_TITLE" --body "$PR_BODY" \
   ```bash
   ROOT_ID_FOR_MANIFEST="${IDD_CHAIN_CURRENT_ROOT_ID:-${NNN:-}}"
   if [ -n "$ROOT_ID_FOR_MANIFEST" ]; then
-    bash "$CLAUDE_PLUGIN_ROOT/scripts/manifest-append.sh" \
+    bash "$PLUGIN_ROOT/scripts/manifest-append.sh" \
       "$REPO_ROOT" "$NEW_ISSUE" "idd-implement" "Step 5.7 sister bug sweep" \
       "sister-bug" "$item_same_file" "true" "$item_title" "$ROOT_ID_FOR_MANIFEST" \
       2>/dev/null || true   # silent skip if no manifest (chain context inactive)

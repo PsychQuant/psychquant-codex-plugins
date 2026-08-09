@@ -1,10 +1,6 @@
 ---
 name: add-download-recipe
-description: |
-  把一個新站台收進下載配方語料庫，或在既有記錄失效後重寫它。當某個網址還沒有配方、
-  或 download-from 回報配方失效需要更新時使用。觸發語句：「把這站收錄進來」「加一筆
-  下載配方」「這個站還沒有記錄」「配方壞了要更新」「add download recipe」。
-  產出是 sites/<domain>/<variant>/ 底下的 record.yaml + SKILL.md，附完整 provenance。
+description: "把一個新站台收進下載配方語料庫，或在既有記錄失效後重寫它。當某個網址還沒有配方、 或 download-from 回報配方失效需要更新時使用。觸發語句：「把這站收錄進來」「加一筆 下載配方」「這個站還沒有記錄」「配方壞了要更新」「add download recipe」。 產出是 sites/[domain]/[variant]/ 底下的 record.yaml + SKILL.md，附完整 provenance。 Use when the user asks for add-download-recipe or needs this workflow's documented capabilities."
 ---
 
 # add-download-recipe

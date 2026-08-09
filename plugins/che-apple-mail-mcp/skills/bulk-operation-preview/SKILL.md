@@ -1,6 +1,6 @@
 ---
 name: bulk-operation-preview
-description: Show structured preview of bulk email operations (5+ emails) before execute. Group by thread, flag false-positive candidates, count side-effect scope (files written, attachments downloaded, mailboxes touched). Use after email-search-disambiguation finishes Phase 1, as Phase 2 of the confirmation protocol.
+description: "Show structured preview of bulk email operations (5+ emails) before execute. Group by thread, flag false-positive candidates, count side-effect scope (files written, attachments downloaded, mailboxes touched). Use after email-search-disambiguation finishes Phase 1, as Phase 2 of the confirmation protocol. Use when the user asks for bulk-operation-preview or needs this workflow's documented capabilities."
 ---
 
 # Bulk Operation Preview

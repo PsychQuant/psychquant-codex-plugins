@@ -1,6 +1,6 @@
 ---
 name: evidence-ingest
-description: 把一筆 runlog 紀錄顯式升級為 T2 evidence rows(speed.ms_per_page;若該筆來自 compare 並帶 quality stat,同時升級 quality.token_recall_vs_cloud@v1),讓之後的 recommend/auto-routing 有測量依據。當使用者說「把這次 run 記進證據」「ingest 這筆」「讓 recommend 認得這個速度/品質」時使用。這是人工品管閘門——絕不自動、絕不批次盲目 ingest。
+description: "把一筆 runlog 紀錄顯式升級為 T2 evidence rows(speed.ms_per_page;若該筆來自 compare 並帶 quality stat,同時升級 quality.token_recall_vs_cloud@v1),讓之後的 recommend/auto-routing 有測量依據。當使用者說「把這次 run 記進證據」「ingest 這筆」「讓 recommend 認得這個速度/品質」時使用。這是人工品管閘門——絕不自動、絕不批次盲目 ingest。 Use when the user asks for evidence-ingest or needs this workflow's documented capabilities."
 ---
 
 # evidence-ingest — runlog → T2 證據(顯式閘門)

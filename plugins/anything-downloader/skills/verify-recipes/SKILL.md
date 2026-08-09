@@ -1,11 +1,6 @@
 ---
 name: verify-recipes
-description: |
-  盤點下載配方語料庫的新鮮度 —— 列出哪些配方超過 refresh.check_every 沒被驗證過、
-  哪些標記為 broken 待修、哪些需要人工驗證。當使用者想知道語料庫健康狀況、或準備做
-  一輪維護時使用。觸發語句：「配方過期了嗎」「檢查語料庫」「哪些下載配方要更新」
-  「verify recipes」「語料庫盤點」。
-  本 skill 只點名不重跑下載 —— 驗證一筆配方要真的抓一次檔案，成本由使用者決定何時付。
+description: "盤點下載配方語料庫的新鮮度 —— 列出哪些配方超過 refresh.check_every 沒被驗證過、 哪些標記為 broken 待修、哪些需要人工驗證。當使用者想知道語料庫健康狀況、或準備做 一輪維護時使用。觸發語句：「配方過期了嗎」「檢查語料庫」「哪些下載配方要更新」 「verify recipes」「語料庫盤點」。 本 skill 只點名不重跑下載 —— 驗證一筆配方要真的抓一次檔案，成本由使用者決定何時付。 Use when the user asks for verify-recipes or needs this workflow's documented capabilities."
 ---
 
 # verify-recipes

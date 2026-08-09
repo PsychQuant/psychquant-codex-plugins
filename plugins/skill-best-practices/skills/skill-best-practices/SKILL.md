@@ -1,11 +1,6 @@
 ---
 name: skill-best-practices
-description: |
-  Evidence-based practices for writing better Claude Code skills.
-  Use when creating new skills, reviewing existing skills, or when a skill
-  isn't performing as expected. Also triggers when user says "improve skill",
-  "skill not working", "why did it skip steps", "audit skill".
-argument-hint: "[skill-path or topic]"
+description: "Evidence-based practices for writing better Claude Code skills. Use when creating new skills, reviewing existing skills, or when a skill isn't performing as expected. Also triggers when user says \"improve skill\", \"skill not working\", \"why did it skip steps\", \"audit skill\". Use when the user asks for skill-best-practices or needs this workflow's documented capabilities."
 ---
 
 # Skill Best Practices

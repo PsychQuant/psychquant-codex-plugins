@@ -1,13 +1,6 @@
 ---
 name: codex-status
-description: |
-  列出 .codex-pro/ 內所有 producer skill（review / rescue / adversarial-review）的 result file 並輸出 markdown table summary。Read-only consumer category — 純掃目錄 + parse frontmatter、無 Codex HTTP wrapper 呼叫、無 subprocess、無 file mutation。
-  與 review / rescue / adversarial-review 的 mutating producer 對比、與 setup（read-only environment check）同屬 read-only category。Triple skill set 之一（status + result + cancel）對應上游 codex-plugin-cc /codex:status drop-in surface。
-  支援 --skill <review|rescue|adversarial-review> filter 看單一 producer。Missing / empty .codex-pro/ 為 informational case（exit 0 不算 error）。
-  Trigger keywords: list codex result files, codex review history, 過去 codex 結果列表, codex-pro status, list .codex-pro
-allowed-tools:
-  - Bash
-  - Read
+description: "列出 .codex-pro/ 內所有 producer skill（review / rescue / adversarial-review）的 result file 並輸出 markdown table summary。Read-only consumer category — 純掃目錄 + parse frontmatter、無 Codex HTTP wrapper 呼叫、無 subprocess、無 file mutation。 與 review / rescue / adversarial-review 的 mutating producer 對比、與 setup（read-only environment check）同屬 read-only category。Triple skill set 之一（status + result + cancel）對應上游 codex-plugin-cc /codex:status drop-in surface。 支援 --skill [review|rescue|adversarial-review] filter 看單一 producer。Missing / empty .codex-pro/ 為 informational case（exit 0 不算 error）。 Trigger keywords: list codex result files, codex review history, 過去 codex 結果列表, codex-pro status, list .codex-pro Use when the user asks for codex-status or needs this workflow's documented capabilities."
 ---
 
 # /codex-pro:codex-status — List `.codex-pro/` Result Files (v0.1 read-only consumer)

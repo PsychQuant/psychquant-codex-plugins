@@ -1,6 +1,6 @@
 ---
 name: ocr
-description: 任意 PDF/圖片 → 文字輸出的單一標準入口——先測量式分診(triage)再決定路徑:原生文字層直出(零 OCR 零誤差)、公式/表格頁 render 後多模態直讀、掃描件走證據導向 OCR 鏈(auto routing + fallback,可升級多引擎共識)。當使用者說「幫我 OCR 這個」「這個 PDF 轉文字/Markdown」「掃描檔辨識」「這張截圖的字抓出來」並附上檔案時使用。不必先判斷檔案類型——分診就是本 skill 的第一步。VLM 引擎需要 ollama serve 在跑;cloud.* 引擎會把文件送出本機,只在使用者明確要求時用。
+description: "任意 PDF/圖片 → 文字輸出的單一標準入口——先測量式分診(triage)再決定路徑:原生文字層直出(零 OCR 零誤差)、公式/表格頁 render 後多模態直讀、掃描件走證據導向 OCR 鏈(auto routing + fallback,可升級多引擎共識)。當使用者說「幫我 OCR 這個」「這個 PDF 轉文字/Markdown」「掃描檔辨識」「這張截圖的字抓出來」並附上檔案時使用。不必先判斷檔案類型——分診就是本 skill 的第一步。VLM 引擎需要 ollama serve 在跑;cloud.* 引擎會把文件送出本機,只在使用者明確要求時用。 Use when the user asks for ocr or needs this workflow's documented capabilities."
 ---
 
 # ocr — 單一入口:triage 先行,三路徑分流

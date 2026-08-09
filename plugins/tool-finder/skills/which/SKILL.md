@@ -1,24 +1,6 @@
 ---
 name: which
-description: |
-  找出當前任務可能用到的工具。啟動一個獨立的 claude -p 掃描所有可用的
-  MCP tools、skills、commands、agents、hooks、LSP、CLI，回傳工具清單。
-  不佔主 session context。
-  當用戶說「該用什麼工具」「有什麼工具可以用」「which tool」「找工具」時觸發。
-argument-hint: "[task description]"
-allowed-tools:
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(echo:*)
-  - Bash(tr:*)
-  - Bash(sort:*)
-  - Bash(head:*)
-  - Bash(wc:*)
-  - Bash(command:*)
-  - Bash(cut:*)
-  - Bash(sed:*)
-  - Bash(Rscript:*)
-  - Bash(pip3:*)
+description: "找出當前任務可能用到的工具。啟動一個獨立的 claude -p 掃描所有可用的 MCP tools、skills、commands、agents、hooks、LSP、CLI，回傳工具清單。 不佔主 session context。 當用戶說「該用什麼工具」「有什麼工具可以用」「which tool」「找工具」時觸發。 Use when the user asks for which or needs this workflow's documented capabilities."
 ---
 
 # Which — 工具探索

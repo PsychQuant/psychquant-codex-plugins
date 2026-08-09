@@ -1,23 +1,6 @@
 ---
 name: plugin-create
-description: |
-  建立新的 Claude Code Plugin，含完整目錄結構、marketplace.json 同步、CLAUDE.md 產生、GitHub Issue 追蹤。
-  支援從零建立或從現有 .claude/skills/ 轉換。
-  當用戶提到「建立 plugin」「新 plugin」「create plugin」「轉成 plugin」「skill 變 plugin」時使用。
-argument-hint: "[plugin-name] or [convert skill-name]"
-allowed-tools:
-  - Bash(git:*)
-  - Bash(gh:*)
-  - Bash(mkdir:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(claude:*)
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
-  - AskUserQuestion
+description: "建立新的 Claude Code Plugin，含完整目錄結構、marketplace.json 同步、CLAUDE.md 產生、GitHub Issue 追蹤。 支援從零建立或從現有 .claude/skills/ 轉換。 當用戶提到「建立 plugin」「新 plugin」「create plugin」「轉成 plugin」「skill 變 plugin」時使用。 Use when the user asks for plugin-create or needs this workflow's documented capabilities."
 ---
 
 # Create Plugin — 建立新 Plugin 完整流程
@@ -28,8 +11,8 @@ allowed-tools:
 
 | 模式 | 觸發 | 說明 |
 |------|------|------|
-| **New** | `/plugin-tools:create-plugin my-plugin` | 從零建立全新 plugin |
-| **Convert** | `/plugin-tools:create-plugin convert skill-name` | 從現有 `.claude/skills/` 轉換成 plugin |
+| **New** | `/harness-devtools:plugin-create my-plugin` | 從零建立全新 plugin |
+| **Convert** | `/harness-devtools:plugin-create convert skill-name` | 從現有 `.claude/skills/` 轉換成 plugin |
 
 ## Execution Steps
 
@@ -163,14 +146,14 @@ allowed-tools:
 
 | Skill | 用途 |
 |-------|------|
-| `/plugin-tools:{skill-1}` | {skill-1 description} |
-| `/plugin-tools:{skill-2}` | {skill-2 description} |
+| `/harness-devtools:{skill-1}` | {skill-1 description} |
+| `/harness-devtools:{skill-2}` | {skill-2 description} |
 
 ## Development
 
 - Plugin structure: see [official plugin-dev](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev)
-- Update after changes: `/plugin-tools:plugin-update {plugin-name}`
-- Health check: `/plugin-tools:plugin-health`
+- Update after changes: `/harness-devtools:plugin-update {plugin-name}`
+- Health check: `/harness-devtools:plugin-health`
 ```
 
 ### Step 7: Update marketplace.json
@@ -225,7 +208,7 @@ Plugin \`{plugin-name}\` created.
 - [x] Committed and pushed
 - [ ] Skills content (TODO: fill in SKILL.md bodies)
 - [ ] Testing with \`claude --plugin-dir\`
-- [ ] Plugin update: \`/plugin-tools:plugin-update {plugin-name}\`
+- [ ] Plugin update: \`/harness-devtools:plugin-update {plugin-name}\`
 
 ### Convert Source
 {if convert mode: list source .claude/skills/ paths}
@@ -248,7 +231,7 @@ claude plugin update {plugin-name}
 Plugin 已建立！接下來：
 1. 填寫 skills/ 裡的 SKILL.md 內容
 2. 用 `claude --plugin-dir ./plugins/{plugin-name}` 本地測試
-3. 測試完成後執行 `/plugin-tools:plugin-update {plugin-name}` 同步
+3. 測試完成後執行 `/harness-devtools:plugin-update {plugin-name}` 同步
 ```
 
 ## Convert Mode 特別注意
@@ -256,14 +239,14 @@ Plugin 已建立！接下來：
 ### 從 local skill 轉換時
 
 1. **不要刪除** `.claude/skills/` 裡的原始檔案 — 讓使用者自己決定何時移除
-2. **Skill 名稱會改變**：`/codex-review` → `/issue-driven-dev:codex-review`（加 namespace）
+2. **Skill 名稱會改變**：`/codex-review` → `/codex-pro:codex-review`（加 namespace）
 3. **allowed-tools 可能需要調整**：local skill 可能用了 project-specific 路徑
 4. **References 目錄**：如果 skill 有 `references/` 子目錄，整個複製
 
 ### 合併多個 skill 到一個 plugin
 
 ```
-/plugin-tools:create-plugin convert codex-review issue
+/harness-devtools:plugin-create convert codex-review issue
 ```
 
 這會把 `.claude/skills/codex-review` 和 `.claude/skills/issue` 合併到同一個 plugin。

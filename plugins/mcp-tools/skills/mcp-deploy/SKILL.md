@@ -1,16 +1,13 @@
 ---
 name: mcp-deploy
-description: 部署 MCP Server 專案（編譯、打包 mcpb、建立 GitHub Release）
-argument-hint: [version]
-allowed-tools: Read, Write, Edit, Bash(swift:*), Bash(lipo:*), Bash(file:*), Bash(shasum:*), Bash(git:*), Bash(gh:*), Bash(zip:*), Bash(rm:*), Bash(cp:*), Bash(mkdir:*), Bash(ls:*), Bash(chmod:*), Bash(npm:*), Bash(python:*), Bash(pip:*), Bash(codesign:*), Grep, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "部署 MCP Server 專案（編譯、打包 mcpb、建立 GitHub Release） Use when the user asks for mcp-deploy or needs this workflow's documented capabilities."
 ---
 
 # MCP Deploy - 部署 MCP 專案
 
 完整的 MCP 專案部署流程：編譯 → 打包 → 發布。
 
-**建立新專案請用 `/mcp-tools:mcp-new-app`**
+**建立新專案請用 `/harness-devtools:mcp-new-app`**
 
 ## 參數
 
@@ -54,7 +51,7 @@ ls -la
 - `mcpb/manifest.json`
 
 如果不存在，提示使用者：
-> 請先 `cd` 到 MCP 專案目錄，或使用 `/mcp-tools:mcp-new-app` 建立新專案
+> 請先 `cd` 到 MCP 專案目錄，或使用 `/harness-devtools:mcp-new-app` 建立新專案
 
 ### Step 2: 識別語言類型
 
@@ -542,7 +539,7 @@ lipo -info ~/bin/$BINARY_NAME
 如果 hash 不一致，**停止並報錯**：
 
 > ❌ Binary 一致性驗證失敗！mcpb/server 和 ~/bin 的 binary 不一致。
-> 請使用 `/mcp-tools:mcp-sync` 修復。
+> 請使用 `/harness-devtools:mcp-sync` 修復。
 
 ---
 
@@ -588,7 +585,7 @@ cat > "$PLUGIN_DIR/.mcp.json" << 'EOF'
 {
   "{project-name}": {
     "type": "stdio",
-    "command": "${CLAUDE_PLUGIN_ROOT}/bin/{project-name}-wrapper.sh",
+    "command": "$PLUGIN_ROOT/bin/{project-name}-wrapper.sh",
     "description": "{description}"
   }
 }

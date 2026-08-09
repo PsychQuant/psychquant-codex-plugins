@@ -1,13 +1,6 @@
 ---
 name: propositions
-description: >-
-  Run the R1-R13 mechanical validator on a propositions JSONL side-file (prop↔tex subset match, cite DAG, UUID v7 uniqueness, claim_type/evidence_class enums, location anchoring); fix location-field drift (refresh-prop-locations.py, dry-run gated); or extract a new JSONL. Use when starting/re-extracting a propositions file, running the mechanical gate before an audit or submission, or when the R13 location-drift WARN spikes after editing main.tex. The mechanical axis — NOT the L4 semantic walk (/math-tools:proofread) or cross-doc drift (/math-tools:manuscript-audit).
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - AskUserQuestion
+description: "Run the R1-R13 mechanical validator on a propositions JSONL side-file (prop↔tex subset match, cite DAG, UUID v7 uniqueness, claim_type/evidence_class enums, location anchoring); fix location-field drift (refresh-prop-locations.py, dry-run gated); or extract a new JSONL. Use when starting/re-extracting a propositions file, running the mechanical gate before an audit or submission, or when the R13 location-drift WARN spikes after editing main.tex. The mechanical axis — NOT the L4 semantic walk (/math-tools:proofread) or cross-doc drift (/math-tools:manuscript-audit). Use when the user asks for propositions or needs this workflow's documented capabilities."
 ---
 
 # Propositions — Extract + Validate + Refresh
@@ -25,7 +18,7 @@ Full schema contract: [`../../docs/SCHEMA.md`](../../docs/SCHEMA.md).
 Every operation below runs a bundled script. Resolve the plugin root once:
 
 ```bash
-PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(ls -d "$HOME"/.claude/plugins/cache/psychquant-claude-plugins/math-tools/*/ 2>/dev/null | sort -V | tail -1)}"
+: "${PLUGIN_ROOT:?PLUGIN_ROOT is required}"
 VALIDATOR="$PLUGIN_ROOT/scripts/validate-propositions.py"
 REFRESH="$PLUGIN_ROOT/scripts/refresh-prop-locations.py"
 [ -f "$VALIDATOR" ] || { echo "validator not found under $PLUGIN_ROOT/scripts/"; exit 2; }

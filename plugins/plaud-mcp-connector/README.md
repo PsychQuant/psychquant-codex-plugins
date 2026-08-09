@@ -271,3 +271,7 @@ from a file in this repo.
 ## License
 
 MIT
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` checks automatically. At task start, run `CLAUDE_PLUGIN_ROOT="$PLUGIN_ROOT" "$PLUGIN_ROOT/hooks/check-updates.sh" || "$PLUGIN_ROOT/hooks/autoupdate-notice.sh"`. These exact references are notice-only: they rate-limit network probes, report stale official Plaud packages or plugin versions, and explain when third-party marketplace auto-update is off. They do not install packages or rewrite another program's marketplace state. Obtain approval before any npm installation or plugin update, and never expose Plaud OAuth tokens.

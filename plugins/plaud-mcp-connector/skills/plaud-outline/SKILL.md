@@ -1,16 +1,6 @@
 ---
 name: plaud-outline
-description: |
-  Get the shape of a recording — what it covered and roughly when — without
-  pulling the whole transcript. Use when the user wants an overview rather than
-  a search or a full read: "what was that meeting about", "give me the structure
-  of the lecture", "which part covers X, roughly", "這場在講什麼", "那個會議的大綱",
-  "跳到討論預算的那段". Also triggers in the languages Plaud localises for (its own
-  hreflang list): "Worum ging es in der Besprechung", "¿de qué trató la reunión?",
-  "de quoi parlait la réunion", "その会議は何の話だったか", "di cosa parlava la riunione",
-  "waar ging die opname over", "sobre o que foi a reunião", "cuộc họp đó nói về gì",
-  "การประชุมนั้นเกี่ยวกับอะไร", "mesyuarat itu tentang apa", "عمّ كان الاجتماع".
-  Not for finding an exact sentence — that is plaud-grep.
+description: "Get the shape of a recording — what it covered and roughly when — without pulling the whole transcript. Use when the user wants an overview rather than a search or a full read: \"what was that meeting about\", \"give me the structure of the lecture\", \"which part covers X, roughly\", \"這場在講什麼\", \"那個會議的大綱\", \"跳到討論預算的那段\". Also triggers in the languages Plaud localises for (its own hreflang list): \"Worum ging es in der Besprechung\", \"¿de qué trató la reunión?\", \"de quoi parlait la réunion\", \"その会議は何の話だったか\", \"di cosa parlava la riunione\", \"waar ging die opname over\", \"sobre o que foi a reunião\", \"cuộc họp đó nói về gì\", \"การประชุมนั้นเกี่ยวกับอะไร\", \"mesyuarat itu tentang apa\", \"عمّ كان الاجتماع\". Not for finding an exact sentence — that is plaud-grep. Use when the user asks for plaud-outline or needs this workflow's documented capabilities."
 ---
 
 # Plaud Outline — the shape of a recording, cheaply
@@ -61,7 +51,7 @@ If the user gave a name rather than an id, resolve it against the local cache �
 that matches on what was *said*, not just on the filename:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" search "<distinctive words>"
+python3 "$PLUGIN_ROOT/scripts/cache.py" search "<distinctive words>"
 ```
 
 Falling back to `plaud search` matches names only, across the newest 500.
@@ -69,7 +59,7 @@ Falling back to `plaud search` matches names only, across the newest 500.
 ### 2. Read the cached one, or fetch
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" show --kind outline "<id>" 2>/dev/null \
+python3 "$PLUGIN_ROOT/scripts/cache.py" show --kind outline "<id>" 2>/dev/null \
   || plaud transcript "<id>" --block outline
 ```
 
@@ -112,7 +102,7 @@ run does not pay for it again:
 ```bash
 tmp=$(mktemp)
 plaud transcript "<id>" --block outline -o "$tmp" 2>/dev/null && \
-  python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" put --id "<id>" --kind outline < "$tmp"
+  python3 "$PLUGIN_ROOT/scripts/cache.py" put --id "<id>" --kind outline < "$tmp"
 rm -f "$tmp"
 ```
 

@@ -1,22 +1,6 @@
 ---
 name: ensemble-minutes-review
-description: |
-  會議記錄 ensemble 審閱：fidelity（忠實性）、completeness（完整性）、attribution（歸屬）、
-  cross-document（佐證文件對照）、devils-advocate。以會議錄音逐字稿為唯一權威來源，
-  逐條檢查記錄的每一項陳述是否站得住，並比對來函、開會通知、前次記錄等佐證文件。
-  Use when: 會議記錄定稿前的事實核對、對外行文前的查核、記錄與逐字稿的一致性驗證。
-argument-hint: "MINUTES_FILE --srt TRANSCRIPT [--docs 'path1,path2'] [--replicas N] [--model sonnet|opus]"
-allowed-tools:
-  - Read
-  - Bash
-  - Grep
-  - Glob
-  - Agent
-  - TaskCreate
-  - TaskUpdate
-  - TaskList
-  - AskUserQuestion
-  - Workflow
+description: "會議記錄 ensemble 審閱：fidelity（忠實性）、completeness（完整性）、attribution（歸屬）、 cross-document（佐證文件對照）、devils-advocate。以會議錄音逐字稿為唯一權威來源， 逐條檢查記錄的每一項陳述是否站得住，並比對來函、開會通知、前次記錄等佐證文件。 Use when: 會議記錄定稿前的事實核對、對外行文前的查核、記錄與逐字稿的一致性驗證。 Use when the user asks for ensemble-minutes-review or needs this workflow's documented capabilities."
 ---
 
 # /ensemble-minutes-review — 會議記錄 Ensemble 審閱

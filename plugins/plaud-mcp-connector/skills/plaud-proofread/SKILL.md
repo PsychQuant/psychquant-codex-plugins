@@ -1,14 +1,6 @@
 ---
 name: plaud-proofread
-description: |
-  Correct ASR mishearings in cached Plaud transcripts using bestasr, so that
-  searching for a term finds it even when Plaud heard it wrong. Use when the user
-  says a name or technical term is transcribed incorrectly, asks to proofread or
-  clean up a transcript, mentions 校對逐字稿 / 專有名詞聽錯 / 人名錯字, or when a
-  plaud-grep search for a term the user is certain was said returns nothing.
-  Also triggers in the languages Plaud localises for (its own hreflang list):
-  "Namen falsch transkribiert", "nombres mal transcritos", "noms mal transcrits", "固有名詞が誤って文字起こしされている", "nomi trascritti male", "namen verkeerd getranscribeerd", "nomes transcritos incorretamente", "tên bị ghi sai", "ชื่อถอดความผิด", "nama tersalah transkrip", "أسماء مكتوبة خطأ".
-argument-hint: "<recording id or name> [--context <doc path>]"
+description: "Correct ASR mishearings in cached Plaud transcripts using bestasr, so that searching for a term finds it even when Plaud heard it wrong. Use when the user says a name or technical term is transcribed incorrectly, asks to proofread or clean up a transcript, mentions 校對逐字稿 / 專有名詞聽錯 / 人名錯字, or when a plaud-grep search for a term the user is certain was said returns nothing. Also triggers in the languages Plaud localises for (its own hreflang list): \"Namen falsch transkribiert\", \"nombres mal transcritos\", \"noms mal transcrits\", \"固有名詞が誤って文字起こしされている\", \"nomi trascritti male\", \"namen verkeerd getranscribeerd\", \"nomes transcritos incorretamente\", \"tên bị ghi sai\", \"ชื่อถอดความผิด\", \"nama tersalah transkrip\", \"أسماء مكتوبة خطأ\". Use when the user asks for plaud-proofread or needs this workflow's documented capabilities."
 ---
 
 # Plaud Proofread
@@ -60,7 +52,7 @@ proofreading will be weak and let them decide whether to continue.
 ### 2. Proofread against that term list
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" show "<id>" > /tmp/plaud-<id>.txt
+python3 "$PLUGIN_ROOT/scripts/cache.py" show "<id>" > /tmp/plaud-<id>.txt
 ```
 
 Then run `/bestasr:srt-proofread` on it with the `context.json` from step 1.
@@ -82,7 +74,7 @@ back. Both are searched — `plaud-grep` recurses into `proofread/`.
 ### 4. Confirm the correction landed
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" search "<the term that was missing>"
+python3 "$PLUGIN_ROOT/scripts/cache.py" search "<the term that was missing>"
 ```
 
 Hits from the proofread copy print with a `[corrected]` tag. That tag is the point:

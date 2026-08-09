@@ -1,9 +1,6 @@
 ---
 name: nearby-bike
-description: Find YouBike (1.0 + 2.0) stations near a location with live available-rent / available-return counts. Use when user says "我附近有 YouBike 嗎 / 哪裡有 ubike / 借車 / 還車 / 信義區誠品 youbike / 北車 youbike" or similar geographic bike queries. Walks user from landmark → coordinates → `bike_stations_nearby`, sorts by distance, surfaces available counts so user can pick a station with capacity.
-allowed-tools:
-  - AskUserQuestion
-  - WebSearch
+description: "Find YouBike (1.0 + 2.0) stations near a location with live available-rent / available-return counts. Use when user says \"我附近有 YouBike 嗎 / 哪裡有 ubike / 借車 / 還車 / 信義區誠品 youbike / 北車 youbike\" or similar geographic bike queries. Walks user from landmark → coordinates → `bike_stations_nearby`, sorts by distance, surfaces available counts so user can pick a station with capacity. Use when the user asks for nearby-bike or needs this workflow's documented capabilities."
 ---
 
 # nearby-bike — find YouBike near a location

@@ -66,3 +66,7 @@ Binary upgrade — bump `version` in `.claude-plugin/plugin.json`; wrapper detec
 ## License
 
 MIT. See [LICENSE](https://github.com/PsychQuant/rush/blob/main/LICENSE) in the binary source repo.
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before first transport query or credential troubleshooting, run `"$PLUGIN_ROOT/hooks/session-start.sh"` manually. The exact replacement reference is `hooks/session-start.sh`; it reports the installed Rush version and checks whether both TDX Keychain entries exist without printing either value. If credentials are absent, use the `setup-tdx` skill so secrets are entered in a separate secure Terminal prompt. Never ask the user to paste `client_secret` into chat.

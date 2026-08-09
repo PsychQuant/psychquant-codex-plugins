@@ -1,16 +1,6 @@
 ---
 name: idd-edit
-description: |
-  編輯既有 GitHub issue comment。支援 append/replace/prepend-note 三種 mode。
-  必 show 原 body + preview 新 body 讓 user confirm。用 `gh api -F body=@file` 避免 backtick escape bug。
-  支援 batch mode（v2.34.0+）：多個 comment 套同一段 edit（如 `comment:NNN comment:MMM --replace --body '...'`），每個 comment 仍 per-confirm。
-  Use when: 補既有 comment 說明（如圖片下方解釋）、修 typo、標示「此 comment 已被後續 errata 修正」。
-  防止的失敗：手動 `gh api PATCH` 字串 escape 錯誤、誤覆蓋未 backup 的原內容。
-argument-hint: "comment:<id>[ comment:<id>...]|#issue --last (--append|--replace [--scope whole-comment|--section <heading>]|--prepend-note) [--body=... | --body-file=...] [--reason=...] [--override-user-content --reason='...']"
-allowed-tools:
-  - Bash(gh:*)
-  - Read
-  - Write
+description: "編輯既有 GitHub issue comment。支援 append/replace/prepend-note 三種 mode。 必 show 原 body + preview 新 body 讓 user confirm。用 `gh api -F body=@file` 避免 backtick escape bug。 支援 batch mode（v2.34.0+）：多個 comment 套同一段 edit（如 `comment:NNN comment:MMM --replace --body '...'`），每個 comment 仍 per-confirm。 Use when: 補既有 comment 說明（如圖片下方解釋）、修 typo、標示「此 comment 已被後續 errata 修正」。 防止的失敗：手動 `gh api PATCH` 字串 escape 錯誤、誤覆蓋未 backup 的原內容。 Use when the user asks for idd-edit or needs this workflow's documented capabilities."
 ---
 
 # /idd-edit — Edit existing issue comment
@@ -69,7 +59,7 @@ idd-issue source.docx       # auto-trigger when source contains ≥2 findings
 
 ## Runtime gates (#154, v2.81.0+)
 
-`/idd-edit` enforces 2 SHALL requirements at runtime via the **Python helper** `plugins/issue-driven-dev/scripts/idd-edit-helper.py` (#155 — replaces inline bash that was non-convergent over 3 verify rounds; the Python layer eliminates the R1/R2/R3 bug classes by-construction). Call `python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" <subcmd> ...` and branch on its exit code:
+`/idd-edit` enforces 2 SHALL requirements at runtime via the **Python helper** `plugins/issue-driven-dev/scripts/idd-edit-helper.py` (#155 — replaces inline bash that was non-convergent over 3 verify rounds; the Python layer eliminates the R1/R2/R3 bug classes by-construction). Call `python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" <subcmd> ...` and branch on its exit code:
 
 | Requirement | Gate | Refuse code |
 |-------------|------|-------------|
@@ -131,7 +121,7 @@ TaskCreate(name="verify_and_report", description="re-fetch comment 比對寫入�
 # stderr (potentially containing $() from cat-on-directory failure etc.)
 # into the eval input, defeating printf %q quoting safety.
 PARSE_ERR_FILE="/tmp/idd-edit-parse-err-$$"
-PARSE_OUT=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" parse-args "$@" 2>"$PARSE_ERR_FILE")
+PARSE_OUT=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" parse-args "$@" 2>"$PARSE_ERR_FILE")
 PARSE_EXIT=$?
 PARSE_ERR=$(cat "$PARSE_ERR_FILE")
 rm -f "$PARSE_ERR_FILE"
@@ -221,7 +211,7 @@ exit 0
 **v2.81.0+ (#154)**: R5 gate refuses modifications to user-authored comments (non-OWNER non-bot) unless `--override-user-content --reason="..."` provided。 Helper does single `gh api` call,checks `author_association` + `user.login`,applies bot allowlist (`*[bot]` pattern + `OWNER` passthrough)。
 
 ```bash
-python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" \
+python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" \
     validate-target "$COMMENT_ID" "$REPO" "$OVERRIDE_USER_CONTENT"
 VALIDATE_EXIT=$?
 case $VALIDATE_EXIT in
@@ -264,12 +254,12 @@ echo "✓ Backup: $BACKUP_FILE"
 
 ### Step 4: Build new body per mode
 
-> **v2.81.0+ (#154)**: audit markers are built via `python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker` — centralizes HTML-comment-escape (`-->` stripping) so attacker-controlled `$REASON` / `$SECTION_FLAG` cannot forge audit trail (closes #154 verify finding C3).
+> **v2.81.0+ (#154)**: audit markers are built via `python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker` — centralizes HTML-comment-escape (`-->` stripping) so attacker-controlled `$REASON` / `$SECTION_FLAG` cannot forge audit trail (closes #154 verify finding C3).
 
 #### Mode: `--append`
 
 ```bash
-EDIT_MARKER=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=append)
+EDIT_MARKER=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=append)
 NEW_BODY="$(cat $BACKUP_FILE)
 
 ---
@@ -282,7 +272,7 @@ $EDIT_MARKER"
 
 # Append R5 override audit marker if applicable
 if [ "$OVERRIDE_USER_CONTENT" = "true" ]; then
-    OVERRIDE_MARKER=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker override mode=append reason="$REASON")
+    OVERRIDE_MARKER=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker override mode=append reason="$REASON")
     NEW_BODY="$NEW_BODY
 
 $OVERRIDE_MARKER"
@@ -296,7 +286,7 @@ R4 gate already enforced in Step 1 — `SCOPE_FLAG` or `SECTION_FLAG` is guarant
 ```bash
 if [ "$SCOPE_FLAG" = "whole-comment" ]; then
     # Whole-comment replacement
-    EDIT_MARKER=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=replace scope=whole-comment backup="$BACKUP_FILE")
+    EDIT_MARKER=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=replace scope=whole-comment backup="$BACKUP_FILE")
     NEW_BODY="$BODY_INPUT
 
 $EDIT_MARKER"
@@ -304,10 +294,10 @@ elif [ -n "$SECTION_FLAG" ]; then
     # Named section replacement via getline pattern (closes R3 C3 BSD awk newline reject)
     REPL_FILE="/tmp/idd-edit-repl-${COMMENT_ID}.md"
     echo "$BODY_INPUT" > "$REPL_FILE"
-    NEW_BODY=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" \
+    NEW_BODY=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" \
                   section-replace "$BACKUP_FILE" "$SECTION_FLAG" "$REPL_FILE")
     rm -f "$REPL_FILE"
-    EDIT_MARKER=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=replace section="$SECTION_FLAG" backup="$BACKUP_FILE")
+    EDIT_MARKER=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=replace section="$SECTION_FLAG" backup="$BACKUP_FILE")
     NEW_BODY="$NEW_BODY
 
 $EDIT_MARKER"
@@ -315,7 +305,7 @@ fi
 
 # Append R5 override audit marker if applicable
 if [ "$OVERRIDE_USER_CONTENT" = "true" ]; then
-    OVERRIDE_MARKER=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker override mode=replace reason="$REASON")
+    OVERRIDE_MARKER=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker override mode=replace reason="$REASON")
     NEW_BODY="$NEW_BODY
 
 $OVERRIDE_MARKER"
@@ -327,7 +317,7 @@ fi
 #### Mode: `--prepend-note`
 
 ```bash
-EDIT_MARKER=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=prepend-note)
+EDIT_MARKER=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker edit mode=prepend-note)
 NEW_BODY="> ⚠️ **Edit $(date +%Y-%m-%d)**: $REASON
 
 ---
@@ -338,7 +328,7 @@ $EDIT_MARKER"
 
 # Append R5 override audit marker if applicable
 if [ "$OVERRIDE_USER_CONTENT" = "true" ]; then
-    OVERRIDE_MARKER=$(python3 "$CLAUDE_PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker override mode=prepend-note reason="$REASON")
+    OVERRIDE_MARKER=$(python3 "$PLUGIN_ROOT/scripts/idd-edit-helper.py" emit-audit-marker override mode=prepend-note reason="$REASON")
     NEW_BODY="$NEW_BODY
 
 $OVERRIDE_MARKER"
@@ -370,7 +360,7 @@ echo "$NEW_BODY" > "$TMP_BODY_FILE"
 # #273：comment surgery 進 egress 網 — 原 raw `gh api` PATCH 完全繞過所有網
 # （#226 rollout 的 tracked-separately 欠帳，於此結清）。
 SCRUB_LEVEL="${SCRUB_LEVEL:-warn}"   # 依 rules/privacy-scrubbing.md 解析（repo tier；互動預設 warn，#226 慣例）
-bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" edit-comment "$COMMENT_ID" \
+bash "$PLUGIN_ROOT/scripts/gh-egress.sh" edit-comment "$COMMENT_ID" \
     --repo "$REPO" --body-file "$TMP_BODY_FILE" --scrub-attested "$SCRUB_LEVEL"
 EGRESS_RC=$?
 rm "$TMP_BODY_FILE"
@@ -501,6 +491,6 @@ Edit 後通常不需要後續 skill。如果是修 diagnosis comment，可能要
 
 ## SKILL↔helper Contract（#163）
 
-本 SKILL 的 bash 與 `scripts/idd-edit-helper.py` 之間的變數契約由 **`scripts/tests/idd-edit-contract/`** 靜態鎖定：SKILL fenced bash 內消費的每個大寫 `$VAR` 必有出處 —（a）SKILL block 內賦值、（b）helper `emit_assignment` / `TARGETS` emit（**helper 源碼即 source of truth**，本節不重列變數清單）、（c）環境 allowlist（`CLAUDE_PLUGIN_ROOT`、`IDD_CALLER` #161 等，明文列於 checker）。此層封殺 #154 R1 B1（`$APPEND_BODY`）/ B2（`$GITHUB_REPO`）的「fixtures 全綠、production 壞掉」class。
+本 SKILL 的 bash 與 `scripts/idd-edit-helper.py` 之間的變數契約由 **`scripts/tests/idd-edit-contract/`** 靜態鎖定：SKILL fenced bash 內消費的每個大寫 `$VAR` 必有出處 —（a）SKILL block 內賦值、（b）helper `emit_assignment` / `TARGETS` emit（**helper 源碼即 source of truth**，本節不重列變數清單）、（c）環境 allowlist（`PLUGIN_ROOT`、`IDD_CALLER` #161 等，明文列於 checker）。此層封殺 #154 R1 B1（`$APPEND_BODY`）/ B2（`$GITHUB_REPO`）的「fixtures 全綠、production 壞掉」class。
 
 **掃描邊界**：只掃 fenced bash blocks（heredoc 在內 — B1 就住在 heredoc）；single-quote 不展開造成的 false positive 由 allowlist 消化；loop 結構 class（R2 H7）不在此層 — 由 `scripts/tests/idd-edit/` fixture 14 的 prose 契約覆蓋。編輯本 SKILL 引入新變數時：在 block 內賦值、或經 helper emit、或（僅環境變數）進 checker allowlist — 三者皆非會被 suite 擋下。

@@ -1,21 +1,6 @@
 ---
 name: apple-agreement-accept
-description: |
-  Unblock Apple notarization / signed releases when blocked by an updated or
-  expired Apple Developer Program License Agreement (the notarytool / Transporter
-  HTTP 403 "A required agreement is missing or has expired"). Accepts the pending
-  agreement on developer.apple.com via Safari + AppleScript, then re-verifies and
-  resumes the release.
-  Use when: `xcrun notarytool` / `make release-signed` fails with 403 "required
-  agreement", or user says "notarization blocked", "公證被擋", "Apple 協議過期",
-  "accept apple agreement", "Program License Agreement", "notary 403", "release
-  卡在 Apple 協議".
-  Do NOT use for 401 "Invalid credentials" (that is an app-specific-password /
-  key problem — re-run `xcrun notarytool store-credentials`, a user-only action).
-allowed-tools:
-  - Bash
-  - Read
-  - AskUserQuestion
+description: "Unblock Apple notarization / signed releases when blocked by an updated or expired Apple Developer Program License Agreement (the notarytool / Transporter HTTP 403 \"A required agreement is missing or has expired\"). Accepts the pending agreement on developer.apple.com via Safari + AppleScript, then re-verifies and resumes the release. Use when: `xcrun notarytool` / `make release-signed` fails with 403 \"required agreement\", or user says \"notarization blocked\", \"公證被擋\", \"Apple 協議過期\", \"accept apple agreement\", \"Program License Agreement\", \"notary 403\", \"release 卡在 Apple 協議\". Do NOT use for 401 \"Invalid credentials\" (that is an app-specific-password / key problem — re-run `xcrun notarytool store-credentials`, a user-only action). Use when the user asks for apple-agreement-accept or needs this workflow's documented capabilities."
 ---
 
 # Apple Agreement Accept — unblock notarization

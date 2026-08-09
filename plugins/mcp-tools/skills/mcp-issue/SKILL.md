@@ -1,8 +1,6 @@
 ---
 name: mcp-issue
-description: 快速對 MCP Server 的 GitHub repo 開 Issue（bug、feature、改善建議），之後再處理
-argument-hint: <mcp-server-name> <問題描述>
-allowed-tools: Bash(gh:*, ls:*, cat:*), Read, Grep, Glob
+description: "快速對 MCP Server 的 GitHub repo 開 Issue（bug、feature、改善建議），之後再處理 Use when the user asks for mcp-issue or needs this workflow's documented capabilities."
 ---
 
 # MCP Issue - 快速開 GitHub Issue
@@ -90,7 +88,7 @@ gh issue create \
 從 Claude Code 對話中記錄，待後續處理。
 
 ---
-*Created via `/mcp-tools:mcp-issue`*
+*Created via `/harness-devtools:mcp-issue`*
 EOF
 )" \
   --label "{label}"

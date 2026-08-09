@@ -1,21 +1,6 @@
 ---
 name: which-better
-description: |
-  找出最適合任務的工具，不限於已安裝的。先掃本機，再上網搜尋更好的替代方案，
-  比較優劣，並提供安裝指令。
-  當用戶說「有沒有更好的工具」「best tool for」「推薦工具」「有什麼替代方案」時觸發。
-argument-hint: "[task description]"
-allowed-tools:
-  - Bash(claude:*)
-  - Bash(brew:*)
-  - Bash(npm:*)
-  - Bash(pip:*)
-  - Bash(pip3:*)
-  - Bash(cargo:*)
-  - Bash(apt:*)
-  - Bash(Rscript:*)
-  - Bash(ls:*)
-  - AskUserQuestion
+description: "找出最適合任務的工具，不限於已安裝的。先掃本機，再上網搜尋更好的替代方案， 比較優劣，並提供安裝指令。 當用戶說「有沒有更好的工具」「best tool for」「推薦工具」「有什麼替代方案」時觸發。 Use when the user asks for which-better or needs this workflow's documented capabilities."
 ---
 
 # Which Better — 全面工具探索

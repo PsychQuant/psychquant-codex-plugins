@@ -1,8 +1,6 @@
 ---
 name: cli-upgrade
-description: 檢查已安裝的 CLI 工具是否有新版本，如有則從 GitHub Release 升級
-argument-hint: [binary-name]
-allowed-tools: Bash, Read, Grep, Glob, AskUserQuestion
+description: "檢查已安裝的 CLI 工具是否有新版本，如有則從 GitHub Release 升級 Use when the user asks for cli-upgrade or needs this workflow's documented capabilities."
 ---
 
 # CLI Upgrade — 升級已安裝的 CLI 工具

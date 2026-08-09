@@ -1,16 +1,13 @@
 ---
 name: mcp-install
-description: 從 GitHub Release 安裝 MCP Server 到 ~/bin
-argument-hint: [version]
-allowed-tools: Bash(gh:*), Bash(curl:*), Bash(chmod:*), Bash(ls:*), Bash(mkdir:*), Bash(rm:*), Read, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "從 GitHub Release 安裝 MCP Server 到 ~/bin Use when the user asks for mcp-install or needs this workflow's documented capabilities."
 ---
 
 # MCP Install - 從 GitHub 安裝 MCP Server
 
 從 GitHub Release 下載並安裝 MCP Server binary 到 `~/bin`。
 
-**部署新版本請用 `/mcp-tools:mcp-deploy`**
+**部署新版本請用 `/harness-devtools:mcp-deploy`**
 
 ## 參數
 

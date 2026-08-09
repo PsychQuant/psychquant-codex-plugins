@@ -1,9 +1,6 @@
 ---
 name: troubleshoot-tcc
-description: Diagnose and fix macOS TCC (Calendar/Reminders) permission issues for che-ical-mcp. Use when user reports calendar tools failing silently, "permission denied" errors, missing TCC dialog after reinstall/upgrade, or asks "為什麼 calendar 不能用". Walks through both TCC layers — the CheICalMCP binary's own grant AND the host-app (responsible process) entry — plus TCC db inspection, --print-tcc-path diagnostic, tccutil reset, and --setup re-prompt flow.
-allowed-tools:
-  - Bash
-  - Read
+description: "Diagnose and fix macOS TCC (Calendar/Reminders) permission issues for che-ical-mcp. Use when user reports calendar tools failing silently, \"permission denied\" errors, missing TCC dialog after reinstall/upgrade, or asks \"為什麼 calendar 不能用\". Walks through both TCC layers — the CheICalMCP binary's own grant AND the host-app (responsible process) entry — plus TCC db inspection, --print-tcc-path diagnostic, tccutil reset, and --setup re-prompt flow. Use when the user asks for troubleshoot-tcc or needs this workflow's documented capabilities."
 ---
 
 # Troubleshoot TCC permissions for che-ical-mcp

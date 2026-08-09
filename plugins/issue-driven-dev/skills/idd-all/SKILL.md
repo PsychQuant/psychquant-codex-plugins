@@ -1,20 +1,6 @@
 ---
 name: idd-all
-description: |
-  自動串連 IDD 完整 workflow（issue → diagnose → implement → verify），按 pr_policy 解析 path 與 interaction 兩軸：PR + unattended（自動化、/loop friendly）或 direct-commit + attended（HITL、user 在 keyboard，sub-skill AskUserQuestion 自然 fire）。停在 verified 等 user 自己 close（永不 auto-close）。
-  Use when: 想一次跑完整條 IDD pipeline、信任 6-AI verify 會抓錯、希望 fire-and-forget；HITL 模式則用於 solo repo 想被 sub-skill 諮詢的情境。
-  防止的失敗：手動跑 5 個 idd-* skill 太繁瑣、忘記中間某一步、orchestration 一致性。
-argument-hint: "[#NNN | 'issue description'] [--pr | --no-pr] [--review] [--cwd /path/to/clone] (empty = interactive; --no-pr 觸發 HITL direct-commit + attended; --review opt-in re-opens Foresay confirmation loop at terminal report)"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Bash(grep:*)
-  - Bash(find:*)
-  - Read
-  - Glob
-  - Grep
-  - AskUserQuestion
-  - Skill
+description: "自動串連 IDD 完整 workflow（issue → diagnose → implement → verify），按 pr_policy 解析 path 與 interaction 兩軸：PR + unattended（自動化、/loop friendly）或 direct-commit + attended（HITL、user 在 keyboard，sub-skill AskUserQuestion 自然 fire）。停在 verified 等 user 自己 close（永不 auto-close）。 Use when: 想一次跑完整條 IDD pipeline、信任 6-AI verify 會抓錯、希望 fire-and-forget；HITL 模式則用於 solo repo 想被 sub-skill 諮詢的情境。 防止的失敗：手動跑 5 個 idd-* skill 太繁瑣、忘記中間某一步、orchestration 一致性。 Use when the user asks for idd-all or needs this workflow's documented capabilities."
 ---
 
 # /idd-all — 自動 IDD Pipeline
@@ -208,7 +194,7 @@ Phase 1 之前先驗 delegation 依賴，避免 unattended chain 中途 abort �
 
 ```bash
 # superpowers — 無條件 hard gate（diagnose/implement 的 delegation 必經）
-"$CLAUDE_PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
+"$PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
   claude-plugins-official superpowers || abort "superpowers missing — install first (see hint above), then re-run /idd-all"
 
 # spectra — Phase 0 只 warn（complexity 尚未判定，SDD path 不一定觸發）；
@@ -337,7 +323,7 @@ echo "→ Path: ${PATH_AXIS} (${INTERACTION}) — ${REASON}"
 # Unattended signal (#123 — normative contract: references/unattended-contract.md)
 # State file 是 harness 內唯一跨 tool-call 可靠訊號（env var 不跨 fresh shell、
 # TTY 恆非互動 #222）。attended 分支的 clear 是防呆：清掉 crashed prior run 的殘留。
-. "$CLAUDE_PLUGIN_ROOT/scripts/lib/unattended-state.sh"
+. "$PLUGIN_ROOT/scripts/lib/unattended-state.sh"
 if [ "$INTERACTION" = "unattended" ]; then
   mark_unattended "$CWD" "idd-all"
 else
@@ -448,7 +434,7 @@ Phase 0.5 解析出 `(PATH_AXIS, INTERACTION)` 後,若 tuple 是 `(PR, unattende
 
 ```bash
 if [ "$PATH_AXIS" = "PR" ] && [ "$INTERACTION" = "unattended" ]; then
-  if ! "$CLAUDE_PLUGIN_ROOT/scripts/check-ralph-loop.sh" 2>/dev/null; then
+  if ! "$PLUGIN_ROOT/scripts/check-ralph-loop.sh" 2>/dev/null; then
     echo "⚠ ralph-loop plugin not detected — required to drive (PR, unattended) verify-fix loop."
     echo "  Degrading to (direct-commit, attended) for backward-compat (#28 B4 design)."
     echo "  To restore (PR, unattended): claude plugin install ralph-loop@claude-plugins-official"

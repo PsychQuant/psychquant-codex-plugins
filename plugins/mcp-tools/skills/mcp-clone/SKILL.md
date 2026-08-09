@@ -1,17 +1,14 @@
 ---
 name: mcp-clone
-description: Clone 參考 MCP Server 到 references/ 並自動分析可升級功能
-argument-hint: <github-url> [target-mcp-project]
-allowed-tools: Bash(git:*), Bash(ls:*), Bash(mkdir:*), Bash(rm:*), Bash(gh:*), Read, Write, Edit, Grep, Glob, AskUserQuestion, Task, Skill, WebFetch
-disable-model-invocation: true
+description: "Clone 參考 MCP Server 到 references/ 並自動分析可升級功能 Use when the user asks for mcp-clone or needs this workflow's documented capabilities."
 ---
 
 # MCP Clone - 參考原始碼 Clone + 升級分析
 
 直接 clone 指定的 GitHub repo 到當前 MCP 專案的 `references/` 資料夾，自動分析可借鏡的功能並產生升級建議。
 
-**搜尋競品請用 `/mcp-tools:mcp-clone-references`**
-**手動升級分析請用 `/mcp-tools:mcp-upgrade`**
+**搜尋競品請用 `/harness-devtools:mcp-clone-references`**
+**手動升級分析請用 `/harness-devtools:mcp-upgrade`**
 
 ## 參數
 
@@ -241,8 +238,8 @@ head -20 "$CLONE_DIR/README.md"
 ## 下一步
 
 - [ ] 確認要實作哪些功能
-- [ ] 用 `/mcp-tools:mcp-upgrade features` 執行正式升級流程
-- [ ] 完成後用 `/mcp-tools:mcp-deploy` 部署新版
+- [ ] 用 `/harness-devtools:mcp-upgrade features` 執行正式升級流程
+- [ ] 完成後用 `/harness-devtools:mcp-deploy` 部署新版
 ```
 
 ### Step 2: 儲存報告
@@ -260,7 +257,7 @@ mkdir -p "$MCP_PROJECT_DIR/docs"
 > 分析完成！發現 {N} 個可借鏡的功能。要怎麼處理？
 
 **選項**：
-- **執行 mcp-upgrade** — 串接 `/mcp-tools:mcp-upgrade features` 正式升級
+- **執行 mcp-upgrade** — 串接 `/harness-devtools:mcp-upgrade features` 正式升級
 - **我先看報告** — 結束，使用者自行決定
 - **直接開始實作** — 從高優先功能開始實作
 
@@ -301,31 +298,31 @@ done
 
 ```bash
 # Clone 指定 repo 到當前 MCP 專案
-/mcp-tools:mcp-clone https://github.com/s-morgan-jeffries/apple-mail-mcp
+/harness-devtools:mcp-clone https://github.com/s-morgan-jeffries/apple-mail-mcp
 
 # Clone 到指定 MCP 專案
-/mcp-tools:mcp-clone https://github.com/user/repo che-apple-mail-mcp
+/harness-devtools:mcp-clone https://github.com/user/repo che-apple-mail-mcp
 
 # 列出所有 references
-/mcp-tools:mcp-clone --list
+/harness-devtools:mcp-clone --list
 ```
 
 ### 與其他命令的關係
 
 ```
-/mcp-tools:mcp-clone <url>           直接 clone + 分析
+/harness-devtools:mcp-clone <url>           直接 clone + 分析
         │
         ├── 自動產生功能比較和升級建議
         │
         ▼
-/mcp-tools:mcp-upgrade features  （可選）正式升級流程
+/harness-devtools:mcp-upgrade features  （可選）正式升級流程
         │
         ▼
-/mcp-tools:mcp-deploy            部署新版
+/harness-devtools:mcp-deploy            部署新版
 ```
 
 | 命令 | 用途 | 輸入 |
 |------|------|------|
-| `/mcp-tools:mcp-clone` | 給 URL，clone + 分析 | GitHub URL |
-| `/mcp-tools:mcp-clone-references` | 搜尋競品，批次 clone | 關鍵字 |
-| `/mcp-tools:mcp-upgrade` | 正式升級流程 | focus area |
+| `/harness-devtools:mcp-clone` | 給 URL，clone + 分析 | GitHub URL |
+| `/harness-devtools:mcp-clone-references` | 搜尋競品，批次 clone | 關鍵字 |
+| `/harness-devtools:mcp-upgrade` | 正式升級流程 | focus area |

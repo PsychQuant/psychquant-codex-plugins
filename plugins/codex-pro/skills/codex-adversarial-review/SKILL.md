@@ -1,17 +1,6 @@
 ---
 name: codex-adversarial-review
-description: |
-  對 code（uncommitted diff / file / branch comparison）跑 single-oracle hostile reviewer pass — 把 user 設計 / 既有 code 當作要被攻擊的目標、產出 challenges 而非 assessment。v0.2 — untracked-by-default：`--diff` mode 現在含 `git diff HEAD` + untracked file enumeration（v0.1 silent omission bug 已修），含 binary path-only + per-file 64KB / aggregate 512KB size cap + pre-first-commit fallback + target_invalid post-filter pre-flight 延伸 condition。透過 codex-call HTTPS direct（無 subprocess、嚴守 Design constraint #1）跑、結果寫入 .codex-pro/adversarial-review-<timestamp>.md 結構化檔案。
-  與 /codex-pro:codex-review 的差別：review 是「assessment — 我幫你找 bug」、adversarial-review 是「challenge — 我幫你壓力測試 trade-off / assumption」。Mental model 一句話對比：review 找 bug、adversarial-review 找盲點。
-  Output 為 4 mandatory H2 sections（Assumptions Challenged / Failure Modes / Alternative Approaches / Trade-off Counterarguments）、每段 non-empty。
-  支援 --focus <area>（≤200 chars after strip、fenced-delimiter 注入防 prompt-injection）+ --depth shallow|deep（預設 deep）。
-  v0.3 — profile-aware：`--model` / `--effort` / `--max-time` 從 `~/.codex-pro/profile.yaml`（global）+ `.codex-pro/profile.yaml`（project）resolve；`--focus` 未給時用 profile `focus_default`；未設 profile 時沿用 hardcoded default（gpt-5.6-sol / xhigh / 600 / 無 focus）；已設 profile 者 100% backward compatible。見 `/codex-pro:codex-config`。
-  Fail-fast 4 類：rate_limit / oauth_invalid / timeout / target_invalid（target_invalid 為 adversarial-review-specific pre-flight class、防空 prompt 浪費 quota）。**不 retry**。
-  Use when: 使用者輸入 /codex-pro:codex-adversarial-review、需要 stress-test 設計 / challenge assumption / 壓力測試 trade-off / hostile reviewer 視角 / devil's advocate 評論。
-  Trigger keywords: adversarial review, hostile review, challenge design, stress-test, 壓力測試, devil's advocate, attack design, pressure test
-allowed-tools:
-  - Bash
-  - Read
+description: "對 code（uncommitted diff / file / branch comparison）跑 single-oracle hostile reviewer pass — 把 user 設計 / 既有 code 當作要被攻擊的目標、產出 challenges 而非 assessment。v0.2 — untracked-by-default：`--diff` mode 現在含 `git diff HEAD` + untracked file enumeration（v0.1 silent omission bug 已修），含 binary path-only + per-file 64KB / aggregate 512KB size cap + pre-first-commit fallback + target_invalid post-filter pre-flight 延伸 condition。透過 codex-call HTTPS direct（無 subprocess、嚴守 Design constraint #1）跑、結果寫入 .codex-pro/adversarial-review-[timestamp].md 結構化檔案。 與 /codex-pro:codex-review 的差別：review 是「assessment — 我幫你找 bug」、adversarial-review 是「challenge — 我幫你壓力測試 trade-off / assumption」。Mental model 一句話對比：review 找 bug、adversarial-review 找盲點。 Use when the user asks for codex-adversarial-review or needs this workflow's documented capabilities."
 ---
 
 # /codex-pro:codex-adversarial-review — Hostile Reviewer Pass (v0.1 single oracle)

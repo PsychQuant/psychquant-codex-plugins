@@ -1,16 +1,13 @@
 ---
 name: mcp-new-app
-description: 互動式建立新 MCP Server 專案（Swift/Python/TypeScript）
-argument-hint: [project-name]
-allowed-tools: Write, Read, Bash(mkdir:*), Bash(git:*), Bash(chmod:*), Bash(swift:*), Bash(npm:*), Bash(python:*), Glob, AskUserQuestion
-disable-model-invocation: true
+description: "互動式建立新 MCP Server 專案（Swift/Python/TypeScript） Use when the user asks for mcp-new-app or needs this workflow's documented capabilities."
 ---
 
 # MCP New App - 建立新 MCP 專案
 
 互動式建立完整的 MCP Server 專案結構。
 
-**部署專案請用 `/mcp-tools:mcp-deploy`**
+**部署專案請用 `/harness-devtools:mcp-deploy`**
 
 ## 參數
 
@@ -640,7 +637,7 @@ SOFTWARE.
    - Swift: `swift build`
    - Python: `pip install -e .`
    - TypeScript: `npm install && npm run build`
-3. **部署**：使用 `/mcp-tools:mcp-deploy`
+3. **部署**：使用 `/harness-devtools:mcp-deploy`
    - 會自動編譯、打包 .mcpb、發布到 GitHub Release
 ```
 

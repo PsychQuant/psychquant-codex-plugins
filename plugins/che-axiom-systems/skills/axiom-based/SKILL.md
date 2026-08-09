@@ -1,7 +1,6 @@
 ---
 name: axiom-based
-description: 讓回答 axiom-based — 把內建/本地公理化領域的公理帶進對話，作為產出的約束與引用依據。Use when the conversation touches any axiomatized topic：統計推導・迴歸・估計（statistics）、APA 引用格式（apa7-style）、決策理論・效用・悖論（decision-making）、資訊理論・熵（information-theory）、體重控制・碳平衡（weight-control）、數學寫作（mathematical-writing）、數學學習（mathematical-learning）、邏輯與後設邏輯（logic-and-language）、語言習得（language-learning）、日本文學敘事（japanese-narrative）、音樂作曲（musical-composition）、筆記寫作（note-writing）、哲學（philosophy）、ASBE 方法論（asbe）— 自動精簡引用相關公理。也用於：使用者問有哪些公理／某領域有什麼原則、想查或想修改某條公理。Ground answers in the bundled axiomatization domains; the fuzzy "which domain / which axiom" resolution belongs to this skill, not the user.
-argument-hint: "[domain:query | axiom-ID | 自然語言 | --list]（裸呼叫＝載入路由待命，不報錯）"
+description: "讓回答 axiom-based — 把內建/本地公理化領域的公理帶進對話，作為產出的約束與引用依據。Use when the conversation touches any axiomatized topic：統計推導・迴歸・估計（statistics）、APA 引用格式（apa7-style）、決策理論・效用・悖論（decision-making）、資訊理論・熵（information-theory）、體重控制・碳平衡（weight-control）、數學寫作（mathematical-writing）、數學學習（mathematical-learning）、邏輯與後設邏輯（logic-and-language）、語言習得（language-learning）、日本文學敘事（japanese-narrative）、音樂作曲（musical-composition）、筆記寫作（note-writing）、哲學（philosophy）、ASBE 方法論（asbe）— 自動精簡引用相關公理。也用於：使用者問有哪些公理／某領域有什麼原則、想查或想修改某條公理。Ground answers in the bundled axiomatization domains; the fuzzy \"which domain / which axiom\" resolution belongs to this skill, not the user. Use when the user asks for axiom-based or needs this workflow's documented capabilities."
 ---
 
 # axiom-based
@@ -10,7 +9,7 @@ argument-hint: "[domain:query | axiom-ID | 自然語言 | --list]（裸呼叫＝
 
 ## 資料路徑
 
-公理資料隨 plugin 散布，存放在 `${CLAUDE_PLUGIN_ROOT}/domains/`。`${CLAUDE_PLUGIN_ROOT}` 是 Claude Code 自動提供的 env var（plugin 安裝根目錄），可在 Bash 中以 `echo "$CLAUDE_PLUGIN_ROOT"` 取得。本檔內所有 `domains/`、`foundations/`、`templates/` 都指 plugin-root-relative 位置，不是使用者 cwd。
+公理資料隨 plugin 散布，存放在 `$PLUGIN_ROOT/domains/`。`$PLUGIN_ROOT` 是 Claude Code 自動提供的 env var（plugin 安裝根目錄），可在 Bash 中以 `echo "$PLUGIN_ROOT"` 取得。本檔內所有 `domains/`、`foundations/`、`templates/` 都指 plugin-root-relative 位置，不是使用者 cwd。
 
 **搜尋範圍 = plugin 內建 ∪ 本地**：若 cwd 存在 `domains/` 或 `axioms/`（`/axiom-create` 本地模式的產物），一併納入解析；結果標明來源 `[plugin]` / `[local]`。
 
@@ -38,7 +37,7 @@ argument-hint: "[domain:query | axiom-ID | 自然語言 | --list]（裸呼叫＝
 
 ## 路由（domain 級）
 
-1. **讀 `${CLAUDE_PLUGIN_ROOT}/domains/TOPICS.yaml`**（一次讀取）：以 `keywords`/`aliases` 對查詢或當前話題匹配 → domain 候選（可多個）。
+1. **讀 `$PLUGIN_ROOT/domains/TOPICS.yaml`**（一次讀取）：以 `keywords`/`aliases` 對查詢或當前話題匹配 → domain 候選（可多個）。
 2. TOPICS.yaml 缺失、或條目與 `domains/` 目錄漂移 → **fallback**：讀 INDEX.md + `ls domains/` 路由，並警告需三件套同步。
 3. 本地來源：即時掃描 cwd `domains/`／`axioms/` 各域的 `domain.yaml`（名稱 + description）納入候選，標 `[local]`。
 4. 在候選 domain 內做 **format-aware 搜尋**（先讀該域 `domain.yaml` 的 `format`）：
@@ -100,7 +99,7 @@ freeform domain — entry-point 相對路徑 + 摘錄：
 
 ## --list 模式
 
-**直接讀 `${CLAUDE_PLUGIN_ROOT}/domains/INDEX.md`** 作為輸出來源（決定性）；領域總數由 INDEX 列數推導。另以一次 `ls domains/` 交叉核對目錄與 INDEX 是否漂移（drift 檢查，不是輸出來源）。輸出格式：
+**直接讀 `$PLUGIN_ROOT/domains/INDEX.md`** 作為輸出來源（決定性）；領域總數由 INDEX 列數推導。另以一次 `ls domains/` 交叉核對目錄與 INDEX 是否漂移（drift 檢查，不是輸出來源）。輸出格式：
 
 ```
 📚 Axiomatization Systems — 14 domains

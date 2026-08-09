@@ -1,10 +1,6 @@
 ---
 name: setup-tdx
-description: Guide user through obtaining TDX (運輸資料流通服務) credentials and seeding them into the macOS keychain so rush tools can authenticate. Handles both first-time users with no TDX account (walks through registration + API-key retrieval) and users who already have credentials. Use when rush tools fail with "TDX auth failed" / "Missing TDX credentials" / "401", when the SessionStart banner shows "⚠ TDX credentials missing", or when the user asks to set up TDX / 註冊 TDX / 拿 TDX API key / 設定憑證. Credentials live under keychain service "che-transport-tdx" with accounts "client_id" and "client_secret".
-allowed-tools:
-  - Bash
-  - Read
-  - AskUserQuestion
+description: "Guide user through obtaining TDX (運輸資料流通服務) credentials and seeding them into the macOS keychain so rush tools can authenticate. Handles both first-time users with no TDX account (walks through registration + API-key retrieval) and users who already have credentials. Use when rush tools fail with \"TDX auth failed\" / \"Missing TDX credentials\" / \"401\", when the SessionStart banner shows \"⚠ TDX credentials missing\", or when the user asks to set up TDX / 註冊 TDX / 拿 TDX API key / 設定憑證. Credentials live under keychain service \"che-transport-tdx\" with accounts \"client_id\" and \"client_secret\". Use when the user asks for setup-tdx or needs this workflow's documented capabilities."
 ---
 
 # Setup TDX credentials for rush

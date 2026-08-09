@@ -1,15 +1,6 @@
 ---
 name: plaud-index
-description: |
-  Build or refresh the local Plaud transcript cache so recordings can be searched
-  by their CONTENT, not just their filename. Use when the user says "index my
-  Plaud recordings", "sync Plaud transcripts", "重建 Plaud 索引", "更新逐字稿快取",
-  or when a plaud-grep search reports the cache is empty or stale. Also use before
-  any question of the form "which recording mentioned X" — that question cannot be
-  answered until the transcripts are on disk.
-  Also triggers in the languages Plaud localises for (its own hreflang list):
-  "Plaud-Aufnahmen indexieren", "indexar mis grabaciones de Plaud", "indexer mes enregistrements Plaud", "Plaudの録音をインデックス化", "indicizza le registrazioni Plaud", "Plaud-opnames indexeren", "indexar minhas gravações Plaud", "lập chỉ mục bản ghi Plaud", "จัดทำดัชนีการบันทึก Plaud", "indeks rakaman Plaud", "فهرسة تسجيلات بلود".
-argument-hint: "[--days N | --all | --since YYYY-MM-DD]"
+description: "Build or refresh the local Plaud transcript cache so recordings can be searched by their CONTENT, not just their filename. Use when the user says \"index my Plaud recordings\", \"sync Plaud transcripts\", \"重建 Plaud 索引\", \"更新逐字稿快取\", or when a plaud-grep search reports the cache is empty or stale. Also use before any question of the form \"which recording mentioned X\" — that question cannot be answered until the transcripts are on disk. Also triggers in the languages Plaud localises for (its own hreflang list): \"Plaud-Aufnahmen indexieren\", \"indexar mis grabaciones de Plaud\", \"indexer mes enregistrements Plaud\", \"Plaudの録音をインデックス化\", \"indicizza le registrazioni Plaud\", \"Plaud-opnames indexeren\", \"indexar minhas gravações Plaud\", \"lập chỉ mục bản ghi Plaud\", \"จัดทำดัชนีการบันทึก Plaud\", \"indeks rakaman Plaud\", \"فهرسة تسجيلات بلود\". Use when the user asks for plaud-index or needs this workflow's documented capabilities."
 ---
 
 # Plaud Index — land transcripts on disk
@@ -46,7 +37,7 @@ MCP — do not silently fall back to scraping.
 ### 1. Read what is already cached
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" status
+python3 "$PLUGIN_ROOT/scripts/cache.py" status
 ```
 
 Keep the id set (`--ids-only`) for the diff in step 3.
@@ -76,7 +67,7 @@ Walking the whole library to find three new recordings costs more every time
 the library grows. Ask where you are allowed to stop:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" status --list-cutoff
+python3 "$PLUGIN_ROOT/scripts/cache.py" status --list-cutoff
 ```
 
 | Exit | Meaning |
@@ -93,7 +84,7 @@ Then, after each page, hand it the page's `created_at` values and do what it say
 
 ```bash
 printf '%s\n' <created_at of every entry on this page, in the order returned> \
-  | python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" should-stop-paging \
+  | python3 "$PLUGIN_ROOT/scripts/cache.py" should-stop-paging \
       --cutoff "<the cutoff>" \
       --prev-last "<the LAST created_at of the previous page, omit on page 1>" \
       ${ANOMALY_SEEN:+--anomaly-seen}
@@ -142,7 +133,7 @@ page.
 #### Record the sweep — or the early exit never turns on
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" mark-full-sweep
+python3 "$PLUGIN_ROOT/scripts/cache.py" mark-full-sweep
 ```
 
 Run this **only** when all three held on the walk you just finished:
@@ -271,7 +262,7 @@ CLI upgrade, because a later version could still start paginating.
 ```bash
 tmp=$(mktemp)
 plaud transcript "<id>" -o "$tmp"          # never touches the model context
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" put \
+python3 "$PLUGIN_ROOT/scripts/cache.py" put \
   --id "<id>" --name "<name>" --created-at "<created_at>" --duration "<duration>" \
   --complete true --pages 1 --last-cursor "" < "$tmp"
 rm -f "$tmp"
@@ -303,7 +294,7 @@ either way, filler roughly halved). Subtitles want the tidy one; nobody reads
 ```bash
 tmp=$(mktemp)
 plaud transcript "<id>" --polished -o "$tmp" 2>/dev/null && \
-  python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" put --id "<id>" --kind polish < "$tmp"
+  python3 "$PLUGIN_ROOT/scripts/cache.py" put --id "<id>" --kind polish < "$tmp"
 rm -f "$tmp"
 ```
 
@@ -338,7 +329,7 @@ searching, so index both.
 # CLI path — stays out of the model context, same as the transcript
 tmp=$(mktemp)
 plaud summary "<id>" -o "$tmp" 2>/dev/null && \
-  python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" put --id "<id>" --kind summary < "$tmp"
+  python3 "$PLUGIN_ROOT/scripts/cache.py" put --id "<id>" --kind summary < "$tmp"
 rm -f "$tmp"
 ```
 
@@ -425,7 +416,7 @@ disk — a cache that looks populated and is 1/N complete. Concatenate every pag
 first, normalise, then write one entry:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" put \
+python3 "$PLUGIN_ROOT/scripts/cache.py" put \
   --id "<id>" \
   --name "<name>" \
   --created-at "<created_at>" \

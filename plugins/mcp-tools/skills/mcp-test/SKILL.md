@@ -1,15 +1,13 @@
 ---
 name: mcp-test
-description: MCP Server 完整功能測試（驗證所有 tools）
-argument-hint: <mcp-server-name>
-allowed-tools: Bash(claude mcp:*), Bash(grep:*), Read, Grep, Glob
+description: "MCP Server 完整功能測試（驗證所有 tools） Use when the user asks for mcp-test or needs this workflow's documented capabilities."
 ---
 
 # MCP Test - 完整功能測試
 
 開發完成後，使用此流程驗證 MCP Server 所有功能。
 
-**問題診斷請用 `/mcp-tools:mcp-debug`**
+**問題診斷請用 `/harness-devtools:mcp-debug`**
 
 ## 參數
 
@@ -40,7 +38,7 @@ TaskCreate(name="generate_report", description="Phase 3: 產生測試報告 + �
 claude mcp list 2>&1 | grep -A1 "$1"
 ```
 
-如果連線失敗，請先使用 `/mcp-tools:mcp-diagnose` 診斷問題。
+如果連線失敗，請先使用 `/harness-devtools:mcp-diagnose` 診斷問題。
 
 ### Step 2: 識別框架（簡化）
 

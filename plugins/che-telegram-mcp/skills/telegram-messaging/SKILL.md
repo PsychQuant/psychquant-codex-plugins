@@ -1,6 +1,6 @@
 ---
 name: telegram-messaging
-description: Guide for using Telegram MCP tools across both servers — telegram-all (personal account, full access) and telegram-bot (Bot API). Covers reading chats, sending messages, search, history, group management, and how to pick the right server. Use when the user asks about Telegram messages, chats, contacts, or bot operations.
+description: "Guide for using Telegram MCP tools across both servers — telegram-all (personal account, full access) and telegram-bot (Bot API). Covers reading chats, sending messages, search, history, group management, and how to pick the right server. Use when the user asks about Telegram messages, chats, contacts, or bot operations. Use when the user asks for telegram-messaging or needs this workflow's documented capabilities."
 ---
 
 # Telegram Messaging

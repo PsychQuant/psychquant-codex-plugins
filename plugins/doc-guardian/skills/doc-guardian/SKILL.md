@@ -1,6 +1,6 @@
 ---
 name: doc-guardian
-description: Check whether a Git repository needs changelog, project-guidance, or GitHub Wiki updates by running the plugin's existing documentation guardian scripts manually. Use after commits, before finishing repository work, or when the user asks whether README.md, CLAUDE.md, changelog entries, or the wiki are out of date.
+description: "Check whether a Git repository needs changelog, project-guidance, or GitHub Wiki updates by running the plugin's existing documentation guardian scripts manually. Use after commits, before finishing repository work, or when the user asks whether README.md, CLAUDE.md, changelog entries, or the wiki are out of date. Use when the user asks for doc-guardian or needs this workflow's documented capabilities."
 ---
 
 # Documentation Guardian

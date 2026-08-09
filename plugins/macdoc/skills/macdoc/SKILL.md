@@ -1,11 +1,6 @@
 ---
 name: macdoc
-description: |
-  macOS 原生文件處理 CLI 工具的使用指南。
-  當需要做格式轉換（SRT→HTML、MD→HTML、DOCX→MD）、
-  或 SRT 逐字稿處理時使用。文字辨識（OCR）已移交 bestOCR（macdoc#145），
-  提到 OCR 時請改用 bestocr 相關 skill。
-  觸發詞：「macdoc」「轉換格式」「逐字稿轉HTML」
+description: "macOS 原生文件處理 CLI 工具的使用指南。 當需要做格式轉換（SRT→HTML、MD→HTML、DOCX→MD）、 或 SRT 逐字稿處理時使用。文字辨識（OCR）已移交 bestOCR（macdoc#145）， 提到 OCR 時請改用 bestocr 相關 skill。 觸發詞：「macdoc」「轉換格式」「逐字稿轉HTML」 Use when the user asks for macdoc or needs this workflow's documented capabilities."
 ---
 
 # macdoc — macOS 原生文件處理 CLI

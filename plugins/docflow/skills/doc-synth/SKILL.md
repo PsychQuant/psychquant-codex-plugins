@@ -1,24 +1,6 @@
 ---
 name: doc-synth
-description: |
-  Semantic synthesis between 2+ document versions (not git-style line merge).
-  Input: N source docs (.tex / .md / .ipynb / .docx). User specifies dimension-level
-  take/leave decisions (e.g., "structure from A, methodology section from B, conclusion
-  from C"). Plugin produces synthesized output with provenance tracking.
-  Use when: combining advantages from multiple drafts, integrating reviewer suggestions
-  with original draft, merging student work + teacher reference into best-of-both.
-  Differs from: git merge (mechanical line-level), revise (single source improved),
-  ensemble (output averaging — this picks dimensions, not averages outputs).
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - Grep
-  - Glob
-  - AskUserQuestion
-  - TaskCreate
-  - TaskUpdate
+description: "Semantic synthesis between 2+ document versions (not git-style line merge). Input: N source docs (.tex / .md / .ipynb / .docx). User specifies dimension-level take/leave decisions (e.g., \"structure from A, methodology section from B, conclusion from C\"). Plugin produces synthesized output with provenance tracking. Use when: combining advantages from multiple drafts, integrating reviewer suggestions with original draft, merging student work + teacher reference into best-of-both. Differs from: git merge (mechanical line-level), revise (single source improved), ensemble (output averaging — this picks dimensions, not averages outputs). Use when the user asks for doc-synth or needs this workflow's documented capabilities."
 ---
 
 # doc-synth — Semantic Synthesis Between Document Versions

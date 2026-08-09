@@ -1,8 +1,6 @@
 ---
 name: che-duckdb-mcp
-description: Guide for using the che-duckdb-mcp MCP tools to search DuckDB documentation and operate local DuckDB databases. Use when user asks about DuckDB SQL syntax, DuckDB functions (read_csv, json_extract, etc.), querying local .duckdb files, or anything related to DuckDB.
-allowed-tools:
-  - mcp__plugin_che-duckdb-mcp_duckdb__*
+description: "Guide for using the che-duckdb-mcp MCP tools to search DuckDB documentation and operate local DuckDB databases. Use when user asks about DuckDB SQL syntax, DuckDB functions (read_csv, json_extract, etc.), querying local .duckdb files, or anything related to DuckDB. Use when the user asks for che-duckdb-mcp or needs this workflow's documented capabilities."
 ---
 
 # che-duckdb-mcp — DuckDB Documentation & Local Database

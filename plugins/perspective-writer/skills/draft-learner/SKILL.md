@@ -1,11 +1,6 @@
 ---
 name: draft-learner
-description: >
-  Auto-learn from user edits to draft files. When a system-reminder shows a draft was modified,
-  diff the changes, extract concrete rules, and persist them to the right rules location. Trigger when you
-  detect a file modification system-reminder on a file you recently wrote or edited.
-argument-hint: (auto-triggered from file modification)
-allowed-tools: Read, Edit, Write, Grep, Glob, TaskCreate, TaskUpdate, TaskList
+description: "Auto-learn from user edits to draft files. When a system-reminder shows a draft was modified, diff the changes, extract concrete rules, and persist them to the right rules location. Trigger when you detect a file modification system-reminder on a file you recently wrote or edited. Use when the user asks for draft-learner or needs this workflow's documented capabilities."
 ---
 
 # Draft Learner

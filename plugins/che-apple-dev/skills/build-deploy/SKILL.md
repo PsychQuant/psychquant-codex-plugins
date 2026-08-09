@@ -1,15 +1,6 @@
 ---
 name: build-deploy
-description: |
-  Build and deploy Xcode projects to Mac or iOS devices in one step.
-  Use when user says "build and deploy", "deploy to iPad", "rebuild server",
-  "install on device", or wants to test changes on a physical device.
-  Handles xcodegen → xcodebuild → install → launch automatically.
-allowed-tools:
-  - Bash
-  - Read
-  - Glob
-  - AskUserQuestion
+description: "Build and deploy Xcode projects to Mac or iOS devices in one step. Use when user says \"build and deploy\", \"deploy to iPad\", \"rebuild server\", \"install on device\", or wants to test changes on a physical device. Handles xcodegen → xcodebuild → install → launch automatically. Use when the user asks for build-deploy or needs this workflow's documented capabilities."
 ---
 
 # Build & Deploy

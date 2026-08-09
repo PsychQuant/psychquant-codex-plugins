@@ -1,14 +1,6 @@
 ---
 name: codex-config
-description: |
-  顯示 codex-pro 已 resolve 的 profile 內容 — 列出 model / effort / max_time / focus_default 4 個 field 的當前值與來源（global / project / default）。
-  Profile 來源兩 layer：global `~/.codex-pro/profile.yaml` + project `<cwd>/.codex-pro/profile.yaml`、project per-field override global、missing field fall back hardcoded default。
-  Read-only consumer category — 純檔案讀取、無 file mutation、不 spawn 任何 subprocess、stdout-only markdown table。
-  與 setup / status / result / cancel 同 category；對 producer skills（review / rescue / adversarial-review）以及 batch exception 不互動。
-  Trigger keywords: codex profile, codex config, codex-pro profile, show resolved profile, which model, which max-time
-allowed-tools:
-  - Bash
-  - Read
+description: "顯示 codex-pro 已 resolve 的 profile 內容 — 列出 model / effort / max_time / focus_default 4 個 field 的當前值與來源（global / project / default）。 Profile 來源兩 layer：global `~/.codex-pro/profile.yaml` + project `[cwd]/.codex-pro/profile.yaml`、project per-field override global、missing field fall back hardcoded default。 Read-only consumer category — 純檔案讀取、無 file mutation、不 spawn 任何 subprocess、stdout-only markdown table。 與 setup / status / result / cancel 同 category；對 producer skills（review / rescue / adversarial-review）以及 batch exception 不互動。 Trigger keywords: codex profile, codex config, codex-pro profile, show resolved profile, which model, which max-time Use when the user asks for codex-config or needs this workflow's documented capabilities."
 ---
 
 # /codex-pro:codex-config — Display Resolved Profile (v0.1 read-only consumer)

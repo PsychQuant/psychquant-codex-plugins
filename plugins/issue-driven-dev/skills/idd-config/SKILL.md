@@ -1,22 +1,6 @@
 ---
 name: idd-config
-description: |
-  管理 IDD 的 target-repo config（`.claude/issue-driven-dev.local.json`）。
-  四個 subcommand：show（預設）/ init / validate / which。
-  按 [config-protocol](../../references/config-protocol.md) 操作；不開 issue、不改其他狀態。
-  Use when: 第一次 setup、看當前 target、debug monorepo predicate routing、驗證 schema 合法。
-  防止的失敗：跑 idd-issue 才發現 config 缺、predicate 寫錯只在實際 issue 創建時才報、不知 cwd 落在哪個 candidate / group。
-argument-hint: "[show | init | validate | which]"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Bash(jq:*)
-  - Bash(cat:*)
-  - Bash(test:*)
-  - Bash(find:*)
-  - Read
-  - Write
-  - AskUserQuestion
+description: "管理 IDD 的 target-repo config（`.claude/issue-driven-dev.local.json`）。 四個 subcommand：show（預設）/ init / validate / which。 按 [config-protocol](../../references/config-protocol.md) 操作；不開 issue、不改其他狀態。 Use when: 第一次 setup、看當前 target、debug monorepo predicate routing、驗證 schema 合法。 防止的失敗：跑 idd-issue 才發現 config 缺、predicate 寫錯只在實際 issue 創建時才報、不知 cwd 落在哪個 candidate / group。 Use when the user asks for idd-config or needs this workflow's documented capabilities."
 ---
 
 # /idd-config — 管理 IDD Target Repo Config
@@ -217,7 +201,7 @@ EOF
 2. 用共用 helper 把 IDD config 寫進 `.git/info/exclude`（per-clone、不 commit/push、不動對方 `.gitignore`）：
 
 ```bash
-"$CLAUDE_PLUGIN_ROOT/scripts/git-ignore-block.sh" \
+"$PLUGIN_ROOT/scripts/git-ignore-block.sh" \
   --target "$(git rev-parse --git-dir)/info/exclude" \
   --marker "IDD third-party clone config (#192)" \
   --direction exclude \

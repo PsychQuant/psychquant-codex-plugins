@@ -242,3 +242,7 @@ https://github.com/kiki830621/che-apple-mail-mcp
 - **v2.5.0** — composing tools format 參數
 - **v2.4.0** — search expansion + Coverage Audit
 - **v2.3.0** — attachment auto-download + 分流
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before the first mail operation after a plugin update, or when a resident server may be stale, run `"$PLUGIN_ROOT/hooks/session-start.sh"` manually. The exact replacement reference is `hooks/session-start.sh`: it compares the wrapper runtime record with the pinned binary version, verifies the recorded PID still belongs to `CheAppleMailMCP`, sends `SIGTERM`, waits up to five seconds, and uses `SIGKILL` only if that verified stale process remains alive. Missing dependencies or uncertain identity stay fail-soft and do not kill a process.

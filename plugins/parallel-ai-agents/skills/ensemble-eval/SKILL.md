@@ -1,10 +1,6 @@
 ---
 name: ensemble-eval
-description: |
-  Ensemble 偵測品質 eval（dev 工具）：對埋好缺陷的 fixture 論文跑 K 次真 ensemble，
-  用 pai-eval-grade 容差斷言「缺陷有沒有被抓到」；可選 --apply-fix 驗證模型修稿品質。
-  當維護者提到「跑 eval」「eval ensemble」「驗證偵測率」「apply-fix 驗證」時使用。
-argument-hint: "[--fixture stats-paper] [--runs K] [--min-hits N] [--codex] [--apply-fix]"
+description: "Ensemble 偵測品質 eval（dev 工具）：對埋好缺陷的 fixture 論文跑 K 次真 ensemble， 用 pai-eval-grade 容差斷言「缺陷有沒有被抓到」；可選 --apply-fix 驗證模型修稿品質。 當維護者提到「跑 eval」「eval ensemble」「驗證偵測率」「apply-fix 驗證」時使用。 Use when the user asks for ensemble-eval or needs this workflow's documented capabilities."
 ---
 
 # /ensemble-eval — ensemble 偵測品質 eval（dev 工具）
@@ -19,7 +15,7 @@ argument-hint: "[--fixture stats-paper] [--runs K] [--min-hits N] [--codex] [--a
 
 ## Fixtures
 
-`${CLAUDE_PLUGIN_ROOT}/eval/fixtures/<name>/`：
+`$PLUGIN_ROOT/eval/fixtures/<name>/`：
 
 | 檔案 | 內容 |
 |------|------|
@@ -44,8 +40,8 @@ argument-hint: "[--fixture stats-paper] [--runs K] [--min-hits N] [--codex] [--a
 
 ### Phase 1: 跑 K 次真 ensemble
 
-1. 解析 `FIX=${CLAUDE_PLUGIN_ROOT}/eval/fixtures/<fixture>`；`mktemp -d` 建 results 目錄。
-2. 解析 dispatch model（#20）：`PAI_AGENT_MODEL` 未設 → `opus`；設了但不在 `sonnet|opus|haiku|fable` → **abort with usage error**（fail-loud，不靜默換模型；engine 對顯式非法值亦會於派發前 throw 作第二層）。解析值經 `args.agentModel` 傳入。然後 **K 次**呼叫 `Workflow` tool（`scriptPath` = `${CLAUDE_PLUGIN_ROOT}/workflows/ensemble-workflow.js`）：
+1. 解析 `FIX=$PLUGIN_ROOT/eval/fixtures/<fixture>`；`mktemp -d` 建 results 目錄。
+2. 解析 dispatch model（#20）：`PAI_AGENT_MODEL` 未設 → `opus`；設了但不在 `sonnet|opus|haiku|fable` → **abort with usage error**（fail-loud，不靜默換模型；engine 對顯式非法值亦會於派發前 throw 作第二層）。解析值經 `args.agentModel` 傳入。然後 **K 次**呼叫 `Workflow` tool（`scriptPath` = `$PLUGIN_ROOT/workflows/ensemble-workflow.js`）：
 
    ```json
    {
@@ -68,7 +64,7 @@ argument-hint: "[--fixture stats-paper] [--runs K] [--min-hits N] [--codex] [--a
 ### Phase 2: 評分（確定性，bin/pai-eval-grade）
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/bin/pai-eval-grade" detect \
+node "$PLUGIN_ROOT/bin/pai-eval-grade" detect \
   --manifest "$FIX/manifest.json" ${MIN_HITS:+--min-hits $MIN_HITS} results/run-*.json
 ```
 
@@ -92,7 +88,7 @@ run integrity: [0, 0, 1] ⚠ run-3 有 1 個 lens 沒跑完
 3. 評分：
 
    ```bash
-   node "${CLAUDE_PLUGIN_ROOT}/bin/pai-eval-grade" fix \
+   node "$PLUGIN_ROOT/bin/pai-eval-grade" fix \
      --manifest "$FIX/manifest.json" "$WORK/paper.md"
    ```
 

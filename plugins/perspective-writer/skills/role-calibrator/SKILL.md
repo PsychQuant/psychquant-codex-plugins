@@ -1,12 +1,6 @@
 ---
 name: role-calibrator
-description: >
-  Adjust correspondence rules based on the writer's role and expertise in a collaboration.
-  Trigger when the user says things like "我在這裡是統計專家", "我的角色是...", "這個我比他專業",
-  "不應該用請教", "tone doesn't match my expertise", or when a draft uses deference language
-  for topics where the user is the expert. Also trigger from /perspective-writer:role-calibrator directly.
-argument-hint: <role description or correction>
-allowed-tools: Read, Edit, Write, Grep, Glob, TaskCreate, TaskUpdate, TaskList
+description: "Adjust correspondence rules based on the writer's role and expertise in a collaboration. Trigger when the user says things like \"我在這裡是統計專家\", \"我的角色是...\", \"這個我比他專業\", \"不應該用請教\", \"tone doesn't match my expertise\", or when a draft uses deference language for topics where the user is the expert. Also trigger from /perspective-writer:role-calibrator directly. Use when the user asks for role-calibrator or needs this workflow's documented capabilities."
 ---
 
 # Role Calibrator

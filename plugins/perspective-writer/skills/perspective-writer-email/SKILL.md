@@ -1,11 +1,6 @@
 ---
 name: perspective-writer-email
-description: >
-  Correspondence facet for perspective-writer — the greeting, structure, pressure-calibration and
-  output conventions specific to letters, emails, and replies. Loaded by the perspective-writer core
-  during its bootstrap phase once the genre is determined; it is not a standalone answer to "write me
-  a letter". Invoke directly by name only when you already have the core loaded and want just this
-  genre's conventions.
+description: "Correspondence facet for perspective-writer — the greeting, structure, pressure-calibration and output conventions specific to letters, emails, and replies. Loaded by the perspective-writer core during its bootstrap phase once the genre is determined; it is not a standalone answer to \"write me a letter\". Invoke directly by name only when you already have the core loaded and want just this genre's conventions. Use when the user asks for perspective-writer-email or needs this workflow's documented capabilities."
 ---
 
 # Perspective Writer — Correspondence Facet

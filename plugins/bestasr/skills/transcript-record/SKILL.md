@@ -1,6 +1,6 @@
 ---
 name: transcript-record
-description: 把任意口語來源整理成一份乾淨、可讀、帶時間碼的 .md 逐字稿記錄——貼網址／本地音視訊／現成 SRT，skill 委派 bestasr:transcript 轉錄、bestasr:srt-proofread 校對，再做簡→繁（opencc s2twp）、（可選）與同來源第二份稿交叉比對，產出含 metadata＋語者本文＋重點摘要＋待核清單的 .md 並存檔（檔名 <slug>_逐字稿_<date>.md）。當使用者說「把這個做成逐字稿記錄」「整理成 .md 記錄」「這場…做成記錄」並附來源時使用。與 transcript 的差別：transcript 產 SRT，本 skill 產可讀歸位的 .md 記錄。本 skill 通用、不載入人格、不假設 repo 結構；機構歸位、綁 issue 或特定網站抓源應委派給使用者的機構化工作流程。
+description: "把任意口語來源整理成一份乾淨、可讀、帶時間碼的 .md 逐字稿記錄——貼網址／本地音視訊／現成 SRT，skill 委派 bestasr:transcript 轉錄、bestasr:srt-proofread 校對，再做簡→繁（opencc s2twp）、（可選）與同來源第二份稿交叉比對，產出含 metadata＋語者本文＋重點摘要＋待核清單的 .md 並存檔（檔名 [slug]_逐字稿_[date].md）。當使用者說「把這個做成逐字稿記錄」「整理成 .md 記錄」「這場…做成記錄」並附來源時使用。與 transcript 的差別：transcript 產 SRT，本 skill 產可讀歸位的 .md 記錄。本 skill 通用、不載入人格、不假設 repo 結構；機構歸位、綁 issue 或特定網站抓源應委派給使用者的機構化工作流程。 Use when the user asks for transcript-record or needs this workflow's documented capabilities."
 ---
 
 # transcript-record — 任意來源 → 歸位的 .md 逐字稿記錄

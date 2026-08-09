@@ -1,17 +1,6 @@
 ---
 name: plugin-health
-description: 檢查所有已安裝 plugin 的健康狀態（載入錯誤、版本不同步、hook 格式、腳本權限、MCP binary 缺失）。當用戶提到「plugin 有問題」、「plugin 載不出來」、「檢查 plugin 狀態」、「plugin failed to load」、「plugin 診斷」時使用。
-allowed-tools:
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(file:*)
-  - Bash(chmod:*)
-  - Bash(python3:*)
-  - Bash(jq:*)
-  - Read
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "檢查所有已安裝 plugin 的健康狀態（載入錯誤、版本不同步、hook 格式、腳本權限、MCP binary 缺失）。當用戶提到「plugin 有問題」、「plugin 載不出來」、「檢查 plugin 狀態」、「plugin failed to load」、「plugin 診斷」時使用。 Use when the user asks for plugin-health or needs this workflow's documented capabilities."
 ---
 
 # Plugin Health Check
@@ -152,8 +141,8 @@ import json, sys, os
 d = json.load(sys.stdin)
 for name, cfg in d.items():
     cmd = cfg.get('command', '')
-    # 替換 CLAUDE_PLUGIN_ROOT
-    cmd = cmd.replace('\${CLAUDE_PLUGIN_ROOT}', '{plugin_source_path}')
+    # 替換 PLUGIN_ROOT
+    cmd = cmd.replace('\$PLUGIN_ROOT', '{plugin_source_path}')
     if cmd.startswith('/') or cmd.startswith('./'):
         if os.path.isfile(cmd) and os.access(cmd, os.X_OK):
             print(f'OK: {name} → {cmd}')

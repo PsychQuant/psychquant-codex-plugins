@@ -1,17 +1,6 @@
 ---
 name: idd-comment
-description: |
-  加 template-guided comment 到 GitHub issue。
-  支援 decision/note/question/correction/link/errata/reply 7 個 types，強制 blockquote 原文、加 timestamp 與 metadata marker。
-  Use when: 要記錄使用者決定、外部 context、開放問題，但這件事不值得走完整 diagnose/implement phase 時；
-  reply type（#269）是 human-facing 逐點回覆——寫給 review 提出者等人類 collaborator 的 correspondence。
-  支援 batch mode（v2.34.0+）：多個 #N 同步加同一段 comment（如 `#34 #36 --type note --body 'blocked by upstream'`）。
-  防止的失敗：非流程性 decision 散落在 chat，未來無法追溯。
-argument-hint: "#issue [#issue ...] --type=<type> [options] e.g. '#42 --type note --body ...' or '#34 #36 --type note --body ...' (batch)"
-allowed-tools:
-  - Bash(gh:*)
-  - Read
-  - Write
+description: "加 template-guided comment 到 GitHub issue。 支援 decision/note/question/correction/link/errata/reply 7 個 types，強制 blockquote 原文、加 timestamp 與 metadata marker。 Use when: 要記錄使用者決定、外部 context、開放問題，但這件事不值得走完整 diagnose/implement phase 時； reply type（#269）是 human-facing 逐點回覆——寫給 review 提出者等人類 collaborator 的 correspondence。 支援 batch mode（v2.34.0+）：多個 #N 同步加同一段 comment（如 `#34 #36 --type note --body 'blocked by upstream'`）。 防止的失敗：非流程性 decision 散落在 chat，未來無法追溯。 Use when the user asks for idd-comment or needs this workflow's documented capabilities."
 ---
 
 # /idd-comment — Template-guided issue comment
@@ -368,7 +357,7 @@ PW_DIR=$(ls -d "$HOME/.claude/plugins/cache/perspective-writer/perspective-write
 PW_VER=$(basename "${PW_DIR:-}" 2>/dev/null)
 MIN_PW_CONTRACT=4.2.0
 
-if ! "$CLAUDE_PLUGIN_ROOT/scripts/check-plugin-presence.sh" perspective-writer perspective-writer 2>/dev/null; then
+if ! "$PLUGIN_ROOT/scripts/check-plugin-presence.sh" perspective-writer perspective-writer 2>/dev/null; then
   CALIBRATED=no; PW_REASON=absent
 elif [ -z "$PW_VER" ] || [ "$(printf '%s\n%s\n' "$MIN_PW_CONTRACT" "$PW_VER" | sort -V | head -1)" != "$MIN_PW_CONTRACT" ]; then
   CALIBRATED=no; PW_REASON=too-old
@@ -447,7 +436,7 @@ echo "$COMMENT_BODY" > /tmp/idd-comment-$$.md
 # （#272）reply 且 points-from=user-pasted 時，SCRUB_LEVEL 先取 floor：
 #   [ "$SCRUB_LEVEL" = light ] && SCRUB_LEVEL=warn   # max(repo tier, warn)；enforce 維持 enforce
 # —— SKILL 端是主 gate（wrapper net item 4 只是 light 的機械兜底）。
-bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body-file /tmp/idd-comment-$$.md \
+bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body-file /tmp/idd-comment-$$.md \
   --scrub-attested "$SCRUB_LEVEL" ${MENTION_ATTESTED:+--mention-attested="$MENTION_ATTESTED"}
 rm /tmp/idd-comment-$$.md
 ```

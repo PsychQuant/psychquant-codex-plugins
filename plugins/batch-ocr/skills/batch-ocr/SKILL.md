@@ -1,12 +1,6 @@
 ---
 name: batch-ocr
-description: |
-  Batch OCR pipeline orchestrator wrapping macdoc — PDF→PNG split, parallel OCR with
-  SSH tunnel health check + auto-retry, per-page → per-PDF markdown merge, idempotent
-  resume from interruption. Trigger when user says "batch OCR", "OCR all the PDFs in
-  this folder", "do OCR on 50+ PDFs", "transcript exam OCR", or invokes /batch-ocr.
-argument-hint: <directory-of-pdfs> [--parallel N] [--host kyle] [--model glm-ocr]
-allowed-tools: Bash, Read, Write, Edit, Grep, Glob, TaskCreate, TaskUpdate, TaskList
+description: "Batch OCR pipeline orchestrator wrapping macdoc — PDF→PNG split, parallel OCR with SSH tunnel health check + auto-retry, per-page → per-PDF markdown merge, idempotent resume from interruption. Trigger when user says \"batch OCR\", \"OCR all the PDFs in this folder\", \"do OCR on 50+ PDFs\", \"transcript exam OCR\", or invokes /batch-ocr. Use when the user asks for batch-ocr or needs this workflow's documented capabilities."
 ---
 
 # batch-ocr — Folder-level OCR pipeline

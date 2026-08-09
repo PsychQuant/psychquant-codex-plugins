@@ -1,3 +1,8 @@
+---
+name: che-pdf-mcp
+description: "Run the che-pdf-mcp workflow and follow its documented operating contract. Use when the user asks for che-pdf-mcp or needs this workflow's documented capabilities."
+---
+
 # che-pdf-mcp
 
 A Swift-native MCP server for PDF document manipulation using macOS native frameworks. Provides 25 tools for reading, extracting, searching, merging, OCR, and manipulating PDF files.

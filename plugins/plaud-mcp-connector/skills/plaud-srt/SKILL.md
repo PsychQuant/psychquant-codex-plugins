@@ -1,17 +1,6 @@
 ---
 name: plaud-srt
-description: |
-  Turn a Plaud recording into SubRip (.srt) subtitles for video editing,
-  lecture captions, or class recordings. Use when the user asks for subtitles,
-  captions, an SRT file, 字幕, 逐字稿轉字幕, "make subtitles from this
-  recording", or wants to caption a video whose audio is in Plaud. Generates the
-  cues from the locally cached transcript — it does not download a subtitle file
-  Plaud already produced, and needs no network. Neither the official Plaud MCP
-  nor the official CLI can produce timed subtitles — they return transcript text
-  only.
-  Also triggers in the languages Plaud localises for (its own hreflang list):
-  "Untertitel erstellen", "crear subtítulos", "créer des sous-titres", "字幕を作成", "creare sottotitoli", "ondertitels maken", "criar legendas", "tạo phụ đề", "สร้างคำบรรยาย", "buat sari kata", "إنشاء ترجمة".
-argument-hint: "<recording name or id> [-o out.srt]"
+description: "Turn a Plaud recording into SubRip (.srt) subtitles for video editing, lecture captions, or class recordings. Use when the user asks for subtitles, captions, an SRT file, 字幕, 逐字稿轉字幕, \"make subtitles from this recording\", or wants to caption a video whose audio is in Plaud. Generates the cues from the locally cached transcript — it does not download a subtitle file Plaud already produced, and needs no network. Neither the official Plaud MCP nor the official CLI can produce timed subtitles — they return transcript text only. Also triggers in the languages Plaud localises for (its own hreflang list): \"Untertitel erstellen\", \"crear subtítulos\", \"créer des sous-titres\", \"字幕を作成\", \"creare sottotitoli\", \"ondertitels maken\", \"criar legendas\", \"tạo phụ đề\", \"สร้างคำบรรยาย\", \"buat sari kata\", \"إنشاء ترجمة\". Use when the user asks for plaud-srt or needs this workflow's documented capabilities."
 ---
 
 # Plaud SRT
@@ -34,8 +23,8 @@ has to build that timing themselves.
 The user will normally give a name, not an id. Resolve it:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" status
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/cache.py" search "<distinctive words>"
+python3 "$PLUGIN_ROOT/scripts/cache.py" status
+python3 "$PLUGIN_ROOT/scripts/cache.py" search "<distinctive words>"
 ```
 
 `search` prints the id under each hit. If the recording is not cached, run
@@ -63,10 +52,10 @@ ways — then remember the answer:
 
 ```bash
 # Has a preference already been chosen? exit 3 = never asked.
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/config.py" get subtitle_source
+python3 "$PLUGIN_ROOT/scripts/config.py" get subtitle_source
 
 # Is there anything to choose between? exit 3 = no, do not ask.
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/to_srt.py" <id> --preview-sources
+python3 "$PLUGIN_ROOT/scripts/to_srt.py" <id> --preview-sources
 ```
 
 | Situation | What to do |
@@ -92,7 +81,7 @@ normalises simplified characters to traditional. Say so if it matters to them.
 ### 3. Convert
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/scripts/to_srt.py" <id> -o "<name>.srt"
+python3 "$PLUGIN_ROOT/scripts/to_srt.py" <id> -o "<name>.srt"
 ```
 
 Useful flags:
@@ -156,7 +145,7 @@ clearing the cache to fix an indexing problem does not also erase your settings.
 }
 ```
 
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/config.py" show` prints the current
+`python3 "$PLUGIN_ROOT/scripts/config.py" show` prints the current
 values and marks which are still defaults.
 
 Precedence, highest first: `--source` flag → `PLAUD_SUBTITLE_SOURCE` →

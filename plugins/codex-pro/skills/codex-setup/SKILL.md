@@ -1,13 +1,6 @@
 ---
 name: codex-setup
-description: |
-  驗證 codex-pro 環境是否就緒 — 檢查 Codex OAuth token、codex-call wrapper、plugin manifest。
-  Use when: 使用者輸入 /codex-pro:codex-setup、第一次使用 codex-pro、診斷其他 /codex-pro:* command 失敗時。
-  輸出 4 欄 markdown readiness report（Check / Status / Detail / Remediation）。純 read-only — 不修改任何環境或設定。
-  Trigger keywords: verify codex-pro environment, check codex setup, codex-pro readiness, codex 環境檢查
-allowed-tools:
-  - Bash
-  - Read
+description: "驗證 codex-pro 環境是否就緒 — 檢查 Codex OAuth token、codex-call wrapper、plugin manifest。 Use when: 使用者輸入 /codex-pro:codex-setup、第一次使用 codex-pro、診斷其他 /codex-pro:* command 失敗時。 輸出 4 欄 markdown readiness report（Check / Status / Detail / Remediation）。純 read-only — 不修改任何環境或設定。 Trigger keywords: verify codex-pro environment, check codex setup, codex-pro readiness, codex 環境檢查 Use when the user asks for codex-setup or needs this workflow's documented capabilities."
 ---
 
 # /codex-pro:codex-setup — 環境就緒檢查
@@ -73,7 +66,7 @@ fi
 執行以下純 read-only Bash 解析 plugin 自身 manifest（`python3` 只 parse JSON、不寫檔）：
 
 ```bash
-plugin_root="${CLAUDE_PLUGIN_ROOT:-$(pwd)}"
+plugin_root="$PLUGIN_ROOT"
 manifest="$plugin_root/.claude-plugin/plugin.json"
 
 if [ ! -r "$manifest" ]; then

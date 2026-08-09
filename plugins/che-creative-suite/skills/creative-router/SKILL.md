@@ -1,5 +1,6 @@
 ---
-description: "Route image tasks to the correct MCP server (svg or pixel). Auto-triggered when user mentions image editing, graphic design, or visual asset creation."
+name: creative-router
+description: "Route image tasks to the correct MCP server (svg or pixel). Auto-triggered when user mentions image editing, graphic design, or visual asset creation. Use when the user asks for creative-router or needs this workflow's documented capabilities."
 ---
 
 # Creative Router

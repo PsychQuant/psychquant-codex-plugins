@@ -1,7 +1,6 @@
 ---
 name: axiom-validate
-description: 驗證公理化領域的 ASBE 結構合規（A1–A5，依 domain.yaml 的 format/maturity 分級）與跨領域一致性。新增或修改公理後、或使用者要求檢查公理系統品質時使用。Validate axiom domains for ASBE compliance and cross-domain consistency.
-argument-hint: "[domain] | --cross | --all"
+description: "驗證公理化領域的 ASBE 結構合規（A1–A5，依 domain.yaml 的 format/maturity 分級）與跨領域一致性。新增或修改公理後、或使用者要求檢查公理系統品質時使用。Validate axiom domains for ASBE compliance and cross-domain consistency. Use when the user asks for axiom-validate or needs this workflow's documented capabilities."
 ---
 
 # axiom-validate
@@ -10,7 +9,7 @@ argument-hint: "[domain] | --cross | --all"
 
 ## 資料路徑
 
-公理與方法論資料隨 plugin 散布，存放在 `${CLAUDE_PLUGIN_ROOT}/domains/` 與 `${CLAUDE_PLUGIN_ROOT}/foundations/`。`${CLAUDE_PLUGIN_ROOT}` 是 Claude Code 自動提供的 env var（plugin 安裝根目錄），可在 Bash 中以 `echo "$CLAUDE_PLUGIN_ROOT"` 取得。本檔內所有 `domains/`、`foundations/` 都指 plugin-root-relative 位置，不是使用者 cwd。
+公理與方法論資料隨 plugin 散布，存放在 `$PLUGIN_ROOT/domains/` 與 `$PLUGIN_ROOT/foundations/`。`$PLUGIN_ROOT` 是 Claude Code 自動提供的 env var（plugin 安裝根目錄），可在 Bash 中以 `echo "$PLUGIN_ROOT"` 取得。本檔內所有 `domains/`、`foundations/` 都指 plugin-root-relative 位置，不是使用者 cwd。
 
 **驗證範圍 = plugin 內建 ∪ 本地**：若 cwd 存在 `domains/` 或 `axioms/`（`/axiom-create` 本地模式的產物），也是合法驗證目標；報告標明來源 `[plugin]` / `[local]`。這讓 create → validate 的接力在本地模式也走得通。
 
@@ -34,7 +33,7 @@ argument-hint: "[domain] | --cross | --all"
 
 ### Step 1.5: 讀取 domain manifest（決定檢查級別）
 
-每個 domain 根目錄有 `domain.yaml` manifest（schema 見 `${CLAUDE_PLUGIN_ROOT}/templates/domain-manifest.yaml`）。**先讀 manifest 再驗證** — 不同 format/maturity 適用的檢查不同，對 legacy domain 硬套 YAML schema 檢查會產生大量誤報 ERROR：
+每個 domain 根目錄有 `domain.yaml` manifest（schema 見 `$PLUGIN_ROOT/templates/domain-manifest.yaml`）。**先讀 manifest 再驗證** — 不同 format/maturity 適用的檢查不同，對 legacy domain 硬套 YAML schema 檢查會產生大量誤報 ERROR：
 
 **兩條正交規則**（涵蓋全部 format × maturity 組合，不是列舉表）：
 
@@ -63,7 +62,7 @@ manifest 缺失（使用者本地自建的舊 domain）→ 視同 `markdown/lega
 
 ### Step 2: 結構驗證（Domain 內）
 
-讀取 `${CLAUDE_PLUGIN_ROOT}/foundations/asbe-methodology.md` 中的 ASBE 5 條公理作為檢查標準。
+讀取 `$PLUGIN_ROOT/foundations/asbe-methodology.md` 中的 ASBE 5 條公理作為檢查標準。
 
 對目標 domain 中的每條公理/定理，檢查（嚴重度以 Step 1.5 的級別為準；下表為 `bootstrapped` 級）：
 
@@ -101,7 +100,7 @@ manifest 缺失（使用者本地自建的舊 domain）→ 視同 `markdown/lega
 
 ### Step 3: 跨領域一致性檢查
 
-1. 讀取 `${CLAUDE_PLUGIN_ROOT}/foundations/cross-domain-principles.md`
+1. 讀取 `$PLUGIN_ROOT/foundations/cross-domain-principles.md`
 2. 掃描每個領域的公理摘要。**掃描單位**（控制成本，不整檔全讀）：`yaml` 域 → `id` + `name` + `one_liner`；`markdown`/`freeform` 域 → 第一個 entry_point 檔案的標題列表
 3. 識別**重疊概念** — 不同領域涉及相同概念的公理（例如 statistics 和 decision-making 都涉及 probability）；只對被 flag 的配對才展開讀完整內容
 4. 對重疊的公理對，分析是否存在矛盾

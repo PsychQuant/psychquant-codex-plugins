@@ -1,18 +1,9 @@
 ---
 name: idd-route-recommend
-description: |
-  問 idd-route 給某個 issue 推薦 agent（Codex GPT-5.5 xhigh / Claude Opus 4.7 / Sonnet 4.6 / Haiku 4.5）。
-  讀 routing-stats.jsonl 的歷史資料、按 (complexity, scope_class) bucket 計算，曲線資料 < 5 筆時 fall back 到 static heuristic（exit code 3）。
-  Use when: 已有 idd-diagnose comment 但要重新查推薦；ad-hoc 評估某個 issue 該找誰；測 idd-route binary 是否 work。
-  防止的失敗：選 agent 靠感覺、漏看 track record；首次 install 後 binary 沒 download。
-argument-hint: "<repo-path> <complexity> <scope-loc-estimate> --signals s1,s2 [--candidates c1,c2,...]"
-allowed-tools:
-  - Bash(${CLAUDE_PLUGIN_ROOT}/bin/idd-route-wrapper.sh:*)
-  - Bash(realpath:*)
-  - Read
+description: "問 idd-route 給某個 issue 推薦 agent（Codex GPT-5.5 xhigh / Claude Opus 4.7 / Sonnet 4.6 / Haiku 4.5）。 讀 routing-stats.jsonl 的歷史資料、按 (complexity, scope_class) bucket 計算，曲線資料 [ 5 筆時 fall back 到 static heuristic（exit code 3）。 Use when: 已有 idd-diagnose comment 但要重新查推薦；ad-hoc 評估某個 issue 該找誰；測 idd-route binary 是否 work。 防止的失敗：選 agent 靠感覺、漏看 track record；首次 install 後 binary 沒 download。 Use when the user asks for idd-route-recommend or needs this workflow's documented capabilities."
 ---
 
-# /idd-route:recommend — 查 agent 推薦
+# /idd-route:idd-route-recommend — 查 agent 推薦
 
 Thin skill — 把參數 forward 給 `idd-route-wrapper.sh recommend ...`，wrapper 自動下載 binary（如果還沒）然後 exec。
 
@@ -30,7 +21,7 @@ Thin skill — 把參數 forward 給 `idd-route-wrapper.sh recommend ...`，wrap
 STATS=$(realpath "$REPO_PATH")/.claude/.idd/routing-stats.jsonl
 GLOBAL=$HOME/.cache/idd-route/stats.jsonl
 
-${CLAUDE_PLUGIN_ROOT}/bin/idd-route-wrapper.sh recommend \
+$PLUGIN_ROOT/bin/idd-route-wrapper.sh recommend \
   --stats-file "$STATS" \
   --global-stats-file "$GLOBAL" \
   --complexity "$COMPLEXITY" \
@@ -54,10 +45,10 @@ stdout 是 pretty-printed JSON。重點欄位：
 
 ```bash
 # Warm 場景（per-repo 有資料）
-/idd-route:recommend ~/Developer/macdoc/mcp/che-word-mcp Simple 200 --signals explicit_acceptance,single_handler
+/idd-route:idd-route-recommend ~/Developer/macdoc/mcp/che-word-mcp Simple 200 --signals explicit_acceptance,single_handler
 
 # Cold 場景（新 repo / 新 bucket）
-/idd-route:recommend ~/Developer/new-project Spectra 2000 --signals redesign,cross_repo
+/idd-route:idd-route-recommend ~/Developer/new-project Spectra 2000 --signals redesign,cross_repo
 # → static heuristic fallback、recommend Claude Opus、exit 3
 ```
 

@@ -1,6 +1,6 @@
 ---
 name: email-search-disambiguation
-description: Disambiguate vague email search filters before executing search. Triggers when user uses ambiguous contact references (Chinese name, nickname, role like "老闆"/"老師"), vague time references ("最近"/"上週"), or scope words ("全部"/"所有"). Present 2-3 concrete interpretations and let user choose. Adapted from nsql disambiguation triggers (D1-D5) for email domain.
+description: "Disambiguate vague email search filters before executing search. Triggers when user uses ambiguous contact references (Chinese name, nickname, role like \"老闆\"/\"老師\"), vague time references (\"最近\"/\"上週\"), or scope words (\"全部\"/\"所有\"). Present 2-3 concrete interpretations and let user choose. Adapted from nsql disambiguation triggers (D1-D5) for email domain. Use when the user asks for email-search-disambiguation or needs this workflow's documented capabilities."
 ---
 
 # Email Search Disambiguation

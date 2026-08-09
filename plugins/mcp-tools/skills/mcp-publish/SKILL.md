@@ -1,16 +1,13 @@
 ---
 name: mcp-publish
-description: 發布或更新 MCP Server 到官方 MCP Registry 及第三方平台（Glama、awesome-mcp-servers）
-argument-hint: [project-name]
-allowed-tools: Read, Write, Edit, Bash(brew:*), Bash(curl:*), Bash(mcp-publisher:*), Bash(shasum:*), Bash(git:*), Bash(gh:*), Bash(ls:*), Bash(cat:*), Bash(which:*), Bash(open:*), Bash(python3:*), Bash(cd:*), Bash(osascript:*), Bash(sleep:*), Bash(agent-browser:*), Grep, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "發布或更新 MCP Server 到官方 MCP Registry 及第三方平台（Glama、awesome-mcp-servers） Use when the user asks for mcp-publish or needs this workflow's documented capabilities."
 ---
 
 # MCP Publish - 發布到 MCP Registry 及公開平台
 
 將 MCP Server 發布（或更新）到 [官方 MCP Registry](https://registry.modelcontextprotocol.io)，並可選擇提交到第三方平台。
 
-**前置作業**：請先用 `/mcp-tools:mcp-deploy` 完成 GitHub Release。
+**前置作業**：請先用 `/harness-devtools:mcp-deploy` 完成 GitHub Release。
 
 ## 參數
 
@@ -56,7 +53,7 @@ gh release list --repo "$OWNER_REPO" --limit 3
 ```
 
 **沒有 Release？** 提示：
-> 請先執行 `/mcp-tools:mcp-deploy` 建立 GitHub Release。
+> 請先執行 `/harness-devtools:mcp-deploy` 建立 GitHub Release。
 
 ### Step 3: 取得專案資訊
 
@@ -607,8 +604,8 @@ open "https://mcpservers.org"
 
 ## 後續版本更新
 更新版本時：
-1. 執行 `/mcp-tools:mcp-deploy` 部署新版本
-2. 執行 `/mcp-tools:mcp-publish` 更新 Registry（自動偵測需要更新）
+1. 執行 `/harness-devtools:mcp-deploy` 部署新版本
+2. 執行 `/harness-devtools:mcp-publish` 更新 Registry（自動偵測需要更新）
 ```
 
 ---

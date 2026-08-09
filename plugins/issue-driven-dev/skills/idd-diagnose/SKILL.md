@@ -1,21 +1,6 @@
 ---
 name: idd-diagnose
-description: |
-  對照 GitHub Issue 找 root cause（bug）或分析需求（feature/refactor）。
-  輸出 diagnosis report：原因、影響範圍、修復/實作策略。
-  支援 batch mode（v2.34.0+）：多個 #N 依序跑（如 `#34 #36 #38`），各自 post diagnosis comment。
-  Use when: issue 建立後、開始寫 code 之前。
-  防止的失敗：修了表象，沒修根本原因。
-argument-hint: "#issue [#issue ...] [--cwd /path/to/clone] e.g. '#42' or '#34 #36 #38' (batch)"
-allowed-tools:
-  - Bash(gh:*)
-  - Bash(git:*)
-  - Bash(grep:*)
-  - Bash(find:*)
-  - Read
-  - Glob
-  - Grep
-  - AskUserQuestion
+description: "對照 GitHub Issue 找 root cause（bug）或分析需求（feature/refactor）。 輸出 diagnosis report：原因、影響範圍、修復/實作策略。 支援 batch mode（v2.34.0+）：多個 #N 依序跑（如 `#34 #36 #38`），各自 post diagnosis comment。 Use when: issue 建立後、開始寫 code 之前。 防止的失敗：修了表象，沒修根本原因。 Use when the user asks for idd-diagnose or needs this workflow's documented capabilities."
 ---
 
 # /diagnose — 理解問題
@@ -201,7 +186,7 @@ gh issue view $NUMBER --repo $GITHUB_REPO --json title,body,labels,comments
 依 [`rules/process-attachments.md`](../../rules/process-attachments.md),helper script 處理機械工作:
 
 ```bash
-IDD_CALLER=idd-diagnose bash $CLAUDE_PLUGIN_ROOT/scripts/process-attachments.sh download $NUMBER
+IDD_CALLER=idd-diagnose bash $PLUGIN_ROOT/scripts/process-attachments.sh download $NUMBER
 ```
 
 Exit code:
@@ -230,7 +215,7 @@ Exit code:
 **Pre-flight（強制）** — per spec `superpowers-integration`「Dual pre-flight at delegation sites」：
 
 ```bash
-"$CLAUDE_PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
+"$PLUGIN_ROOT/scripts/check-plugin-presence.sh" \
   claude-plugins-official superpowers systematic-debugging || exit 1
 ```
 
@@ -325,7 +310,7 @@ Exit code:
 # （#226）egress 經 gh-egress.sh 派送：$SCRUB_LEVEL 依 rules/privacy-scrubbing.md 解析
 # （third-party=enforce / own-public=warn / private=light），派送前先跑 LLM 隱私自審；
 # 有 @mention 時另帶 --mention-attested（rules/tagging-collaborators.md 5-step 後）。
-bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$DIAGNOSIS_REPORT" --scrub-attested "$SCRUB_LEVEL"
+bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --body "$DIAGNOSIS_REPORT" --scrub-attested "$SCRUB_LEVEL"
 ```
 
 > **`type=meeting` 的 meeting-adapted Diagnosis（#57）**：當 issue type 是 `meeting` 時，`### Strategy` 段改用 **Phase A/B/C 審議模板**，**而非 code-centric 的 Files & Changes / Strategy checklist**（meeting 是使用者驅動的審議 / 決策工作，不是 TDD loop，emit code-centric 計畫沒有意義）。meeting Diagnosis 的 Strategy 段落格式：
@@ -439,7 +424,7 @@ AskUserQuestion(
 
    (repeat for each Q/A pair)
    ```
-3. 用 `bash "$CLAUDE_PLUGIN_ROOT/scripts/gh-egress.sh" edit $NUMBER --repo $GITHUB_REPO --body "$NEW_BODY" --scrub-attested "$SCRUB_LEVEL"`（#226）append 到 issue body(放在 `---` separator 上,Current Status 之前)
+3. 用 `bash "$PLUGIN_ROOT/scripts/gh-egress.sh" edit $NUMBER --repo $GITHUB_REPO --body "$NEW_BODY" --scrub-attested "$SCRUB_LEVEL"`（#226）append 到 issue body(放在 `---` separator 上,Current Status 之前)
 4. **重跑 Step 3.4**(Layer V 用更新後的 body 重新評分;若仍 trigger 再問,但循環不超過 2 次)+ Step 3.5
 
 **`proceed anyway`**:
