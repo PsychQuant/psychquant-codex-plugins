@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -83,6 +85,64 @@ class PublicAuditTest(unittest.TestCase):
     def test_rejects_external_denylist_match(self):
         root = self.make_fixture(marketplace_names=["private-alpha"])
         self.assertIn("denylisted public plugin: private-alpha", audit_repository(root, {"private-alpha"}))
+
+    def test_rejects_non_object_entries_with_kind_and_index(self):
+        root = self.make_fixture()
+        write_json(root / ".agents/plugins/marketplace.json", {"plugins": [None]})
+        write_json(root / "sources/plugins.json", {"schemaVersion": 1, "plugins": [None]})
+        write_json(root / "sources/components.json", {"schemaVersion": 1, "plugins": [None]})
+
+        self.assertEqual(
+            [
+                "invalid component entry at index 0",
+                "invalid marketplace entry at index 0",
+                "invalid source entry at index 0",
+            ],
+            audit_repository(root),
+        )
+
+    def test_cli_reports_each_denylisted_plugin_on_stderr(self):
+        root = self.make_fixture(marketplace_names=["alpha", "beta"])
+        denylist = root / "denylist.txt"
+        denylist.write_text("beta\n\nalpha\n", encoding="utf-8")
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                "scripts/audit_codex_compat.py",
+                "--root",
+                str(root),
+                "--denylist",
+                str(denylist),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertEqual(
+            [
+                "denylisted public plugin: alpha",
+                "denylisted public plugin: beta",
+            ],
+            result.stderr.splitlines(),
+        )
+
+    def test_cli_accepts_public_fixture_with_root_option(self):
+        root = self.make_fixture()
+
+        result = subprocess.run(
+            [sys.executable, "scripts/audit_codex_compat.py", "--root", str(root)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(0, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertEqual("", result.stderr)
 
     def test_accepts_public_fixture(self):
         root = self.make_fixture()

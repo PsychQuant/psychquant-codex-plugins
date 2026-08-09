@@ -30,7 +30,10 @@ def validate_marketplace(root: Path, payload: dict, denylist: set[str]) -> list[
     errors: list[str] = []
     names: set[str] = set()
 
-    for entry in payload.get("plugins", []):
+    for index, entry in enumerate(payload.get("plugins", [])):
+        if not isinstance(entry, dict):
+            errors.append(f"invalid marketplace entry at index {index}")
+            continue
         name = entry.get("name")
         if not isinstance(name, str):
             errors.append("marketplace entry missing name")
@@ -73,7 +76,10 @@ def validate_sources(root: Path, payload: dict) -> list[str]:
     errors: list[str] = []
     names: set[str] = set()
 
-    for entry in payload.get("plugins", []):
+    for index, entry in enumerate(payload.get("plugins", [])):
+        if not isinstance(entry, dict):
+            errors.append(f"invalid source entry at index {index}")
+            continue
         missing = REQUIRED_SOURCE_FIELDS - entry.keys()
         if missing:
             errors.append(f"source entry missing fields: {', '.join(sorted(missing))}")
@@ -110,10 +116,17 @@ def validate_sources(root: Path, payload: dict) -> list[str]:
 def validate_component_map(root: Path, payload: dict) -> list[str]:
     errors: list[str] = []
     source_payload = load_json(root / "sources/plugins.json")
-    source_names = {entry["name"] for entry in source_payload.get("plugins", []) if "name" in entry}
+    source_names = {
+        entry["name"]
+        for entry in source_payload.get("plugins", [])
+        if isinstance(entry, dict) and "name" in entry
+    }
     component_names: set[str] = set()
 
-    for entry in payload.get("plugins", []):
+    for index, entry in enumerate(payload.get("plugins", [])):
+        if not isinstance(entry, dict):
+            errors.append(f"invalid component entry at index {index}")
+            continue
         name = entry.get("name")
         if not isinstance(name, str):
             errors.append("component entry missing name")
