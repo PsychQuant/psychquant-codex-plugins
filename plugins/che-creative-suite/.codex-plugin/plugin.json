@@ -14,19 +14,19 @@
     "orchestrator",
     "workflow"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "che-creative-suite",
-    "shortDescription": "Creative Suite — 協調 che-svg-mcp（向量）與 che-pixel-mcp（點陣）的圖形處理工作流",
+    "displayName": "Creative Suite",
+    "shortDescription": "Route vector and raster graphics work to the appropriate tools.",
     "longDescription": "Creative Suite — 協調 che-svg-mcp（向量）與 che-pixel-mcp（點陣）的圖形處理工作流",
     "developerName": "Che Cheng",
-    "category": "creative",
+    "category": "Creativity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "判斷這個圖像需求該走向量或點陣流程，並提出製作步驟。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json"
+  }
 }

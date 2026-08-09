@@ -1,0 +1,24 @@
+{
+  "name": "anything-downloader",
+  "version": "0.2.0",
+  "description": "下載配方的一手語料庫 — 查得到就照配方抓、查不到就現場探測並收錄回去。3 個入口 skill（download-from / add-download-recipe / verify-recipes）加上 sites/ 底下可驗證的記錄。授權分三層（http / cookies / browser），產出斷言同時是配方過期偵測器，語料庫在正常使用中自我驗證。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Anything Downloader",
+    "shortDescription": "Download from known recipes or investigate and verify a new recipe.",
+    "longDescription": "下載配方的一手語料庫 — 查得到就照配方抓、查不到就現場探測並收錄回去。3 個入口 skill（download-from / add-download-recipe / verify-recipes）加上 sites/ 底下可驗證的記錄。授權分三層（http / cookies / browser），產出斷言同時是配方過期偵測器，語料庫在正常使用中自我驗證。",
+    "developerName": "Che Cheng",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "下載這個網址的內容；若沒有既有配方，先探測並驗證新的下載流程。"
+    ]
+  }
+}

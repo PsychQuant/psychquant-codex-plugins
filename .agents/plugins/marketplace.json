@@ -5,40 +5,112 @@
   },
   "plugins": [
     {
-      "name": "mcp-tools",
+      "name": "agent-cacher",
       "source": {
         "source": "local",
-        "path": "./plugins/mcp-tools"
+        "path": "./plugins/agent-cacher"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Developer Tools"
     },
     {
-      "name": "plugin-tools",
+      "name": "ai-docs-guide",
       "source": {
         "source": "local",
-        "path": "./plugins/plugin-tools"
+        "path": "./plugins/ai-docs-guide"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Developer Tools"
     },
     {
-      "name": "issue-driven-dev",
+      "name": "akashic-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/issue-driven-dev"
+        "path": "./plugins/akashic-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Education & Research"
+    },
+    {
+      "name": "anything-downloader",
+      "source": {
+        "source": "local",
+        "path": "./plugins/anything-downloader"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "archive-first",
+      "source": {
+        "source": "local",
+        "path": "./plugins/archive-first"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "batch-ocr",
+      "source": {
+        "source": "local",
+        "path": "./plugins/batch-ocr"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "bestasr",
+      "source": {
+        "source": "local",
+        "path": "./plugins/bestasr"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "bestocr",
+      "source": {
+        "source": "local",
+        "path": "./plugins/bestocr"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "che-apple-dev",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-apple-dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
     },
     {
       "name": "che-apple-mail-mcp",
@@ -50,7 +122,7 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Communication"
     },
     {
       "name": "che-apple-notes-mcp",
@@ -65,18 +137,6 @@
       "category": "Productivity"
     },
     {
-      "name": "r-shiny-debugger",
-      "source": {
-        "source": "local",
-        "path": "./plugins/r-shiny-debugger"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Development"
-    },
-    {
       "name": "che-archive-lines",
       "source": {
         "source": "local",
@@ -86,49 +146,61 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Communication"
     },
     {
-      "name": "ai-docs-guide",
+      "name": "che-axiom-systems",
       "source": {
         "source": "local",
-        "path": "./plugins/ai-docs-guide"
+        "path": "./plugins/che-axiom-systems"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Education & Research"
     },
     {
-      "name": "claude-config-guide",
+      "name": "che-biblatex-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/claude-config-guide"
+        "path": "./plugins/che-biblatex-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Education & Research"
     },
     {
-      "name": "che-things-mcp",
+      "name": "che-bot-toolkit",
       "source": {
         "source": "local",
-        "path": "./plugins/che-things-mcp"
+        "path": "./plugins/che-bot-toolkit"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Developer Tools"
     },
     {
-      "name": "che-ical-mcp",
+      "name": "che-creative-suite",
       "source": {
         "source": "local",
-        "path": "./plugins/che-ical-mcp"
+        "path": "./plugins/che-creative-suite"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    },
+    {
+      "name": "che-dropbox-ignore",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-dropbox-ignore"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -146,13 +218,13 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Data & Analytics"
     },
     {
-      "name": "che-word-mcp",
+      "name": "che-ical-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/che-word-mcp"
+        "path": "./plugins/che-ical-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -161,46 +233,34 @@
       "category": "Productivity"
     },
     {
-      "name": "postgresql-guide",
+      "name": "che-keychain",
       "source": {
         "source": "local",
-        "path": "./plugins/postgresql-guide"
+        "path": "./plugins/che-keychain"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Security"
     },
     {
-      "name": "claude-switch",
+      "name": "che-latex-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/claude-switch"
+        "path": "./plugins/che-latex-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Education & Research"
     },
     {
-      "name": "che-xcode-mcp",
+      "name": "che-pdf-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/che-xcode-mcp"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Development"
-    },
-    {
-      "name": "che-dropbox-ignore",
-      "source": {
-        "source": "local",
-        "path": "./plugins/che-dropbox-ignore"
+        "path": "./plugins/che-pdf-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -209,34 +269,22 @@
       "category": "Productivity"
     },
     {
-      "name": "che-bot-toolkit",
+      "name": "che-pixel-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/che-bot-toolkit"
+        "path": "./plugins/che-pixel-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Creativity"
     },
     {
-      "name": "archive-first",
+      "name": "che-pptx-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/archive-first"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
-    },
-    {
-      "name": "codex-batch",
-      "source": {
-        "source": "local",
-        "path": "./plugins/codex-batch"
+        "path": "./plugins/che-pptx-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -254,19 +302,7 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Creative"
-    },
-    {
-      "name": "che-pixel-mcp",
-      "source": {
-        "source": "local",
-        "path": "./plugins/che-pixel-mcp"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Creative"
+      "category": "Creativity"
     },
     {
       "name": "che-telegram-mcp",
@@ -278,13 +314,13 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Communication"
     },
     {
-      "name": "perspective-writer",
+      "name": "che-things-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/perspective-writer"
+        "path": "./plugins/che-things-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -293,16 +329,28 @@
       "category": "Productivity"
     },
     {
-      "name": "che-creative-suite",
+      "name": "che-word-mcp",
       "source": {
         "source": "local",
-        "path": "./plugins/che-creative-suite"
+        "path": "./plugins/che-word-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Creative"
+      "category": "Productivity"
+    },
+    {
+      "name": "che-xcode-mcp",
+      "source": {
+        "source": "local",
+        "path": "./plugins/che-xcode-mcp"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
     },
     {
       "name": "che-zotero-mcp",
@@ -314,7 +362,331 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
+      "category": "Education & Research"
+    },
+    {
+      "name": "checklist-visibility",
+      "source": {
+        "source": "local",
+        "path": "./plugins/checklist-visibility"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "claude-config-guide",
+      "source": {
+        "source": "local",
+        "path": "./plugins/claude-config-guide"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "claude-hot-limit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/claude-hot-limit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "claude-switch",
+      "source": {
+        "source": "local",
+        "path": "./plugins/claude-switch"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
       "category": "Productivity"
+    },
+    {
+      "name": "cli-tools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/cli-tools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "codex-batch",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-batch"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "codex-pro",
+      "source": {
+        "source": "local",
+        "path": "./plugins/codex-pro"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "doc-guardian",
+      "source": {
+        "source": "local",
+        "path": "./plugins/doc-guardian"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "docflow",
+      "source": {
+        "source": "local",
+        "path": "./plugins/docflow"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "gifthub",
+      "source": {
+        "source": "local",
+        "path": "./plugins/gifthub"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "harness-devtools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/harness-devtools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "idd-route",
+      "source": {
+        "source": "local",
+        "path": "./plugins/idd-route"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "issue-driven-dev",
+      "source": {
+        "source": "local",
+        "path": "./plugins/issue-driven-dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "lean-prover",
+      "source": {
+        "source": "local",
+        "path": "./plugins/lean-prover"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "live-submission-guidelines",
+      "source": {
+        "source": "local",
+        "path": "./plugins/live-submission-guidelines"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "livedocs",
+      "source": {
+        "source": "local",
+        "path": "./plugins/livedocs"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "macdoc",
+      "source": {
+        "source": "local",
+        "path": "./plugins/macdoc"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "math-tools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/math-tools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "mcp-tools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/mcp-tools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "mic-frequency-response",
+      "source": {
+        "source": "local",
+        "path": "./plugins/mic-frequency-response"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "pai-lenses",
+      "source": {
+        "source": "local",
+        "path": "./plugins/pai-lenses"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "parallel-ai-agents",
+      "source": {
+        "source": "local",
+        "path": "./plugins/parallel-ai-agents"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "perspective-writer",
+      "source": {
+        "source": "local",
+        "path": "./plugins/perspective-writer"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Communication"
+    },
+    {
+      "name": "plaud-mcp-connector",
+      "source": {
+        "source": "local",
+        "path": "./plugins/plaud-mcp-connector"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "plugin-tools",
+      "source": {
+        "source": "local",
+        "path": "./plugins/plugin-tools"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "postgresql-guide",
+      "source": {
+        "source": "local",
+        "path": "./plugins/postgresql-guide"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "propositions",
+      "source": {
+        "source": "local",
+        "path": "./plugins/propositions"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
     },
     {
       "name": "r-docs-guide",
@@ -326,31 +698,31 @@
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Education & Research"
     },
     {
-      "name": "che-apple-dev",
+      "name": "r-shiny-debugger",
       "source": {
         "source": "local",
-        "path": "./plugins/che-apple-dev"
+        "path": "./plugins/r-shiny-debugger"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
+      "category": "Developer Tools"
     },
     {
-      "name": "tool-finder",
+      "name": "rush",
       "source": {
         "source": "local",
-        "path": "./plugins/tool-finder"
+        "path": "./plugins/rush"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Productivity"
+      "category": "Travel"
     },
     {
       "name": "safari-browser",
@@ -365,10 +737,22 @@
       "category": "Productivity"
     },
     {
-      "name": "che-axiom-systems",
+      "name": "skill-best-practices",
       "source": {
         "source": "local",
-        "path": "./plugins/che-axiom-systems"
+        "path": "./plugins/skill-best-practices"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "tool-finder",
+      "source": {
+        "source": "local",
+        "path": "./plugins/tool-finder"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -377,64 +761,16 @@
       "category": "Productivity"
     },
     {
-      "name": "lean-prover",
+      "name": "truth-conditions",
       "source": {
         "source": "local",
-        "path": "./plugins/lean-prover"
+        "path": "./plugins/truth-conditions"
       },
       "policy": {
         "installation": "AVAILABLE",
         "authentication": "ON_INSTALL"
       },
-      "category": "Development"
-    },
-    {
-      "name": "gifthub",
-      "source": {
-        "source": "local",
-        "path": "./plugins/gifthub"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Development"
-    },
-    {
-      "name": "cli-tools",
-      "source": {
-        "source": "local",
-        "path": "./plugins/cli-tools"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Development"
-    },
-    {
-      "name": "parallel-ai-agents",
-      "source": {
-        "source": "local",
-        "path": "./plugins/parallel-ai-agents"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Development"
-    },
-    {
-      "name": "macdoc",
-      "source": {
-        "source": "local",
-        "path": "./plugins/macdoc"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Productivity"
+      "category": "Education & Research"
     }
   ]
 }

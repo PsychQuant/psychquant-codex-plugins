@@ -77,6 +77,64 @@ EXPECTED_CODEX_ONLY_NAMES = (
     "mcp-tools",
     "plugin-tools",
 )
+EXPECTED_MARKETPLACE_NAMES = tuple(
+    sorted(EXPECTED_PUBLIC_SOURCE_NAMES + EXPECTED_CODEX_ONLY_NAMES)
+)
+EXPECTED_CODEX_ONLY_VERSIONS = {
+    "ai-docs-guide": "1.4.0",
+    "claude-config-guide": "1.0.0",
+    "cli-tools": "1.0.1",
+    "codex-batch": "1.0.0",
+    "mcp-tools": "1.14.0",
+    "plugin-tools": "1.12.0",
+}
+OFFICIAL_MARKETPLACE_CATEGORIES = {
+    "Business & Operations",
+    "Communication",
+    "Creativity",
+    "Data & Analytics",
+    "Developer Tools",
+    "Education & Research",
+    "Engineering",
+    "Finance",
+    "Other",
+    "Productivity",
+    "Security",
+    "Travel",
+}
+MANIFEST_KEY_ORDER = (
+    "name",
+    "version",
+    "description",
+    "author",
+    "homepage",
+    "repository",
+    "license",
+    "keywords",
+    "skills",
+    "mcpServers",
+    "apps",
+    "interface",
+)
+INTERFACE_KEY_ORDER = (
+    "displayName",
+    "shortDescription",
+    "longDescription",
+    "developerName",
+    "category",
+    "capabilities",
+    "defaultPrompt",
+)
+EXPECTED_PUBLIC_AUTHOR_NAMES = {
+    name: (
+        "PsychQuant"
+        if name in {"bestasr", "bestocr"}
+        else "che (PsychQuantMusic)"
+        if name == "mic-frequency-response"
+        else "Che Cheng"
+    )
+    for name in EXPECTED_PUBLIC_SOURCE_NAMES
+}
 EXPECTED_MISSING_PAYLOAD_NAMES = (
     "agent-cacher",
     "akashic-mcp",
@@ -210,7 +268,7 @@ EXPECTED_COMPONENT_TOKENS = {'agent-cacher': ('mcp:agent-cacher',),
  'che-archive-lines': ('command:archive-lines->skill:archive-lines',),
  'che-axiom-systems': ('skill:axiom-based', 'skill:axiom-capture', 'skill:axiom-create', 'skill:axiom-validate'),
  'che-biblatex-mcp': ('mcp:biblatex',),
- 'che-bot-toolkit': (),
+ 'che-bot-toolkit': ('skill:inbox-pipeline',),
  'che-creative-suite': ('skill:creative-router', 'agent:creative-agent->skill:creative-agent', 'hook:SessionStart->documented:README.md#codex-hook-limitations'),
  'che-dropbox-ignore': ('command:dropbox-ignore->skill:dropbox-ignore', 'hook:SessionStart->skill:dropbox-ignore'),
  'che-duckdb-mcp': ('skill:che-duckdb-mcp', 'hook:SessionStart->documented:README.md#codex-hook-limitations', 'mcp:duckdb'),
@@ -238,7 +296,8 @@ EXPECTED_COMPONENT_TOKENS = {'agent-cacher': ('mcp:agent-cacher',),
                       'hook:SessionStart->documented:README.md#codex-hook-limitations',
                       'mcp:telegram-all',
                       'mcp:telegram-bot'),
- 'che-things-mcp': ('command:inbox->skill:inbox',
+ 'che-things-mcp': ('skill:task-management',
+                    'command:inbox->skill:inbox',
                     'command:projects->skill:projects',
                     'command:quick-task->skill:quick-task',
                     'command:today->skill:today',
@@ -551,19 +610,26 @@ def write_fixture_repository(
     names: list[str],
     source_version: str,
     manifest_version: str,
+    marketplace_category: str = "Developer Tools",
+    manifest_category: str | None = None,
 ) -> None:
     unique_names = list(dict.fromkeys(names))
+    manifest_category = manifest_category or marketplace_category
     for name in unique_names:
         write_json(
             root / "plugins" / name / ".codex-plugin/plugin.json",
-            {"name": name, "version": manifest_version},
+            {
+                "name": name,
+                "version": manifest_version,
+                "interface": {"category": manifest_category},
+            },
         )
     marketplace_entries = [
         {
             "name": name,
             "source": {"source": "local", "path": f"./plugins/{name}"},
             "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-            "category": "Development",
+            "category": marketplace_category,
         }
         for name in names
     ]
@@ -601,10 +667,19 @@ class PublicAuditTest(unittest.TestCase):
         marketplace_names: list[str] | None = None,
         source_version: str = "1.0.0",
         manifest_version: str = "1.0.0",
+        marketplace_category: str = "Developer Tools",
+        manifest_category: str | None = None,
     ) -> Path:
         root = Path(self.temp.name)
         names = marketplace_names or ["alpha"]
-        write_fixture_repository(root, names, source_version, manifest_version)
+        write_fixture_repository(
+            root,
+            names,
+            source_version,
+            manifest_version,
+            marketplace_category,
+            manifest_category,
+        )
         return root
 
     def test_rejects_duplicate_marketplace_name(self):
@@ -615,9 +690,35 @@ class PublicAuditTest(unittest.TestCase):
         root = self.make_fixture(source_version="1.0.0", manifest_version="1.1.0")
         self.assertIn("version mismatch for alpha: source=1.0.0 manifest=1.1.0", audit_repository(root))
 
+    def test_source_version_check_uses_target_name_not_upstream_source_path(self):
+        root = self.make_fixture()
+        ledger = load_contract_json(root / "sources/plugins.json")
+        ledger["plugins"][0]["sourcePath"] = "upstream/plugin"
+        write_json(root / "sources/plugins.json", ledger)
+
+        self.assertEqual([], audit_repository(root))
+
     def test_rejects_external_denylist_match(self):
         root = self.make_fixture(marketplace_names=["private-alpha"])
         self.assertIn("denylisted public plugin: private-alpha", audit_repository(root, {"private-alpha"}))
+
+    def test_accepts_official_non_developer_category(self):
+        root = self.make_fixture(marketplace_category="Productivity")
+        self.assertEqual([], audit_repository(root))
+
+    def test_rejects_invalid_marketplace_category(self):
+        root = self.make_fixture(marketplace_category="Utilities")
+        self.assertIn("invalid category for alpha: Utilities", audit_repository(root))
+
+    def test_rejects_marketplace_manifest_category_mismatch(self):
+        root = self.make_fixture(
+            marketplace_category="Productivity",
+            manifest_category="Developer Tools",
+        )
+        self.assertIn(
+            "category mismatch for alpha: marketplace=Productivity manifest=Developer Tools",
+            audit_repository(root),
+        )
 
     def test_rejects_non_object_entries_with_kind_and_index(self):
         root = self.make_fixture()
@@ -728,6 +829,248 @@ class PublicAuditTest(unittest.TestCase):
 
         self.assertEqual([], missing_directories, f"missing plugin directories: {missing_directories}")
         self.assertEqual([], missing_payloads, f"plugins without usable payloads: {missing_payloads}")
+
+    def test_public_marketplace_and_manifests_match_exact_contract(self):
+        source_ledger = load_contract_json(REPOSITORY_ROOT / "sources/plugins.json")
+        source_entries = {entry["name"]: entry for entry in source_ledger["plugins"]}
+        marketplace = load_contract_json(
+            REPOSITORY_ROOT / ".agents/plugins/marketplace.json"
+        )
+
+        self.assertEqual(["name", "interface", "plugins"], list(marketplace))
+        self.assertEqual("psychquant-codex-plugins", marketplace["name"])
+        self.assertEqual(
+            {"displayName": "PsychQuant Codex Plugins"},
+            marketplace["interface"],
+        )
+        entries = marketplace["plugins"]
+        self.assertIsInstance(entries, list)
+        self.assertEqual(64, len(entries))
+        names = [entry["name"] for entry in entries]
+        self.assertEqual(64, len(set(names)))
+        self.assertEqual(list(EXPECTED_MARKETPLACE_NAMES), names)
+
+        prompt_sets: list[tuple[str, ...]] = []
+        declared_skill_count = 0
+        declared_mcp_count = 0
+        mcp_file_count = 0
+        declared_app_count = 0
+        app_file_count = 0
+
+        for entry in entries:
+            name = entry["name"]
+            with self.subTest(plugin=name):
+                self.assertEqual(["name", "source", "policy", "category"], list(entry))
+                self.assertEqual(
+                    {"source": "local", "path": f"./plugins/{name}"},
+                    entry["source"],
+                )
+                self.assertEqual(
+                    {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+                    entry["policy"],
+                )
+                self.assertIn(entry["category"], OFFICIAL_MARKETPLACE_CATEGORIES)
+
+                plugin_root = REPOSITORY_ROOT / "plugins" / name
+                manifest_path = plugin_root / ".codex-plugin/plugin.json"
+                self.assertTrue(manifest_path.is_file(), f"missing manifest: {name}")
+                manifest = load_contract_json(manifest_path)
+                self.assertEqual(
+                    [key for key in MANIFEST_KEY_ORDER if key in manifest],
+                    list(manifest),
+                )
+                self.assertNotIn("hooks", manifest)
+                self.assertNotIn("dependencies", manifest)
+                self.assertEqual(name, manifest["name"])
+
+                if name in source_entries:
+                    source = source_entries[name]
+                    self.assertEqual(source["sourceVersion"], manifest["version"])
+                    self.assertEqual(source["license"], manifest["license"])
+                    self.assertEqual(
+                        EXPECTED_PUBLIC_AUTHOR_NAMES[name],
+                        manifest["author"]["name"],
+                    )
+                else:
+                    self.assertEqual(EXPECTED_CODEX_ONLY_VERSIONS[name], manifest["version"])
+
+                self.assertIsInstance(manifest["description"], str)
+                self.assertTrue(manifest["description"].strip())
+                self.assertIsInstance(manifest["author"], dict)
+                self.assertTrue(manifest["author"]["name"].strip())
+
+                interface = manifest["interface"]
+                self.assertEqual(
+                    [key for key in INTERFACE_KEY_ORDER if key in interface],
+                    list(interface),
+                )
+                self.assertEqual(set(INTERFACE_KEY_ORDER), set(interface))
+                for field in (
+                    "displayName",
+                    "shortDescription",
+                    "longDescription",
+                    "developerName",
+                    "category",
+                ):
+                    self.assertIsInstance(interface[field], str)
+                    self.assertTrue(interface[field].strip())
+                self.assertEqual(entry["category"], interface["category"])
+                self.assertIsInstance(interface["capabilities"], list)
+                self.assertTrue(interface["capabilities"])
+                self.assertTrue(
+                    all(
+                        isinstance(capability, str) and capability.strip()
+                        for capability in interface["capabilities"]
+                    )
+                )
+
+                prompts = interface["defaultPrompt"]
+                self.assertIsInstance(prompts, list)
+                self.assertGreaterEqual(len(prompts), 1)
+                self.assertLessEqual(len(prompts), 3)
+                self.assertTrue(
+                    all(
+                        isinstance(prompt, str)
+                        and prompt.strip()
+                        and len(prompt) <= 128
+                        and "claude" not in prompt.casefold()
+                        for prompt in prompts
+                    )
+                )
+                prompt_sets.append(tuple(prompts))
+
+                skill_files = sorted(plugin_root.glob("skills/*/SKILL.md"))
+                if skill_files:
+                    self.assertEqual("./skills/", manifest.get("skills"))
+                    declared_skill_count += len(skill_files)
+                else:
+                    self.assertNotIn("skills", manifest)
+
+                mcp_path = plugin_root / ".mcp.json"
+                if mcp_path.is_file():
+                    mcp_file_count += 1
+                    mcp_payload = load_contract_json(mcp_path)
+                    mcp_servers = mcp_payload.get("mcpServers")
+                    self.assertIsInstance(mcp_servers, dict)
+                    if mcp_servers:
+                        self.assertEqual("./.mcp.json", manifest.get("mcpServers"))
+                        declared_mcp_count += 1
+                    else:
+                        self.assertNotIn("mcpServers", manifest)
+                else:
+                    self.assertNotIn("mcpServers", manifest)
+
+                app_path = plugin_root / ".app.json"
+                if app_path.is_file():
+                    app_file_count += 1
+                    app_payload = load_contract_json(app_path)
+                    apps = app_payload.get("apps")
+                    self.assertIsInstance(apps, dict)
+                    if apps:
+                        self.assertEqual("./.app.json", manifest.get("apps"))
+                        declared_app_count += 1
+                    else:
+                        self.assertNotIn("apps", manifest)
+                else:
+                    self.assertNotIn("apps", manifest)
+
+                for field in ("skills", "mcpServers", "apps"):
+                    if field not in manifest:
+                        continue
+                    raw_path = manifest[field]
+                    self.assertIsInstance(raw_path, str)
+                    self.assertTrue(raw_path.startswith("./"))
+                    self.assertNotIn("..", Path(raw_path).parts)
+                    self.assertTrue((plugin_root / raw_path).exists())
+
+        self.assertEqual(64, len(set(prompt_sets)))
+        self.assertEqual(238, declared_skill_count)
+        all_skill_files = [
+            path
+            for path in (REPOSITORY_ROOT / "plugins").rglob("SKILL.md")
+            if "skills" in path.parts
+        ]
+        self.assertEqual(239, len(all_skill_files))
+        self.assertEqual(25, mcp_file_count)
+        self.assertEqual(22, declared_mcp_count)
+        self.assertEqual(0, app_file_count)
+        self.assertEqual(0, declared_app_count)
+
+    def test_validator_discovered_legacy_skills_are_canonical_and_safe(self):
+        legacy_paths = (
+            REPOSITORY_ROOT
+            / "plugins/che-bot-toolkit/skills/inbox-pipeline/inbox-pipeline.md",
+            REPOSITORY_ROOT
+            / "plugins/che-things-mcp/skills/task-management/task-management.md",
+        )
+        self.assertTrue(all(not path.exists() for path in legacy_paths))
+
+        inbox_path = (
+            REPOSITORY_ROOT
+            / "plugins/che-bot-toolkit/skills/inbox-pipeline/SKILL.md"
+        )
+        task_path = (
+            REPOSITORY_ROOT
+            / "plugins/che-things-mcp/skills/task-management/SKILL.md"
+        )
+        for path, expected_name in (
+            (inbox_path, "inbox-pipeline"),
+            (task_path, "task-management"),
+        ):
+            with self.subTest(skill=expected_name):
+                metadata, body = parse_skill(path)
+                self.assertEqual({"name", "description"}, set(metadata))
+                self.assertEqual(expected_name, metadata["name"])
+                self.assertTrue(metadata["description"])
+                self.assertTrue(body)
+                for token in (
+                    "allowed-tools:",
+                    "tools:",
+                    "mcp__",
+                    "AskUserQuestion",
+                    "TaskCreate",
+                    "TaskUpdate",
+                ):
+                    self.assertNotIn(token, path.read_text(encoding="utf-8"))
+
+        inbox_text = inbox_path.read_text(encoding="utf-8")
+        for sensitive_value in (
+            "5042817596",
+            "8555072302",
+            "7039911891",
+            "7712962679",
+            "kiki830621/martingale",
+            '"Hardy"',
+            '"Che"',
+        ):
+            self.assertNotIn(sensitive_value, inbox_text)
+        for placeholder in (
+            "<telegram-group-id>",
+            "<github-owner>/<repository>",
+            "<telegram-user-id>",
+        ):
+            self.assertIn(placeholder, inbox_text)
+        for safety_rule in (
+            "Direct-request mutation gate",
+            "Do not infer permission",
+            "每 30 秒",
+            "最多等 15 分鐘",
+            "所有人",
+            "共識",
+        ):
+            self.assertIn(safety_rule, inbox_text)
+
+        task_text = task_path.read_text(encoding="utf-8")
+        for preserved_behavior in (
+            "get_today",
+            "add_todo",
+            "create_todos_batch",
+            "project",
+            "due_date",
+            "Mutation safety gate",
+            "Do not infer permission",
+        ):
+            self.assertIn(preserved_behavior, task_text)
 
     def test_public_source_ledger_matches_exact_contract(self):
         ledger = load_contract_json(REPOSITORY_ROOT / "sources/plugins.json")

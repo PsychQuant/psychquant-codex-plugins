@@ -17,18 +17,19 @@
     "documentation",
     "packages"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "r-docs-guide",
-    "shortDescription": "Auto-triggered Skills for querying R package documentation via WebFetch. Covers CRAN, tidyverse, Shiny, and general R packages. /r-docs-guide for cross-ecosystem lookup.",
+    "displayName": "R Documentation Guide",
+    "shortDescription": "Look up current R package behavior in primary documentation.",
     "longDescription": "Auto-triggered Skills for querying R package documentation via WebFetch. Covers CRAN, tidyverse, Shiny, and general R packages. /r-docs-guide for cross-ecosystem lookup.",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Education & Research",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "查閱 R 套件的一手文件，確認這個函式的目前參數與行為。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

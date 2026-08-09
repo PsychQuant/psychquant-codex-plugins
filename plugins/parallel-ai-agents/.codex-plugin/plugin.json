@@ -1,24 +1,24 @@
 {
   "name": "parallel-ai-agents",
-  "version": "2.1.1",
-  "description": "平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果",
+  "version": "2.22.0",
+  "description": "v2.22.0: minutes profile + ensemble-minutes-review skill — 會議記錄的 ensemble 審閱。四個 lens 互為補集：fidelity（記錄寫的逐字稿有嗎）、completeness（逐字稿有的記錄漏了嗎）、attribution（發言與責任歸屬的依據）、cross-document（來函／開會通知／前次記錄與交叉參照）。既有 profile 都不合用：academic 四個 lens 有三個空轉（methodology 不適用、reference-verifier 查 Zotero、number-verifier 需計算 artifact），lecture 的 student-readability 不適用。skill 並記入 args 須傳物件（傳字串會 0 agent 空跑）與 agentModel 須顯式指定兩個實測陷阱。 v2.20.1: codex-call 補上 SSE error 事件的 message 提取路徑 (#25) — 直接呼叫 codex-call 時，HTTP 200 stream 內帶 message 的後端錯誤（如 server_is_overloaded）會顯示真實原因而非籠統的 \"Codex error\"；經 ensemble 使用時仍受 #27 限制（消費端硬編碼失敗訊息）。v2.20.0: first-party skills deep-integrate codex-pro governance (#23, mirroring issue-driven-dev#264) — new references/codex-governance.md (canonical resolution: MIN_CODEX_PRO 0.7.0 gate, defaults.json base + two profile.yaml layers, fail-fast with install instruction when codexEnabled and codex-pro absent); ensemble-code-review / ensemble-academic-review / ensemble-compose(--codex) resolve and pass codexModel/codexEffort explicitly; engine + bin/codex-call baked defaults become release-time governance SNAPSHOTS (bumped to gpt-5.6-sol) — authoritative source is codex-pro's defaults.json; all first-party prose generation-neutral. v2.19.0: codexModel / codexEffort engine args (#22) — the cross-model codex leg's model and effort become caller-governed contract args (defaults gpt-5.5 / xhigh preserve pre-#22 behavior byte-identically). First consumer: issue-driven-dev passing codex-pro-resolved governance. 平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果。Codex 改走直接 HTTP wrapper（bin/codex-call，Swift script）取代 codex exec subprocess，解決 hang 問題且避開 Python 版本飄移",
   "author": {
     "name": "Che Cheng"
   },
   "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "parallel-ai-agents",
-    "shortDescription": "平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果",
-    "longDescription": "平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果",
+    "displayName": "Parallel AI Agents",
+    "shortDescription": "Dispatch independent reviewers and compare their findings.",
+    "longDescription": "v2.22.0: minutes profile + ensemble-minutes-review skill — 會議記錄的 ensemble 審閱。四個 lens 互為補集：fidelity（記錄寫的逐字稿有嗎）、completeness（逐字稿有的記錄漏了嗎）、attribution（發言與責任歸屬的依據）、cross-document（來函／開會通知／前次記錄與交叉參照）。既有 profile 都不合用：academic 四個 lens 有三個空轉（methodology 不適用、reference-verifier 查 Zotero、number-verifier 需計算 artifact），lecture 的 student-readability 不適用。skill 並記入 args 須傳物件（傳字串會 0 agent 空跑）與 agentModel 須顯式指定兩個實測陷阱。 v2.20.1: codex-call 補上 SSE error 事件的 message 提取路徑 (#25) — 直接呼叫 codex-call 時，HTTP 200 stream 內帶 message 的後端錯誤（如 server_is_overloaded）會顯示真實原因而非籠統的 \"Codex error\"；經 ensemble 使用時仍受 #27 限制（消費端硬編碼失敗訊息）。v2.20.0: first-party skills deep-integrate codex-pro governance (#23, mirroring issue-driven-dev#264) — new references/codex-governance.md (canonical resolution: MIN_CODEX_PRO 0.7.0 gate, defaults.json base + two profile.yaml layers, fail-fast with install instruction when codexEnabled and codex-pro absent); ensemble-code-review / ensemble-academic-review / ensemble-compose(--codex) resolve and pass codexModel/codexEffort explicitly; engine + bin/codex-call baked defaults become release-time governance SNAPSHOTS (bumped to gpt-5.6-sol) — authoritative source is codex-pro's defaults.json; all first-party prose generation-neutral. v2.19.0: codexModel / codexEffort engine args (#22) — the cross-model codex leg's model and effort become caller-governed contract args (defaults gpt-5.5 / xhigh preserve pre-#22 behavior byte-identically). First consumer: issue-driven-dev passing codex-pro-resolved governance. 平行派發任務給多個 AI agent（Claude + Codex），獨立執行後交叉比對結果。Codex 改走直接 HTTP wrapper（bin/codex-call，Swift script）取代 codex exec subprocess，解決 hang 問題且避開 Python 版本飄移",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "把這個審查拆給獨立代理，再交叉整理一致與分歧的結論。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

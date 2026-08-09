@@ -185,7 +185,9 @@
     },
     {
       "name": "che-bot-toolkit",
-      "skills": [],
+      "skills": [
+        "inbox-pipeline"
+      ],
       "commands": {},
       "agents": {},
       "hooks": {},
@@ -342,7 +344,9 @@
     },
     {
       "name": "che-things-mcp",
-      "skills": [],
+      "skills": [
+        "task-management"
+      ],
       "commands": {
         "inbox": "skill:inbox",
         "projects": "skill:projects",

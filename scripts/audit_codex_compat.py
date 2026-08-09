@@ -16,6 +16,20 @@ REQUIRED_SOURCE_FIELDS = {
     "syncMode",
 }
 COMMIT_SHA = re.compile(r"[0-9a-f]{40}\Z")
+OFFICIAL_MARKETPLACE_CATEGORIES = {
+    "Business & Operations",
+    "Communication",
+    "Creativity",
+    "Data & Analytics",
+    "Developer Tools",
+    "Education & Research",
+    "Engineering",
+    "Finance",
+    "Other",
+    "Productivity",
+    "Security",
+    "Travel",
+}
 
 
 def load_json(path: Path) -> object:
@@ -66,8 +80,18 @@ def validate_marketplace(root: Path, payload: dict, denylist: set[str]) -> list[
             errors.append(f"invalid installation policy for {name}")
         if not isinstance(policy, dict) or policy.get("authentication") != "ON_INSTALL":
             errors.append(f"invalid authentication policy for {name}")
-        if entry.get("category") != "Development":
-            errors.append(f"invalid category for {name}")
+        category = entry.get("category")
+        if category not in OFFICIAL_MARKETPLACE_CATEGORIES:
+            errors.append(f"invalid category for {name}: {category}")
+        elif manifest_path.is_file():
+            manifest = load_json(manifest_path)
+            interface = manifest.get("interface")
+            manifest_category = interface.get("category") if isinstance(interface, dict) else None
+            if manifest_category != category:
+                errors.append(
+                    f"category mismatch for {name}: marketplace={category} "
+                    f"manifest={manifest_category}"
+                )
 
     return errors
 
@@ -97,7 +121,7 @@ def validate_sources(root: Path, payload: dict) -> list[str]:
         if entry["syncMode"] != "overlay":
             errors.append(f"invalid sync mode for {name}")
 
-        manifest_path = root / entry["sourcePath"] / ".codex-plugin" / "plugin.json"
+        manifest_path = root / "plugins" / name / ".codex-plugin" / "plugin.json"
         if not manifest_path.is_file():
             errors.append(f"missing manifest for {name}")
             continue

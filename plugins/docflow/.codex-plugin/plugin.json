@@ -1,0 +1,24 @@
+{
+  "name": "docflow",
+  "version": "1.0.1",
+  "description": "Git-flow analog for documents — semantic synthesis, multi-version comparison, evidence-after-commit workflows for .tex / .md / .ipynb / .docx. v1.0.1 ships doc-synth skill (semantic merge between 2+ document versions, dimension-level take/leave decisions, provenance tracking, 3+ source Pattern α, cross-language edge case spec).",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Document Flow",
+    "shortDescription": "Synthesize source documents into a structured deliverable.",
+    "longDescription": "Git-flow analog for documents — semantic synthesis, multi-version comparison, evidence-after-commit workflows for .tex / .md / .ipynb / .docx. v1.0.1 ships doc-synth skill (semantic merge between 2+ document versions, dimension-level take/leave decisions, provenance tracking, 3+ source Pattern α, cross-language edge case spec).",
+    "developerName": "Che Cheng",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "從這批來源整理一份有結構、可追溯的文件草稿。"
+    ]
+  }
+}

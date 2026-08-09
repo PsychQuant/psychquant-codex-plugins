@@ -5,6 +5,8 @@
   "author": {
     "name": "Che Cheng"
   },
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
   "license": "MIT",
   "keywords": [
     "codex",
@@ -15,18 +17,19 @@
     "solutions",
     "generation"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "codex-batch",
-    "shortDescription": "Batch content generation using Codex CLI (GPT-5.5) — generate shell scripts for parallel codex exec jobs with large reference documents as context",
+    "displayName": "Codex Batch",
+    "shortDescription": "Prepare parallel Codex CLI jobs with shared reference material.",
     "longDescription": "Batch content generation using Codex CLI (GPT-5.5) — generate shell scripts for parallel codex exec jobs with large reference documents as context",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "把這批內容工作拆成可平行執行的 Codex CLI 任務與驗收條件。"
     ]
-  },
-  "skills": "./commands/"
+  }
 }

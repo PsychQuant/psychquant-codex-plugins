@@ -1,0 +1,24 @@
+{
+  "name": "mic-frequency-response",
+  "version": "0.1.0",
+  "description": "Digitize microphone frequency-response charts into a CSV database. Ships (1) the digitize-frequency-response + digitize-polar-pattern skills — find a mic's official FR chart, AI-read or pixel-trace charts into CSV (frequency response: freq_hz,level_db; polar pattern: angle_deg,level_db), and ingest into data/<brand>-<model>/; (2) a zero-dependency web Digitizer (semi-automatic pixel tracing, node:test-covered). Facts-only: original images are never committed, only the derived data + source URL.",
+  "author": {
+    "name": "che (PsychQuantMusic)"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Microphone Response",
+    "shortDescription": "Digitize microphone response charts into sourced CSV data.",
+    "longDescription": "Digitize microphone frequency-response charts into a CSV database. Ships (1) the digitize-frequency-response + digitize-polar-pattern skills — find a mic's official FR chart, AI-read or pixel-trace charts into CSV (frequency response: freq_hz,level_db; polar pattern: angle_deg,level_db), and ingest into data/<brand>-<model>/; (2) a zero-dependency web Digitizer (semi-automatic pixel tracing, node:test-covered). Facts-only: original images are never committed, only the derived data + source URL.",
+    "developerName": "che (PsychQuantMusic)",
+    "category": "Education & Research",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "把這張麥克風響應圖數位化成附來源的 CSV，並驗證座標。"
+    ]
+  }
+}

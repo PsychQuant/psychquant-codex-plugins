@@ -5,6 +5,8 @@
   "author": {
     "name": "Che Cheng"
   },
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
   "license": "MIT",
   "keywords": [
     "mcp",
@@ -25,19 +27,19 @@
     "python",
     "typescript"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "mcp-tools",
-    "shortDescription": "MCP Server 開發工具集：mcp-new-app（建立專案）、mcp-deploy（部署發布+Plugin）、mcp-install（從 GitHub 安裝）、mcp-upgrade（升級建議）、mcp-clone（Clone 參考 repo + 自動分析）、mcp-clone-references（搜尋競品批次 clone）、mcp-sync（Binary 同步）、mcp-diagnose（連線診斷）、mcp-debug（功能除錯）、mcp-test（完整測試）、mcp-publish（Registry 發布）、mcp-to-plugin（Skill: MCP→Plugin 轉換 + Keychain 密鑰管理）",
+    "displayName": "MCP Tools",
+    "shortDescription": "Create, diagnose, test, publish, and maintain MCP servers.",
     "longDescription": "MCP Server 開發工具集：mcp-new-app（建立專案）、mcp-deploy（部署發布+Plugin）、mcp-install（從 GitHub 安裝）、mcp-upgrade（升級建議）、mcp-clone（Clone 參考 repo + 自動分析）、mcp-clone-references（搜尋競品批次 clone）、mcp-sync（Binary 同步）、mcp-diagnose（連線診斷）、mcp-debug（功能除錯）、mcp-test（完整測試）、mcp-publish（Registry 發布）、mcp-to-plugin（Skill: MCP→Plugin 轉換 + Keychain 密鑰管理）",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "診斷這個 MCP server 的連線與工具介面，先建立可重現測試。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json"
+  }
 }

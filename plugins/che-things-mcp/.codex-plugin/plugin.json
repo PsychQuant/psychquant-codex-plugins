@@ -1,6 +1,6 @@
 {
   "name": "che-things-mcp",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Things 3 任務管理 MCP Server - 47 個工具支援完整 GTD 工作流程",
   "author": {
     "name": "Che Cheng"
@@ -15,20 +15,20 @@
     "applescript",
     "macos"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-things-mcp",
-    "shortDescription": "Things 3 任務管理 MCP Server - 47 個工具支援完整 GTD 工作流程",
+    "displayName": "Things MCP",
+    "shortDescription": "Manage Things tasks and projects across the complete GTD workflow.",
     "longDescription": "Things 3 任務管理 MCP Server - 47 個工具支援完整 GTD 工作流程",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "整理目前 Things 收件匣並提出專案與下一步安排，變更前先預覽。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json",
-  "mcpServers": "./.mcp.json"
+  }
 }

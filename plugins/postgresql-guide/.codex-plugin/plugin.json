@@ -13,19 +13,19 @@
     "database",
     "documentation"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "postgresql-guide",
-    "shortDescription": "Auto-triggered Skill for querying PostgreSQL official documentation. Forces WebFetch instead of relying on memory.",
+    "displayName": "PostgreSQL Guide",
+    "shortDescription": "Answer PostgreSQL questions from current official documentation.",
     "longDescription": "Auto-triggered Skill for querying PostgreSQL official documentation. Forces WebFetch instead of relying on memory.",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "從 PostgreSQL 官方文件確認這個查詢或設定的正確用法。"
     ]
-  },
-  "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "che-xcode-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "App Store Connect MCP Server — 103 tools across 16 domain managers covering the full ASC API + Xcode Organizer crash logs",
   "author": {
     "name": "Che Cheng"
@@ -15,18 +15,19 @@
     "apple",
     "provisioning"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-xcode-mcp",
-    "shortDescription": "App Store Connect MCP Server — 103 tools across 16 domain managers covering the full ASC API + Xcode Organizer crash logs",
+    "displayName": "Xcode MCP",
+    "shortDescription": "Work with App Store Connect and Xcode Organizer data through MCP.",
     "longDescription": "App Store Connect MCP Server — 103 tools across 16 domain managers covering the full ASC API + Xcode Organizer crash logs",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "查詢這個 App 的 App Store Connect 狀態與最近的當機資料。"
     ]
-  },
-  "mcpServers": "./.mcp.json"
+  }
 }

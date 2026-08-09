@@ -1,0 +1,24 @@
+{
+  "name": "claude-hot-limit",
+  "version": "1.19.0",
+  "description": "致敬「最燙的 bucket」— PreToolUse hook 守住 Workflow/Agent fan-out 的啟動節奏，防止 back-to-back 暴衝撞上 Anthropic 的 acceleration-limit / short-burst 節流（429/529）。含執行期硬擋 hook（pacing-guard）+ 設計期 pacing-playbook skill。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Rate Limit Pacing",
+    "shortDescription": "Plan a safe work pace around current model usage limits.",
+    "longDescription": "致敬「最燙的 bucket」— PreToolUse hook 守住 Workflow/Agent fan-out 的啟動節奏，防止 back-to-back 暴衝撞上 Anthropic 的 acceleration-limit / short-burst 節流（429/529）。含執行期硬擋 hook（pacing-guard）+ 設計期 pacing-playbook skill。",
+    "developerName": "Che Cheng",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "根據目前用量與剩餘工作，安排保守且可持續的執行節奏。"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "akashic-mcp",
+  "version": "0.4.0",
+  "description": "Akashic-Library MCP server — file-based canonical literature store: search, relations, graph, derived-layer writes (tags/status/links/person updates), person & organization resolution, divergence recording with judgement, Zotero one-way pull. Store format 7.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "swift",
+    "akashic",
+    "literature",
+    "bibliography",
+    "zotero",
+    "graph"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Akashic MCP",
+    "shortDescription": "Search and maintain a canonical literature, people, and organizations store.",
+    "longDescription": "Akashic-Library MCP server — file-based canonical literature store: search, relations, graph, derived-layer writes (tags/status/links/person updates), person & organization resolution, divergence recording with judgement, Zotero one-way pull. Store format 7.",
+    "developerName": "Che Cheng",
+    "category": "Education & Research",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "搜尋文獻庫中的相關研究，整理人物、組織與概念關係。"
+    ]
+  }
+}

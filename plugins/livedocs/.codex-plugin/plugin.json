@@ -1,0 +1,37 @@
+{
+  "name": "livedocs",
+  "version": "0.9.0",
+  "description": "Primary-source-first, always-latest documentation engine. Auto-discovers each library's canonical machine-readable source on demand — llms.txt → npm/PyPI registry → GitHub repo → OpenAPI/GraphQL/CLI introspection — and reads it live and raw, ranked fidelity-first. A high-fidelity alternative to pre-built/recrawled docs indexes: it can return the exact latest version and the API contract itself, dimensions a lossy index can't. 4 tools (resolve_source, fetch_docs, latest_version, introspect) + a look-up skill that maps a question to the right source.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "documentation",
+    "docs",
+    "llms-txt",
+    "openapi",
+    "graphql",
+    "registry",
+    "primary-source",
+    "latest",
+    "context7-alternative",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "LiveDocs",
+    "shortDescription": "Resolve and fetch current primary documentation for software libraries.",
+    "longDescription": "Primary-source-first, always-latest documentation engine. Auto-discovers each library's canonical machine-readable source on demand — llms.txt → npm/PyPI registry → GitHub repo → OpenAPI/GraphQL/CLI introspection — and reads it live and raw, ranked fidelity-first. A high-fidelity alternative to pre-built/recrawled docs indexes: it can return the exact latest version and the API contract itself, dimensions a lossy index can't. 4 tools (resolve_source, fetch_docs, latest_version, introspect) + a look-up skill that maps a question to the right source.",
+    "developerName": "Che Cheng",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "從一手來源確認這個函式庫目前版本與 API 契約。"
+    ]
+  }
+}

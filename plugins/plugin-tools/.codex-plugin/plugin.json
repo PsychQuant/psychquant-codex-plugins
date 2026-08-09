@@ -5,6 +5,8 @@
   "author": {
     "name": "Che Cheng"
   },
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
   "license": "MIT",
   "keywords": [
     "plugin",
@@ -13,18 +15,19 @@
     "sync",
     "management"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "plugin-tools",
-    "shortDescription": "Claude Code Plugin 完整生命週期工具：plugin-create、plugin-upgrade、plugin-deploy、plugin-update、plugin-health、plugin-debug",
+    "displayName": "Plugin Tools",
+    "shortDescription": "Create, deploy, update, inspect, and debug local plugins.",
     "longDescription": "Claude Code Plugin 完整生命週期工具：plugin-create、plugin-upgrade、plugin-deploy、plugin-update、plugin-health、plugin-debug",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這個本機 plugin 的結構與健康狀態，再提出更新步驟。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

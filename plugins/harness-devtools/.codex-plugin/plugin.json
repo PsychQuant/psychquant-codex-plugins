@@ -1,0 +1,34 @@
+{
+  "name": "harness-devtools",
+  "version": "2.1.0",
+  "description": "v2.1.0: Claude Code harness 層的開發工具鏈 —— plugin / MCP server / Swift CLI 的完整發布管道，24 個 skill。2.1.0 為 mcp-upgrade 新增 Phase 1.5「MCP protocol 版本檢查」：此前 24 個 skill 沒有任何一個處理 protocol 版本，而它與 Phase 1 查的 SDK 套件版本是兩件事（swift-sdk 0.12.0 是函式庫，2026-07-28 是 spec 本身），升一個不保證升另一個。版本號一律現查官方文檔不寫死；偵測分硬編碼／引用 SDK 常數／未宣告三種情況，風險不同。同時修正 mcp-upgrade description 與實作矛盾之處 —— 原文寫「只分析、不改動 code」，但它的 Phase 5 會編輯 Package.swift 並跑 swift package update。2.0.3 修 2.0.2 引入的 live bug：MCP_ROOTS_SPEC 把 che-mcps 排在 che-msg 之前，導致 resolver 確定地指向落後四個月的 stale clone（che-msg 是 monorepo 且持續開發至 2026-06，che-mcps 底下是遷移前的獨立 clone 停在 2026-02）。確定不等於正確 —— 測試 pin 住的是「第一個 root 勝出」，不是「勝出的那份是對的」。同時把同名遮蔽從靜默變可見：resolve_mcp_project 偵測到多個 umbrella 有同名專案時往 stderr 列出全部候選，stdout 仍只有單一路徑。2.0.2 修掉六個 mcp-* skill 共 11 處指向已不存在的專案目錄的硬編碼路徑。失效方式是靜默的：裸 cd 到死路徑失敗後 shell 照樣往下跑，於是 mcp-debug / mcp-test / mcp-diagnose 會對呼叫者當時的 cwd 做檢查並回報，看起來成功、對象卻是錯的。新增 resolve-mcp-project.sh（與 resolve-marketplace.sh 同構，25 個測試）跨三個 umbrella 解析，找不到時列出可用專案並回非零。2.0.1 修掉改名後殘留的失效引用（兩處指向已不存在的 mcp-tools/rules/、一處 marketplace 審計範例硬編碼絕對路徑、一支 hook 印出失效的 /mcp-tools: 前綴給使用者照打），並新增 check-skill-references.sh —— 掃全 repo 找出指向不存在 skill 的引用與已退役的 plugin 前綴，讓這類殘留可機械偵測。改名的成本不在改名本身而在引用的長尾：本 repo 踩過兩代（changelog-tools → doc-tools → doc-guardian），第二次改名時掃的是當前名字，寫著更早名字的引用搜不到、也就沒人知道它們存在。v2.0.0 從 devtools 更名為 harness-devtools：舊名只說「開發工具」卻不說管什麼，與環境中 chrome-devtools-mcp 等名稱相近且易混淆；新名指明它管的是 harness 這一層（plugin、MCP server、CLI、skill），harness 亦為 Claude Code 官方用語。呼叫方式由 /devtools:* 改為 /harness-devtools:*，skill 名不變。同版另含 16 個 skill 的 description 重寫（依 auto / manual-only 兩種 invocation 模式採不同寫法）。合併自 plugin-tools 1.18.0、mcp-tools 1.16.0、cli-tools 1.1.2；三者循環依賴且 Claude Code 無 plugin 依賴宣告機制，分開安裝會讓 dependency-aware orchestration 靜默斷裂，故為單一不可分割單元。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "plugin",
+    "mcp",
+    "cli",
+    "marketplace",
+    "deploy",
+    "release",
+    "lifecycle",
+    "harness-devtools"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Harness Devtools",
+    "shortDescription": "Develop and maintain plugin, MCP, CLI, and skill harnesses.",
+    "longDescription": "v2.1.0: Claude Code harness 層的開發工具鏈 —— plugin / MCP server / Swift CLI 的完整發布管道，24 個 skill。2.1.0 為 mcp-upgrade 新增 Phase 1.5「MCP protocol 版本檢查」：此前 24 個 skill 沒有任何一個處理 protocol 版本，而它與 Phase 1 查的 SDK 套件版本是兩件事（swift-sdk 0.12.0 是函式庫，2026-07-28 是 spec 本身），升一個不保證升另一個。版本號一律現查官方文檔不寫死；偵測分硬編碼／引用 SDK 常數／未宣告三種情況，風險不同。同時修正 mcp-upgrade description 與實作矛盾之處 —— 原文寫「只分析、不改動 code」，但它的 Phase 5 會編輯 Package.swift 並跑 swift package update。2.0.3 修 2.0.2 引入的 live bug：MCP_ROOTS_SPEC 把 che-mcps 排在 che-msg 之前，導致 resolver 確定地指向落後四個月的 stale clone（che-msg 是 monorepo 且持續開發至 2026-06，che-mcps 底下是遷移前的獨立 clone 停在 2026-02）。確定不等於正確 —— 測試 pin 住的是「第一個 root 勝出」，不是「勝出的那份是對的」。同時把同名遮蔽從靜默變可見：resolve_mcp_project 偵測到多個 umbrella 有同名專案時往 stderr 列出全部候選，stdout 仍只有單一路徑。2.0.2 修掉六個 mcp-* skill 共 11 處指向已不存在的專案目錄的硬編碼路徑。失效方式是靜默的：裸 cd 到死路徑失敗後 shell 照樣往下跑，於是 mcp-debug / mcp-test / mcp-diagnose 會對呼叫者當時的 cwd 做檢查並回報，看起來成功、對象卻是錯的。新增 resolve-mcp-project.sh（與 resolve-marketplace.sh 同構，25 個測試）跨三個 umbrella 解析，找不到時列出可用專案並回非零。2.0.1 修掉改名後殘留的失效引用（兩處指向已不存在的 mcp-tools/rules/、一處 marketplace 審計範例硬編碼絕對路徑、一支 hook 印出失效的 /mcp-tools: 前綴給使用者照打），並新增 check-skill-references.sh —— 掃全 repo 找出指向不存在 skill 的引用與已退役的 plugin 前綴，讓這類殘留可機械偵測。改名的成本不在改名本身而在引用的長尾：本 repo 踩過兩代（changelog-tools → doc-tools → doc-guardian），第二次改名時掃的是當前名字，寫著更早名字的引用搜不到、也就沒人知道它們存在。v2.0.0 從 devtools 更名為 harness-devtools：舊名只說「開發工具」卻不說管什麼，與環境中 chrome-devtools-mcp 等名稱相近且易混淆；新名指明它管的是 harness 這一層（plugin、MCP server、CLI、skill），harness 亦為 Claude Code 官方用語。呼叫方式由 /devtools:* 改為 /harness-devtools:*，skill 名不變。同版另含 16 個 skill 的 description 重寫（依 auto / manual-only 兩種 invocation 模式採不同寫法）。合併自 plugin-tools 1.18.0、mcp-tools 1.16.0、cli-tools 1.1.2；三者循環依賴且 Claude Code 無 plugin 依賴宣告機制，分開安裝會讓 dependency-aware orchestration 靜默斷裂，故為單一不可分割單元。",
+    "developerName": "Che Cheng",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "診斷這個 plugin、MCP 或 CLI harness，提出可驗證的修正。"
+    ]
+  }
+}

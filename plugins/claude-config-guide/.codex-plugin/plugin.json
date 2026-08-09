@@ -5,6 +5,8 @@
   "author": {
     "name": "Che Cheng"
   },
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
   "license": "MIT",
   "keywords": [
     "claude-code",
@@ -13,19 +15,19 @@
     "mcp",
     "documentation"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "claude-config-guide",
-    "shortDescription": "Auto-triggered Skill that forces Claude to WebFetch official docs before answering Claude Code configuration questions",
+    "displayName": "Configuration Guide",
+    "shortDescription": "Verify coding-agent configuration questions against official docs.",
     "longDescription": "Auto-triggered Skill that forces Claude to WebFetch official docs before answering Claude Code configuration questions",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "查核這個程式碼代理設定問題的最新官方文件。"
     ]
-  },
-  "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  }
 }

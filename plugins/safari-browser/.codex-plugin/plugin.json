@@ -1,25 +1,24 @@
 {
   "name": "safari-browser",
-  "version": "0.1.0",
-  "description": "",
+  "version": "2.6.0",
+  "description": "macOS native browser automation via Safari + AppleScript — permanent login, upload --native, site-specific playbook skills, persistent daemon (Phase 1 commands ~50ms vs ~370ms stateless), exec script v2 (single-invocation multi-step JSON), --mark-tab opt-in tab ownership marker, daemon security hardening (socket/pid 0600, log redaction, stale-pid liveness, dirty-build handshake, lifecycle bypass).",
   "author": {
     "name": "Che Cheng"
   },
   "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "safari-browser",
-    "shortDescription": "",
-    "longDescription": "",
+    "displayName": "Safari Browser",
+    "shortDescription": "Automate authenticated Safari workflows with native browser control.",
+    "longDescription": "macOS native browser automation via Safari + AppleScript — permanent login, upload --native, site-specific playbook skills, persistent daemon (Phase 1 commands ~50ms vs ~370ms stateless), exec script v2 (single-invocation multi-step JSON), --mark-tab opt-in tab ownership marker, daemon security hardening (socket/pid 0600, log redaction, stale-pid liveness, dirty-build handshake, lifecycle bypass).",
     "developerName": "Che Cheng",
     "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "在保留登入狀態的 Safari 中執行這個流程，寫入或送出前先確認。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json"
+  }
 }
