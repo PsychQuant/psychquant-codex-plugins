@@ -515,7 +515,7 @@ for round in 1..N:
         run Phase 1-4 as independent
     else:
         run Phase 1-4 as hybrid (prior = all previous rounds)
-    
+
     TaskUpdate: "Round {round}/{N}" → completed
     Write review-round-{round}.md
 

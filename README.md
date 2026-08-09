@@ -1,45 +1,43 @@
 # Che's Codex Plugins
 
-個人 Codex Plugin Marketplace，專注於學術研究與生產力工具。
+公開 Codex Plugin Marketplace，收錄學術研究、開發與生產力工具。Marketplace
+目前有 **64 個可安裝項目**；來源與相容性政策請見
+[`docs/codex-compatibility.md`](docs/codex-compatibility.md)。
 
 ## 在 Codex 安裝
 
-### Codex CLI / App（建議）
-
-實測可行流程（2026-04-21）：
-
-1. 在 Codex 打開 Plugins 目錄
-   - CLI：啟動 `codex` 後輸入 `/plugins`
-   - App：打開左側 Plugins
-2. 新增本 repo 作為 marketplace（local path 或 GitHub repo 皆可）
-3. 安裝目標 plugin，例如 `issue-driven-dev`
-4. **安裝完成後開新 thread**
-5. 在新 thread 直接描述任務，或明確指定 skill，例如 `issue-driven-dev:idd-list`
-
-### 手動設定（進階）
+### Codex CLI（建議）
 
 ```bash
-# ~/.codex/config.toml
-[plugins."issue-driven-dev@psychquant-codex-plugins"]
-enabled = true
-
-[marketplaces.psychquant-codex-plugins]
-source_type = "local"
-source = "/absolute/path/to/psychquant-codex-plugins"
+codex plugin marketplace add PsychQuant/psychquant-codex-plugins
+codex plugin list --marketplace psychquant-codex-plugins
+codex plugin add <plugin-name>@psychquant-codex-plugins
 ```
 
-### 安裝後本機會改什麼
+安裝完成後請開啟新 task，再直接描述工作，或明確指定
+`<plugin-name>:<skill-name>`。若要以 JSON 檢查所有尚未安裝的項目，可執行：
 
-以 Codex CLI 透過 Plugins 目錄安裝 `issue-driven-dev` 為例，實測會出現這些狀態：
+```bash
+codex plugin list --available --json
+```
 
-- `~/.codex/config.toml` 新增或更新：
-  - `[plugins."issue-driven-dev@psychquant-codex-plugins"]`
-  - `[marketplaces.psychquant-codex-plugins]`
-- `~/.codex/plugins/cache/psychquant-codex-plugins/issue-driven-dev/<version>/` 會出現 materialized plugin cache
+### Codex App
 
-**重要**：只有 `config.toml` 有 `enabled = true` 還不夠。若 cache 還沒 materialize，Codex runtime 仍可能回報「plugin is not installed」。
+從左側 **Plugins** 開啟目錄，加入 `PsychQuant/psychquant-codex-plugins`，選擇要安裝的
+plugin，完成後開啟新 task。
 
-## Plugins
+### 相容性重點
+
+- `sources/plugins.json` 是公開來源清冊；公開同步項目均固定到明確 commit 與版本。
+- 同步採 non-destructive overlay，不會因上游缺少檔案就刪除本 repo 的 Codex adapter。
+- Skill 內以 `$PLUGIN_ROOT` 解析已安裝 plugin 根目錄，不可硬編 Codex cache 路徑。
+- MCP 設定採 Codex `.mcp.json` schema：頂層為 `mcpServers`，本 repo 的可執行檔路徑相對於 plugin 根目錄。
+- Codex 不會自動執行 Claude hook 的同等生命週期事件；請依各 plugin 的 `Codex hook limitations` 說明手動執行檢查或 preflight。
+
+完整安裝、來源、MCP schema、hook 限制與驗證方式請見
+[`docs/codex-compatibility.md`](docs/codex-compatibility.md)。
+
+## 精選 Plugins
 
 | Plugin | 說明 | MCP Tools |
 |--------|------|-----------|
