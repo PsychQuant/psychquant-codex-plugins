@@ -35,13 +35,13 @@ description: "對 open+closed 全語料做語意查找：「之前是不是處�
 ### Step 0: Bootstrap Stage Task List（強制）
 
 ```
-Codex plan/task tracker add-item(name="parse_args", description="free-text query + --repo/--limit；偵測 filter flags（--state/--label 等）→ abort 導流 idd-list")
-Codex plan/task tracker add-item(name="search_corpus", description="gh search issues 主查詢（--state all 全語料，relevance 排序）；失敗/rate-limit → fallback gh issue list --search")
-Codex plan/task tracker add-item(name="overlay_idd", description="open hits 解析 body **Phase**: + open-PR ref（→ PR #M）；closed hits 標 Closing Summary 有無")
-Codex plan/task tracker add-item(name="render_results", description="ranked 列表 + 邊界提示行；空結果誠實降級（建議放寬 query）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="parse_args", description="free-text query + --repo/--limit；偵測 filter flags（--state/--label 等）→ abort 導流 idd-list")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="search_corpus", description="gh search issues 主查詢（--state all 全語料，relevance 排序）；失敗/rate-limit → fallback gh issue list --search")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="overlay_idd", description="open hits 解析 body **Phase**: + open-PR ref（→ PR #M）；closed hits 標 Closing Summary 有無")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="render_results", description="ranked 列表 + 邊界提示行；空結果誠實降級（建議放寬 query）")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ### Step 1: Parse arguments
 

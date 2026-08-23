@@ -17,16 +17,16 @@ description: "MCP Server 完整功能測試（驗證所有 tools） Use when the
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="prepare", description="Phase 0: 檢查連線 + 識別框架 + 建測試日誌目錄")
-Codex plan/task tracker add-item(name="tool_discovery", description="Phase 1: 提取所有 tools + 自動分類 + 產生清單")
-Codex plan/task tracker add-item(name="run_unit_tests", description="Phase 2: 執行單元測試（逐一呼叫 tools）")
-Codex plan/task tracker add-item(name="generate_report", description="Phase 3: 產生測試報告 + 儲存")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="prepare", description="Phase 0: 檢查連線 + 識別框架 + 建測試日誌目錄")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="tool_discovery", description="Phase 1: 提取所有 tools + 自動分類 + 產生清單")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="run_unit_tests", description="Phase 2: 執行單元測試（逐一呼叫 tools）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="generate_report", description="Phase 3: 產生測試報告 + 儲存")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

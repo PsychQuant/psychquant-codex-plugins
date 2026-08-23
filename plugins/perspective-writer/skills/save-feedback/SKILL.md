@@ -23,15 +23,15 @@ When the user gives verbal feedback and the agent rewrites the file each round, 
 ## Step 0: Bootstrap Stage Task List(強制)
 
 ```
-Codex plan/task tracker add-item(name="step1_scan_conversation",  description="Step 1: 掃 recent 對話,找出 user 給的 style/tone/relationship/structure feedback")
-Codex plan/task tracker add-item(name="step2_classify_feedback",  description="Step 2: 把每條 feedback 分類 (tone / relationship / structure / cultural / rejection-reason)")
-Codex plan/task tracker add-item(name="step3_extract_rules",      description="Step 3: 把每條 feedback 轉成具體可重用的 rule (一條 feedback 一個 rule)")
-Codex plan/task tracker add-item(name="step4_locate_rules_file",  description="Step 4: 依 Split criterion by reader 決定去向；本 plugin 讀的走 persist，其餘留 injected rules 目錄")
-Codex plan/task tracker add-item(name="step5_write_rules",        description="Step 5: Edit 既有檔(避免重複)或 Write 新檔")
-Codex plan/task tracker add-item(name="step6_confirm_with_user",  description="Step 6: 給 user 簡短摘要 (學到 N 條,存到哪)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="step1_scan_conversation",  description="Step 1: 掃 recent 對話,找出 user 給的 style/tone/relationship/structure feedback")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="step2_classify_feedback",  description="Step 2: 把每條 feedback 分類 (tone / relationship / structure / cultural / rejection-reason)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="step3_extract_rules",      description="Step 3: 把每條 feedback 轉成具體可重用的 rule (一條 feedback 一個 rule)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="step4_locate_rules_file",  description="Step 4: 依 Split criterion by reader 決定去向；本 plugin 讀的走 persist，其餘留 injected rules 目錄")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="step5_write_rules",        description="Step 5: Edit 既有檔(避免重複)或 Write 新檔")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="step6_confirm_with_user",  description="Step 6: 給 user 簡短摘要 (學到 N 條,存到哪)")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

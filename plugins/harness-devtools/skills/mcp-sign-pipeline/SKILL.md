@@ -48,17 +48,17 @@ The skill emits friendly error messages from the install scripts pointing users 
 ### Step 0: Bootstrap Stage Task List (mandatory)
 
 ```
-Codex plan/task tracker add-item(name="resolve_target_project", description="Determine target project: --target flag OR current dir's Package.swift OR ask")
-Codex plan/task tracker add-item(name="probe_project_shape", description="Detect: Swift Package? Target name? Existing scripts/? Existing Makefile? README format? CHANGELOG format?")
-Codex plan/task tracker add-item(name="check_prereqs_env", description="Optional: probe DEVELOPER_ID + cert + notarytool profile and warn early if missing")
-Codex plan/task tracker add-item(name="apply_entitlements_plist", description="Write Sources/<Target>/Entitlements.plist (empty <dict/>)")
-Codex plan/task tracker add-item(name="apply_sign_script", description="Write scripts/sign-and-notarize.sh (chmod +x)")
-Codex plan/task tracker add-item(name="apply_build_script_changes", description="Modify scripts/build-mcpb.sh (or build-cli.sh) — add [3.5/N] step, REQUIRE_CODESIGN gating")
-Codex plan/task tracker add-item(name="apply_makefile_changes", description="Modify Makefile — add release-signed target with fail-fast; rm -f in install: target")
-Codex plan/task tracker add-item(name="apply_readme_section", description="Inject Signing & Notarization subsection into README.md Release Process")
-Codex plan/task tracker add-item(name="apply_changelog_entry", description="Inject Distribution subsection into CHANGELOG.md current version")
-Codex plan/task tracker add-item(name="present_diff_summary", description="Show diff stats; ask the user directly and wait for the answer to confirm before commit")
-Codex plan/task tracker add-item(name="commit_and_recommend_next", description="git commit (conventional fix:) + recommend manual macOS 26 verification + tag")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_target_project", description="Determine target project: --target flag OR current dir's Package.swift OR ask")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="probe_project_shape", description="Detect: Swift Package? Target name? Existing scripts/? Existing Makefile? README format? CHANGELOG format?")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_prereqs_env", description="Optional: probe DEVELOPER_ID + cert + notarytool profile and warn early if missing")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="apply_entitlements_plist", description="Write Sources/<Target>/Entitlements.plist (empty <dict/>)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="apply_sign_script", description="Write scripts/sign-and-notarize.sh (chmod +x)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="apply_build_script_changes", description="Modify scripts/build-mcpb.sh (or build-cli.sh) — add [3.5/N] step, REQUIRE_CODESIGN gating")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="apply_makefile_changes", description="Modify Makefile — add release-signed target with fail-fast; rm -f in install: target")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="apply_readme_section", description="Inject Signing & Notarization subsection into README.md Release Process")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="apply_changelog_entry", description="Inject Distribution subsection into CHANGELOG.md current version")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="present_diff_summary", description="Show diff stats; ask the user directly and wait for the answer to confirm before commit")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="commit_and_recommend_next", description="git commit (conventional fix:) + recommend manual macOS 26 verification + tag")
 ```
 
 ### Step 1: Resolve target project

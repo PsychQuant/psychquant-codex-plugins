@@ -16,16 +16,16 @@ description: "對 MCP Server 的 GitHub repo 快速開 issue（bug / feature / �
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="locate_repo", description="Step 1: 從 MCP Server 名稱推斷 GitHub repo")
-Codex plan/task tracker add-item(name="categorize_issue", description="Step 2: 分類 issue type（bug/feature/improvement）+ 決定 label")
-Codex plan/task tracker add-item(name="create_issue", description="Step 3: gh issue create 含標題、body、label")
-Codex plan/task tracker add-item(name="report_result", description="Step 4: 回報 issue number + URL")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="locate_repo", description="Step 1: 從 MCP Server 名稱推斷 GitHub repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="categorize_issue", description="Step 2: 分類 issue type（bug/feature/improvement）+ 決定 label")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_issue", description="Step 3: gh issue create 含標題、body、label")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_result", description="Step 4: 回報 issue number + URL")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ## 流程
 

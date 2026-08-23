@@ -74,7 +74,7 @@ Arguments:
    - `replicas` 預設 `1`（= 3 reviewer + DA = 4 agents，與 legacy 等價）。要「大量 agents」就調高：每個 base lens 複製 K 份獨立實例，harness 自動封頂 `MAX_AGENTS=16`，跨 replica 由 mergeDedup 去重 → 共識訊號更強。
 3. Workflow 回 `{ findings, verdict, stats }`。`findings` 已 merge+dedup（severity 高者勝）。直接進 Phase 4 render，**不要**自己再跑一次 dedup。
 
-> harness 把三個 reviewer（content-accuracy / student-readability / completeness）的角色 checklist 內建在 `PROFILES.lecture`；devil's-advocate 是 downstream node（讀同儕**完稿** findings，非 live SendMessage）。這是相對 legacy 唯一的行為差異 —— 更穩（無 idle-teammate / SendMessage 不觸發失敗），但 DA 看的是定稿而非即時對話。
+> harness 把三個 reviewer（content-accuracy / student-readability / completeness）的角色 checklist 內建在 `PROFILES.lecture`；devil's-advocate 是 downstream node（讀同儕**完稿** findings，而非傳送即時訊息）。這是相對 legacy 唯一的行為差異 —— 更穩（無 idle-teammate / 即時訊息未觸發失敗），但 DA 看的是定稿而非即時對話。
 
 #### Backend B — Legacy TeamCreate fan-out（fallback）
 
@@ -172,12 +172,12 @@ SRT instruction（有 SRT 時注入）：
 審閱講義：{FILE}
 {context}
 
-你的任務：等其他 3 個 reviewer 完成後，用 SendMessage 詢問他們的結論，
+你的任務：等其他 3 個 reviewer 完成後，透過目前 runtime 可用的 agent messaging 能力詢問他們的結論，
 然後試著反駁每一個「通過」或「LOW」的判斷。
 
 步驟：
 1. 先用 Read 工具讀取講義，形成自己的理解
-2. 用 SendMessage 分別問 content-accuracy、student-readability、completeness 他們的 findings
+2. 透過目前 runtime 可用的 agent messaging 能力，分別詢問 content-accuracy、student-readability、completeness 的 findings
 3. 對每個「通過」的判斷，找理由說它其實有問題：
    - content-accuracy 說概念正確 → 找邊界情況或過度簡化
    - student-readability 說易懂 → 找可能讓特定背景學生困惑的地方

@@ -26,18 +26,18 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="project_analysis", description="Phase 0: 確認專案位置 + 識別語言/框架 + 收集資訊")
-Codex plan/task tracker add-item(name="dependency_analysis", description="Phase 1: 依賴分析（過時、安全漏洞、版本差距）")
-Codex plan/task tracker add-item(name="structure_analysis", description="Phase 2: 目錄結構 + 程式碼品質 + Binary 一致性（Swift only）")
-Codex plan/task tracker add-item(name="feature_analysis", description="Phase 3: 現有工具 + API 能力對比 + 建議新功能")
-Codex plan/task tracker add-item(name="generate_upgrade_report", description="Phase 4: 彙整報告，列出所有建議 + 優先級")
-Codex plan/task tracker add-item(name="await_approval_and_execute", description="Phase 5: ask the user directly and wait for the answer 讓使用者挑選後執行")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="project_analysis", description="Phase 0: 確認專案位置 + 識別語言/框架 + 收集資訊")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="dependency_analysis", description="Phase 1: 依賴分析（過時、安全漏洞、版本差距）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="structure_analysis", description="Phase 2: 目錄結構 + 程式碼品質 + Binary 一致性（Swift only）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="feature_analysis", description="Phase 3: 現有工具 + API 能力對比 + 建議新功能")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="generate_upgrade_report", description="Phase 4: 彙整報告，列出所有建議 + 優先級")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="await_approval_and_execute", description="Phase 5: ask the user directly and wait for the answer 讓使用者挑選後執行")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

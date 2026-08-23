@@ -21,19 +21,19 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list：
 
 ```
-Codex plan/task tracker add-item(name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 識別語言 + 讀當前版本 + 確認新版本號")
-Codex plan/task tracker add-item(name="compile_binary", description="Phase 1: 編譯（Swift/Python/TS），Swift 要做 universal binary + codesign")
-Codex plan/task tracker add-item(name="update_version_and_package", description="Phase 2: manifest.json + CHANGELOG + README + 打包 .mcpb + 驗證格式")
-Codex plan/task tracker add-item(name="publish_to_github", description="Phase 3: git commit/push + gh release create + curl upload assets（大 binary 必須 curl）")
-Codex plan/task tracker add-item(name="verify_binary_consistency", description="Phase 3.5 (Swift only)：hash 比對 + 架構確認")
-Codex plan/task tracker add-item(name="publish_plugin", description="Phase 4 (可選)：發布為 Claude Code Plugin，更新 marketplace.json + cache 同步")
-Codex plan/task tracker add-item(name="report_completion", description="Phase 5: 輸出版本資訊、Release URL、下一步提示")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 識別語言 + 讀當前版本 + 確認新版本號")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="compile_binary", description="Phase 1: 編譯（Swift/Python/TS），Swift 要做 universal binary + codesign")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="update_version_and_package", description="Phase 2: manifest.json + CHANGELOG + README + 打包 .mcpb + 驗證格式")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_to_github", description="Phase 3: git commit/push + gh release create + curl upload assets（大 binary 必須 curl）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_binary_consistency", description="Phase 3.5 (Swift only)：hash 比對 + 架構確認")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_plugin", description="Phase 4 (可選)：發布為 Claude Code Plugin，更新 marketplace.json + cache 同步")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_completion", description="Phase 5: 輸出版本資訊、Release URL、下一步提示")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：mcp-deploy 有 5+ phases、每個 phase 有多個 step（總共 ~30 sub-steps），沒 task list 很容易漏步——特別是 Phase 3.5 binary consistency check 和 Phase 4 Phase 4 的 plugin sync（兩者都是 silent failure 的常見點）。
 

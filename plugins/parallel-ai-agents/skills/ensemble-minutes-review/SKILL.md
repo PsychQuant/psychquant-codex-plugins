@@ -53,8 +53,9 @@ DA 專門盯三種安靜的偏移：把個別發言寫成全體共識、把條�
 
 ### Phase 2：派發
 
-```javascript
-Workflow({ name: "parallel-ai-agents:pai-ensemble", args: {
+```yaml
+workflow: parallel-ai-agents:pai-ensemble
+args:
   profile: "minutes",
   file: "<會議記錄絕對路徑>",
   srtFile: "<逐字稿絕對路徑>",
@@ -62,8 +63,9 @@ Workflow({ name: "parallel-ai-agents:pai-ensemble", args: {
   agentModel: "sonnet",
   replicas: 1,
   codexEnabled: false
-}})
 ```
+
+透過目前 runtime 可用的 workflow capability 執行上列 workflow 與 args。
 
 > ⚠️ **`args` 是物件，不是字串。** 傳字串時 `profile` 解析為 `undefined`，harness 回
 > `unknown ensemble profile` 且 **0 個 agent 被派出**——workflow 會「成功」結束，

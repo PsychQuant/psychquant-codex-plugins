@@ -22,21 +22,21 @@ Plugin 修改後有 5 個環節容易漏掉：
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list，每完成一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list，每完成一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ```
-Codex plan/task tracker add-item(name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
-Codex plan/task tracker add-item(name="detect_changes", description="Phase 1: 確認 plugin + git status + 最近 commits")
-Codex plan/task tracker add-item(name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 ask the user directly and wait for the answer")
-Codex plan/task tracker add-item(name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
-Codex plan/task tracker add-item(name="marketplace_update", description="Phase 3: claude plugin marketplace update")
-Codex plan/task tracker add-item(name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
-Codex plan/task tracker add-item(name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_changes", description="Phase 1: 確認 plugin + git status + 最近 commits")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 ask the user directly and wait for the answer")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="marketplace_update", description="Phase 3: claude plugin marketplace update")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
 ```
 
 **若 Phase 1.5 使用者選「順便更新」**，補加一筆：
 ```
-Codex plan/task tracker add-item(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
 ```
 
 **為什麼強制**：plugin-update 有 5 個常被漏掉的環節（marketplace.json 沒更新、沒 push、cache 沒 sync、plugin 沒 update、沒重啟），task list 讓每一步都有可見證據。
@@ -193,7 +193,7 @@ if [ -n "$MCP_SOURCE" ]; then
     cd "$MCP_SOURCE"
     # 呼叫 mcp-deploy skill（建議用 Skill tool，不是 shell）
     echo "Invoking /harness-devtools:mcp-deploy in $MCP_SOURCE..."
-    # Skill invocation: Skill(skill="mcp-tools:mcp-deploy")
+    # Invoke mcp-tools:mcp-deploy through the runtime's skill capability.
 else
     echo "MCP source repo not found. Please run /harness-devtools:mcp-deploy manually from the MCP repo."
 fi
@@ -203,7 +203,7 @@ fi
 
 ```bash
 # cli-upgrade 已知如何找 repo（從 ~/bin/$BINARY 偵測）
-# Skill invocation: Skill(skill="cli-tools:cli-upgrade", args="$BINARY_NAME")
+# Invoke cli-tools:cli-upgrade through the runtime's skill capability with $BINARY_NAME.
 ```
 
 完成後回到 Phase 2 繼續 marketplace.json sync。

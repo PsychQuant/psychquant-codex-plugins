@@ -29,14 +29,14 @@ PDFs/{name}.md
 ## Step 0: Bootstrap Stage Task List(強制)
 
 ```
-Codex plan/task tracker add-item(name="ensure_tunnel",     description="Phase 0: SSH tunnel 到遠端 Ollama 建立/檢查 (per scripts/ensure-tunnel.sh)")
-Codex plan/task tracker add-item(name="phase1_split",      description="Phase 1: pdftoppm 拆 PDFs/ 下每個 *.pdf 為 *.png 子目錄")
-Codex plan/task tracker add-item(name="phase2_ocr",        description="Phase 2: xargs -P N | macdoc ocr 並行 OCR 每個 .png → .md")
-Codex plan/task tracker add-item(name="phase3_merge",      description="Phase 3: 每個 PDF 的 per-page md → per-PDF md (cat 合併)")
-Codex plan/task tracker add-item(name="report",            description="Step 4: 印 success/failure/skipped 統計 + 引導 /batch-ocr-status / /batch-ocr-resume 後續")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="ensure_tunnel",     description="Phase 0: SSH tunnel 到遠端 Ollama 建立/檢查 (per scripts/ensure-tunnel.sh)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="phase1_split",      description="Phase 1: pdftoppm 拆 PDFs/ 下每個 *.pdf 為 *.png 子目錄")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="phase2_ocr",        description="Phase 2: xargs -P N | macdoc ocr 並行 OCR 每個 .png → .md")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="phase3_merge",      description="Phase 3: 每個 PDF 的 per-page md → per-PDF md (cat 合併)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report",            description="Step 4: 印 success/failure/skipped 統計 + 引導 /batch-ocr-status / /batch-ocr-resume 後續")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ## Configuration (config-style frontmatter or CLI flags)
 

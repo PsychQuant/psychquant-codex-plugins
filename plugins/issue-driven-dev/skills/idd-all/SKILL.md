@@ -26,7 +26,7 @@ description: "自動串連 IDD 完整 workflow（issue → diagnose → implemen
 | `idd-issue/diagnose/implement/verify/close` | Atomic — 手動逐步 | 細緻控制、需要中途插手 |
 | **`idd-all`** | **Orchestrator — 一鍵跑完** | 信任 pipeline、想 fire-and-forget |
 
-idd-all 不取代 atomic skills,而是包它們。每個 phase 仍透過 `Skill(skill=...)` 呼叫對應的 atomic skill,所有 sub-skill 的 stage TaskList、auto-update、IDD 紀律都繼承下來。
+idd-all 不取代 atomic skills,而是包它們。每個 phase 仍透過目前 runtime 可用的 skill invocation 能力執行對應的 atomic skill,所有 sub-skill 的 stage TaskList、auto-update、IDD 紀律都繼承下來。
 
 ## Multi-issue batch mode（conflict-class-ordered，v2.83.0+，#182）
 
@@ -51,21 +51,21 @@ idd-all 不取代 atomic skills,而是包它們。每個 phase 仍透過 `Skill(
 
 ### Step 0: Bootstrap Stage Task List(強制)
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list:
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list:
 
 ```
-Codex plan/task tracker add-item(name="preflight", description="Phase 0: 解析 args(含 --pr/--no-pr/--review/--cwd)、gh auth、resolve target repo")
-Codex plan/task tracker add-item(name="parse_review_flag", description="Phase 0: 解析 --review flag → $REVIEW_FLAG (Phase 6 terminal report 切換 verify-gated default vs awaiting human acceptance; per #102 Foresay doctrine)")
-Codex plan/task tracker add-item(name="resolve_mode", description="Phase 0.5: 從 pr_policy + flag + fork detection 解析 (path, interaction) tuple,印 notice line。PR mode 才檢查 git clean + on-default-branch + 建 feature branch;direct-commit mode 留在當前 branch。")
-Codex plan/task tracker add-item(name="ensure_issue", description="Phase 1: 若 from-scratch 則跑 idd-issue; from-issue 則 verify issue 存在")
-Codex plan/task tracker add-item(name="diagnose", description="Phase 2: 跑 idd-diagnose,讀回 complexity 判定")
-Codex plan/task tracker add-item(name="implement_or_sdd", description="Phase 3: Simple/Plan → idd-implement; Spectra → spectra-discuss → spectra-propose → spectra-apply。Args 含 UNATTENDED MODE 與否依 Phase 0.5 解析的 interaction 軸決定。")
-Codex plan/task tracker add-item(name="verify_loop", description="Phase 4: idd-verify; blocking findings 處理(unattended 自動修復最多 2 round, attended 把控制交回 user); follow-ups → 開新 issue")
-Codex plan/task tracker add-item(name="open_pr", description="Phase 5: PR mode → git push + gh pr create(body 含 Refs #N, 不含 Closes); direct-commit mode → skip,進 Phase 6")
-Codex plan/task tracker add-item(name="report_and_stop", description="Phase 6: 依 mode 顯示對應 next-step(PR → review/merge/close; direct-commit → review last N commits/close)。永不 auto-invoke idd-close。")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="preflight", description="Phase 0: 解析 args(含 --pr/--no-pr/--review/--cwd)、gh auth、resolve target repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="parse_review_flag", description="Phase 0: 解析 --review flag → $REVIEW_FLAG (Phase 6 terminal report 切換 verify-gated default vs awaiting human acceptance; per #102 Foresay doctrine)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_mode", description="Phase 0.5: 從 pr_policy + flag + fork detection 解析 (path, interaction) tuple,印 notice line。PR mode 才檢查 git clean + on-default-branch + 建 feature branch;direct-commit mode 留在當前 branch。")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="ensure_issue", description="Phase 1: 若 from-scratch 則跑 idd-issue; from-issue 則 verify issue 存在")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="diagnose", description="Phase 2: 跑 idd-diagnose,讀回 complexity 判定")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="implement_or_sdd", description="Phase 3: Simple/Plan → idd-implement; Spectra → spectra-discuss → spectra-propose → spectra-apply。Args 含 UNATTENDED MODE 與否依 Phase 0.5 解析的 interaction 軸決定。")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_loop", description="Phase 4: idd-verify; blocking findings 處理(unattended 自動修復最多 2 round, attended 把控制交回 user); follow-ups → 開新 issue")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="open_pr", description="Phase 5: PR mode → git push + gh pr create(body 含 Refs #N, 不含 Closes); direct-commit mode → skip,進 Phase 6")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_and_stop", description="Phase 6: 依 mode 顯示對應 next-step(PR → review/merge/close; direct-commit → review last N commits/close)。永不 auto-invoke idd-close。")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 `idd-all` 內部呼叫的 atomic skill 會各自建自己的 stage TaskList(那是它們的責任),idd-all 的 task list 只追 phase-level 進度。
 
@@ -477,7 +477,7 @@ fi
 
 ```
 if [ from-scratch mode ]:
-    Skill(skill="issue-driven-dev:idd-issue", args="<arg from /idd-all> --target $GITHUB_REPO")
+    透過 runtime 的 skill invocation 能力執行 issue-driven-dev:idd-issue，參數為 "<arg from /idd-all> --target $GITHUB_REPO"
     # idd-issue 會 post issue 並 print 出 number → capture 它
     N = parse from idd-issue output
 elif [ from-issue mode ]:
@@ -494,7 +494,7 @@ elif [ from-issue mode ]:
 idd-all 必須把 `--cwd "$CWD"` 傳給 idd-diagnose,否則 sub-skill 會在 Claude Code session 的 default cwd 跑(可能是錯的 repo):
 
 ```
-Skill(skill="issue-driven-dev:idd-diagnose", args="#$N --cwd $CWD")
+透過 runtime 的 skill invocation 能力執行 issue-driven-dev:idd-diagnose，參數為 "#$N --cwd $CWD"
 ```
 
 **讀回 complexity**:idd-diagnose 結束後 fetch issue comments,grep 最新 `## Diagnosis` 區塊的 `### Complexity` 欄位:
@@ -556,7 +556,7 @@ if [ "$INTERACTION" = "unattended" ]; then
 UNATTENDED MODE — called by /idd-all orchestrator. Suppress ask the user directly and wait for the answer. If complexity is Plan, skip the maintain a reviewable implementation plan approval gate and proceed straight to TDD; mark in your final comment that Plan deliberation was skipped."
 fi
 
-Skill(skill="issue-driven-dev:idd-implement", args="$IMPL_ARGS")
+透過 runtime 的 skill invocation 能力執行 issue-driven-dev:idd-implement，參數為 "$IMPL_ARGS"
 ```
 
 > **Why conditional, not unconditional `UNATTENDED MODE`** (Task 4.1, Requirement: "Attended interaction permits sub-skill questions"): when interaction = `attended`, idd-all MUST NOT inject the directive — `idd-implement`'s native attended-by-default behavior (Plan tier `maintain a reviewable implementation plan`, mid-implementation `ask the user directly and wait for the answer`) is precisely what the HITL user wants.
@@ -625,7 +625,7 @@ Discipline overrides for this invocation:
 - Do NOT pause to ask the user — there is no user available."
 fi
 
-Skill(skill="spectra-discuss", args="$DISCUSS_ARGS")
+透過 runtime 的 skill invocation 能力執行 spectra-discuss，參數為 "$DISCUSS_ARGS"
 ```
 
 **Capture the conclusion** — extraction strategy depends on `$INTERACTION`:
@@ -680,7 +680,7 @@ fi
 # Attended mode: spectra-propose's Step 10 Park/Apply prompt fires natively.
 # If user picks Park, the chain stops here — idd-all reports the parked state and exits.
 
-Skill(skill="spectra-propose", args="$PROPOSE_ARGS")
+透過 runtime 的 skill invocation 能力執行 spectra-propose，參數為 "$PROPOSE_ARGS"
 ```
 
 Capture the change-name line(unattended)or whatever spectra-propose prints last(attended).
@@ -711,7 +711,7 @@ fi
 # native attended-by-default behavior (Step 4 continue-confirmation, ask the user directly and wait for the answer
 # on ambiguity) fires unmodified.
 
-Skill(skill="spectra-apply", args="$APPLY_ARGS")
+透過 runtime 的 skill invocation 能力執行 spectra-apply，參數為 "$APPLY_ARGS"
 ```
 
 > **Branch context for spectra-apply (both modes)**: `BRANCH` is set in Phase 0.5 — PR mode → `idd/<N>-<slug>`, direct-commit mode → user's current checkout. spectra-apply doesn't need to be told this; it commits to whatever HEAD points at. The Phase 0.5 branch setup is the single source of truth.
@@ -734,11 +734,11 @@ TASKS_FILE=$( cd "$CWD" && spectra instructions apply --change "$CHANGE_NAME" --
 
 if [ -n "$TASKS_FILE" ]; then
   # 路徑加引號——含空白的合法路徑不加引號會被拆成多個參數，甚至被當成別的 flag。
-  Skill(skill="issue-driven-dev:idd-update", args="#$N --cwd $CWD --tasks-file '$TASKS_FILE'")
+  透過 runtime 的 skill invocation 能力執行 issue-driven-dev:idd-update，參數為 "#$N --cwd $CWD --tasks-file '$TASKS_FILE'"
 else
   # 查詢失敗 / 工具未安裝 → 不附 flag，行為退回現行 fallback。**不 abort**。
   echo "note: 無法取得 checklist 路徑,#$N 的 close gate 將 fallback 掃 Strategy"
-  Skill(skill="issue-driven-dev:idd-update", args="#$N --cwd $CWD")
+  透過 runtime 的 skill invocation 能力執行 issue-driven-dev:idd-update，參數為 "#$N --cwd $CWD"
 fi
 ```
 
@@ -781,7 +781,7 @@ fi
 
 ```python
 for round in 1..MAX_ROUND:
-    Skill(skill="issue-driven-dev:idd-verify", args=VERIFY_ARGS)
+    透過 runtime 的 skill invocation 能力執行 issue-driven-dev:idd-verify，參數為 VERIFY_ARGS
 
     findings = parse_verify_report(latest verify comment)
 
@@ -815,7 +815,7 @@ for round in 1..MAX_ROUND:
 
 **Follow-up findings**(設計決策 #4:auto-create issues):
 
-每個 P3/follow-up finding → 呼叫 `Skill(skill="issue-driven-dev:idd-issue", args="<title> --target $GITHUB_REPO")` 建新 issue(用 `--target` 而非 `--cwd`,因為 idd-issue read-only),body 引用本次 verify report 原文。新 issue target main(不是當前 branch)。
+每個 P3/follow-up finding → 透過 runtime 的 skill invocation 能力執行 `issue-driven-dev:idd-issue`，參數為 `<title> --target $GITHUB_REPO`，以建立新 issue（用 `--target` 而非 `--cwd`,因為 idd-issue read-only）,body 引用本次 verify report 原文。新 issue target main(不是當前 branch)。
 
 ---
 

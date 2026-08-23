@@ -81,29 +81,29 @@ Fork 有兩種相反的使用情境：
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
+**在動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
 
 ```
-Codex plan/task tracker add-item(name="detect_target_repo", description="Step 0.5: 解析 target — --target flag → walked-up config → predicate pre-resolve → fork/third-party detection (順序: fork E2 → third-party E-TP → E1)")
-Codex plan/task tracker add-item(name="read_source", description="讀取來源(docx → mcp__che-word-mcp 讀文字 + 列圖片)")
-Codex plan/task tracker add-item(name="seed_from_discussion", description="Step 1.7 (v2.95+, #221): 僅當 --from-discussion <url|number> — GraphQL 讀 discussion（含 node id）→ 以 ## Provenance（URL + author + opening post verbatim blockquote）seed 草稿 body → 走正常 pipeline；建案後 back-reference 回文 draft-and-confirm（unattended = draft-only 絕不 post，印於 Step 5 report）")
-Codex plan/task tracker add-item(name="gather_info", description="Step 2: 蒐集 title / type / priority / description")
-Codex plan/task tracker add-item(name="reresolve_target", description="Step 2.5: 用 title/labels 重評 content predicates,若新匹配 != tentative_default 則問使用者要不要切")
-Codex plan/task tracker add-item(name="resolve_mentions", description="若有 --mention 或 description 含 @xxx，強制走 rules/tagging-collaborators.md 協定（v2.32.0+）")
-Codex plan/task tracker add-item(name="privacy_scrub_gate", description="Step 0.6: 依 repo visibility 解析 $SCRUB_LEVEL (third-party=enforce / own-public=warn / private=light)；每次 egress 前對 drafted body 跑 rules/privacy-scrubbing.md 的 LLM 語意自審，並一律經 scripts/gh-egress.sh --scrub-attested 派送（不直接 gh issue，#202）")
-Codex plan/task tracker add-item(name="create_issue", description="Step 3: gh issue create — Single mode / Group mode / Bundle mode(--parent / --blocked-by / --bundle-mode,見 Step 3.B),body 含已驗證的 @login；經 scripts/gh-egress.sh 派送（#202），有 mention 時帶 --mention-attested <resolved-logins>（#117 mention net；未帶會被 refuse）")
-Codex plan/task tracker add-item(name="resolve_parent_link", description="Step 3.B: 若 --parent <N> set,驗證 #N 在 target repo + idempotent PATCH parent body task list(見 references/bundle-flags.md § Edit Algorithm)")
-Codex plan/task tracker add-item(name="apply_blocked_by", description="Step 3.B: 若 --blocked-by <M>[,...] set,三層 fallback chain — body blockquote(unconditional)+ GraphQL addBlockedByDependency(嘗試)+ parent annotation(若 --parent co-used)")
-Codex plan/task tracker add-item(name="orchestrate_bundle_mode", description="Step 3.B: 若 --bundle-mode <ordered|unordered> set,建 epic + N children + 自動套用 --parent + (ordered 時)Blocked-by 鏈;與 group 模式互斥")
-Codex plan/task tracker add-item(name="attach_images", description="上傳圖片到 attachments release 並編輯 issue body 嵌入(若有)")
-Codex plan/task tracker add-item(name="create_milestone", description="來源為文件時自動建立 milestone 並指派(見 Step 4.5)")
-Codex plan/task tracker add-item(name="clarity_surface", description="Step 4.6: delegate to /idd-clarify $NEW_ISSUE_NUMBER per IC clarity axis (skip in --multi-finding mode); failure → emit 'deferred' placeholder block + continue to Step 4.7 (per #135 v4 composable primitive design)")
-Codex plan/task tracker add-item(name="linked_context_sister_sweep", description="Step 4.7: scan body draft + linked attachments + recent session conversation for sibling-concern markers (also / additionally / 另外 / 順便 / etc); if hits ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH just-created issue body with `### Linked-Context Siblings Filed` audit trail (advisory, non-blocking, per IC_R011 #529)")
-Codex plan/task tracker add-item(name="tag_baseline", description="Step 3.6 (#85): if config auto_tag.enabled (default on), tag idd-{N}-baseline at the local default-branch HEAD (rollback anchor) + git push push_remote. Idempotent (tag exists → skip + note); graceful-skip on push failure (never abort). Skip when auto_tag.enabled=false.")
-Codex plan/task tracker add-item(name="report_and_stop", description="回報 issue number/URL(group 模式列全部 + cross-link),停下等使用者決定下一步")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_target_repo", description="Step 0.5: 解析 target — --target flag → walked-up config → predicate pre-resolve → fork/third-party detection (順序: fork E2 → third-party E-TP → E1)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="read_source", description="讀取來源(docx → mcp__che-word-mcp 讀文字 + 列圖片)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="seed_from_discussion", description="Step 1.7 (v2.95+, #221): 僅當 --from-discussion <url|number> — GraphQL 讀 discussion（含 node id）→ 以 ## Provenance（URL + author + opening post verbatim blockquote）seed 草稿 body → 走正常 pipeline；建案後 back-reference 回文 draft-and-confirm（unattended = draft-only 絕不 post，印於 Step 5 report）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="gather_info", description="Step 2: 蒐集 title / type / priority / description")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="reresolve_target", description="Step 2.5: 用 title/labels 重評 content predicates,若新匹配 != tentative_default 則問使用者要不要切")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_mentions", description="若有 --mention 或 description 含 @xxx，強制走 rules/tagging-collaborators.md 協定（v2.32.0+）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="privacy_scrub_gate", description="Step 0.6: 依 repo visibility 解析 $SCRUB_LEVEL (third-party=enforce / own-public=warn / private=light)；每次 egress 前對 drafted body 跑 rules/privacy-scrubbing.md 的 LLM 語意自審，並一律經 scripts/gh-egress.sh --scrub-attested 派送（不直接 gh issue，#202）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_issue", description="Step 3: gh issue create — Single mode / Group mode / Bundle mode(--parent / --blocked-by / --bundle-mode,見 Step 3.B),body 含已驗證的 @login；經 scripts/gh-egress.sh 派送（#202），有 mention 時帶 --mention-attested <resolved-logins>（#117 mention net；未帶會被 refuse）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_parent_link", description="Step 3.B: 若 --parent <N> set,驗證 #N 在 target repo + idempotent PATCH parent body task list(見 references/bundle-flags.md § Edit Algorithm)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="apply_blocked_by", description="Step 3.B: 若 --blocked-by <M>[,...] set,三層 fallback chain — body blockquote(unconditional)+ GraphQL addBlockedByDependency(嘗試)+ parent annotation(若 --parent co-used)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="orchestrate_bundle_mode", description="Step 3.B: 若 --bundle-mode <ordered|unordered> set,建 epic + N children + 自動套用 --parent + (ordered 時)Blocked-by 鏈;與 group 模式互斥")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="attach_images", description="上傳圖片到 attachments release 並編輯 issue body 嵌入(若有)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_milestone", description="來源為文件時自動建立 milestone 並指派(見 Step 4.5)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="clarity_surface", description="Step 4.6: delegate to /idd-clarify $NEW_ISSUE_NUMBER per IC clarity axis (skip in --multi-finding mode); failure → emit 'deferred' placeholder block + continue to Step 4.7 (per #135 v4 composable primitive design)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="linked_context_sister_sweep", description="Step 4.7: scan body draft + linked attachments + recent session conversation for sibling-concern markers (also / additionally / 另外 / 順便 / etc); if hits ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH just-created issue body with `### Linked-Context Siblings Filed` audit trail (advisory, non-blocking, per IC_R011 #529)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="tag_baseline", description="Step 3.6 (#85): if config auto_tag.enabled (default on), tag idd-{N}-baseline at the local default-branch HEAD (rollback anchor) + git push push_remote. Idempotent (tag exists → skip + note); graceful-skip on push failure (never abort). Skip when auto_tag.enabled=false.")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_and_stop", description="回報 issue number/URL(group 模式列全部 + cross-link),停下等使用者決定下一步")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。中途若發現要分更多 sub-tasks(例如批次建 10+ issues),用 `Codex plan/task tracker add-item` 補加。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。中途若發現要分更多 sub-tasks(例如批次建 10+ issues),用 `在目前可用的 Codex plan/task tracker 中新增項目` 補加。
 
 **為什麼**:確保文件來源等多要點情境,「建 issue」→「建 milestone」→「上傳圖片」→「指派 issues」等步驟不會漏掉。歷史上看到「建完 issue 忘了建 milestone」的錯誤(見 idd-issue 2.18.0 之前的 5 個 source-file labels 全部沒 milestone 的 incident)。
 
@@ -877,7 +877,7 @@ Lean-v1 **只有兩個** trigger（design Q1 自身建議的預設）：
 命中任一 → 在 bootstrap list 補一個 **conditional** stage task（只有命中才建；標準 case 不建）：
 
 ```
-Codex plan/task tracker add-item(name="discussion_metadata_helper",
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="discussion_metadata_helper",
            description="Step 3.5 (#141): detection 命中 → advisory assignee / label / milestone。surface-only，unattended 絕不 auto-set outward-facing metadata。")
 ```
 
@@ -1094,7 +1094,7 @@ if [ -n "$MULTI_FINDING_MODE" ]; then
   echo "→ Step 4.6 skipped: --multi-finding mode (per #135 v4 design D3)"
 else
   # Delegate to idd-clarify; capture exit code
-  Skill(skill="issue-driven-dev:idd-clarify", args="#$NEW_ISSUE_NUMBER")
+  透過目前 runtime 可用的 skill invocation 能力執行 `issue-driven-dev:idd-clarify`，參數為 `#$NEW_ISSUE_NUMBER`。
   CLARIFY_EXIT=$?
 
   if [ $CLARIFY_EXIT -ne 0 ]; then
@@ -2184,11 +2184,11 @@ if BUNDLE_MODE_FLAG_SET AND multi_finding_triggered:
 **僅在 multi-finding mode 觸發時** create 以下 5 個 stage tasks(同既有 bundle-mode 條件 task pattern):
 
 ```
-Codex plan/task tracker add-item(name="extract_findings", description="Stage 1: source 抽 paragraph-level findings,verbatim quote + AI summary,寫入 internal state")
-Codex plan/task tracker add-item(name="per_finding_picker", description="Stage 2: 對每個 finding 跑 4-option ask the user directly and wait for the answer picker,top-3 + Other expand")
-Codex plan/task tracker add-item(name="batch_preview", description="Stage 3: print full dispatch table,ask the user directly and wait for the answer [Execute all][Edit row N][Cancel]")
-Codex plan/task tracker add-item(name="dispatch_with_warn_continue", description="Stage 4: sequential gh actions,失敗 log to jsonl 不 abort,寫 footer")
-Codex plan/task tracker add-item(name="merge_handler", description="Stage 2 inline sub-flow handler:partner picker → combined target picker → intent disambiguation,JSONL merged_from/merged_into")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="extract_findings", description="Stage 1: source 抽 paragraph-level findings,verbatim quote + AI summary,寫入 internal state")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="per_finding_picker", description="Stage 2: 對每個 finding 跑 4-option ask the user directly and wait for the answer picker,top-3 + Other expand")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="batch_preview", description="Stage 3: print full dispatch table,ask the user directly and wait for the answer [Execute all][Edit row N][Cancel]")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="dispatch_with_warn_continue", description="Stage 4: sequential gh actions,失敗 log to jsonl 不 abort,寫 footer")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="merge_handler", description="Stage 2 inline sub-flow handler:partner picker → combined target picker → intent disambiguation,JSONL merged_from/merged_into")
 ```
 
 不 trigger 時(single-issue mode)不 create 這些 task。

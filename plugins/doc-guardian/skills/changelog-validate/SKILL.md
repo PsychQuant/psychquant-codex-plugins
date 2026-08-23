@@ -21,9 +21,9 @@ description: "驗證 plugin 的 CHANGELOG.md 是否符合 Keep a Changelog 1.1.0
 ### Step 0: Bootstrap Stage Task List
 
 ```
-Codex plan/task tracker add-item(name="resolve_paths", description="解析 plugin_path → 找 CHANGELOG.md / plugin.json / marketplace.json")
-Codex plan/task tracker add-item(name="run_validator", description="跑 validate-changelog.py，蒐集 exit code + JSON summary + human report")
-Codex plan/task tracker add-item(name="route_action", description="根據 exit code 給使用者具體下一步指引")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_paths", description="解析 plugin_path → 找 CHANGELOG.md / plugin.json / marketplace.json")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="run_validator", description="跑 validate-changelog.py，蒐集 exit code + JSON summary + human report")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="route_action", description="根據 exit code 給使用者具體下一步指引")
 ```
 
 ### Step 1: Resolve paths

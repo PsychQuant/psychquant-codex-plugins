@@ -34,17 +34,17 @@ description: "Plan-tier 實作。在 idd-implement 的 TDD loop 之前，先把 
 ### Step 0: Bootstrap Stage Task List（強制）
 
 ```
-Codex plan/task tracker add-item(name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
-Codex plan/task tracker add-item(name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy + Complexity == Plan/Simple")
-Codex plan/task tracker add-item(name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan（5 段：files + reasoning + tests + risks + sequence）並 comment 到 issue")
-Codex plan/task tracker add-item(name="tangential_sweep", description="Step 2.5: review session log from Step 1 to here, identify mid-plan tangential discoveries (sister bugs / unrelated quality issues / user-mentioned sub-concerns); ask the user directly and wait for the answer to file as follow-up issues; append filed list to plan body before ask the user to approve, revise, or abort the implementation plan (per IC_R011 #524)")
-Codex plan/task tracker add-item(name="request_plan_approval", description="Step 4: 呈現 full Implementation Plan，直接請 user 選 approve / revise / abort；回覆前只做 read-only planning")
-Codex plan/task tracker add-item(name="handle_plan_response", description="Step 5: Approved → 進 Step 6 chain to idd-implement / Revised → 修改 Implementation Plan comment後重新呈現 / Aborted → idd-update phase=needs-fix 並結束")
-Codex plan/task tracker add-item(name="chain_to_idd_implement", description="Step 6: 呼叫 /idd-implement #NNN，pass 已 approved 的 Implementation Plan via context（idd-implement 跳過 Step 2 自動偵測現有 plan）")
-Codex plan/task tracker add-item(name="auto_update_body", description="Step 7: idd-update phase → planning（v2.36+ 新 phase 介於 diagnosed 和 implemented 之間）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy + Complexity == Plan/Simple")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan（5 段：files + reasoning + tests + risks + sequence）並 comment 到 issue")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="tangential_sweep", description="Step 2.5: review session log from Step 1 to here, identify mid-plan tangential discoveries (sister bugs / unrelated quality issues / user-mentioned sub-concerns); ask the user directly and wait for the answer to file as follow-up issues; append filed list to plan body before ask the user to approve, revise, or abort the implementation plan (per IC_R011 #524)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="request_plan_approval", description="Step 4: 呈現 full Implementation Plan，直接請 user 選 approve / revise / abort；回覆前只做 read-only planning")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="handle_plan_response", description="Step 5: Approved → 進 Step 6 chain to idd-implement / Revised → 修改 Implementation Plan comment後重新呈現 / Aborted → idd-update phase=needs-fix 並結束")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="chain_to_idd_implement", description="Step 6: 呼叫 /idd-implement #NNN，pass 已 approved 的 Implementation Plan via context（idd-implement 跳過 Step 2 自動偵測現有 plan）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="auto_update_body", description="Step 7: idd-update phase → planning（v2.36+ 新 phase 介於 diagnosed 和 implemented 之間）")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ### Step 1: 讀取 Issue + Diagnosis + Confirm Complexity
 
@@ -180,7 +180,7 @@ gh issue comment $NUMBER --repo $GITHUB_REPO --body "$IMPLEMENTATION_PLAN"
 User approved → invoke idd-implement skill 繼續 TDD loop：
 
 ```
-Skill(skill="issue-driven-dev:idd-implement", args="#NNN")
+透過目前 runtime 可用的 skill invocation 能力執行 `issue-driven-dev:idd-implement`，參數為 `#NNN`。
 ```
 
 idd-implement 會偵測到 issue 已有 `## Implementation Plan` comment（Step 2 post 的），跳過自己 Step 2 的 plan drafting，直接進 Step 2.5 bootstrap TaskList + Step 3 TDD loop。
@@ -192,7 +192,7 @@ idd-implement 會偵測到 issue 已有 `## Implementation Plan` comment（Step 
 idd-implement 結束後，已自帶 idd-update 同步（phase → `implemented`）。但 idd-plan 自己也要在 Step 4 之後立刻跑一次 idd-update（phase → `planning`）標記「plan awaiting approval」這個中間狀態：
 
 ```
-Skill(skill="issue-driven-dev:idd-update", args="#NNN")
+透過目前 runtime 可用的 skill invocation 能力執行 `issue-driven-dev:idd-update`，參數為 `#NNN`。
 ```
 
 phase 流程：`diagnosed` → (idd-plan Step 4 completed) `planning` → (idd-implement done) `implemented` → (verify) `verified` → (close) `closed`

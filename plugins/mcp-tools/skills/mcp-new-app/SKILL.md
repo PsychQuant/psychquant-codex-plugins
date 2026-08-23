@@ -21,16 +21,16 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="collect_info", description="Phase 0: 確認專案名稱 + 收集資訊 + 確認位置")
-Codex plan/task tracker add-item(name="create_structure", description="Phase 1: 建立專案結構（Package.swift + Sources + Tests + mcpb）")
-Codex plan/task tracker add-item(name="setup_git_and_mcpb", description="Phase 2: Git init + .gitignore + .gitattributes + mcpb/manifest + PRIVACY + README + CHANGELOG + LICENSE")
-Codex plan/task tracker add-item(name="report", description="Phase 3: 完成報告")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="collect_info", description="Phase 0: 確認專案名稱 + 收集資訊 + 確認位置")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_structure", description="Phase 1: 建立專案結構（Package.swift + Sources + Tests + mcpb）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="setup_git_and_mcpb", description="Phase 2: Git init + .gitignore + .gitattributes + mcpb/manifest + PRIVACY + README + CHANGELOG + LICENSE")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report", description="Phase 3: 完成報告")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

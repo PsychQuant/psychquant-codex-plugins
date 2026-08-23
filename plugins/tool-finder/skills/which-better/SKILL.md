@@ -30,7 +30,7 @@ PY_PKGS=$(command -v pip3 >/dev/null 2>&1 && pip3 list --format=freeze 2>/dev/nu
 ### Step 2: 呼叫 claude -p（有 WebSearch + WebFetch 能力）
 
 ```bash
-USER_REQUEST='<insert the user\'s explicit request>'
+USER_REQUEST="<insert the user's explicit request>"
 claude -p "任務：$USER_REQUEST
 
 你的工作分三步：

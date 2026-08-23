@@ -7,9 +7,9 @@ description: "任意 PDF/圖片 → 文字輸出的單一標準入口——先�
 
 這是**對話式 skill**,也是 bestOCR 的**單一標準入口**:使用者要把 PDF/圖片變成文字,一律從這裡進。你先跑 MCP `triage` tool 拿分診報告,再依 route 展開對應路徑——**不要**要求使用者自行選擇 `ocr` / `consensus` / `ocr-to`。
 
-## 流程(Codex plan/task tracker add-item flowchart)
+## 流程(在目前可用的 Codex plan/task tracker 中新增項目 flowchart)
 
-用 Codex plan/task tracker add-item 把實際走到的節點展開成可追蹤 tasks(triage → 路徑執行 → 輸出 → evidence 建議),每個分支決策**必須轉述驅動它的測量值**(字元數、碎片密度、divergence 分數)——路由要透明。
+用 在目前可用的 Codex plan/task tracker 中新增項目 把實際走到的節點展開成可追蹤 tasks(triage → 路徑執行 → 輸出 → evidence 建議),每個分支決策**必須轉述驅動它的測量值**(字元數、碎片密度、divergence 分數)——路由要透明。
 
 ### Task 1 — triage(必走)
 

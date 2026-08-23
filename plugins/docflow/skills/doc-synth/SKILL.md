@@ -35,17 +35,17 @@ description: "Semantic synthesis between 2+ document versions (not git-style lin
 ### Step 0: Bootstrap Stage Task List（強制）
 
 ```
-Codex plan/task tracker add-item(name="parse_arguments", description="解析 N 個 source path + 目標輸出格式 + 任何 dimension hint")
-Codex plan/task tracker add-item(name="validate_sources", description="檢查 N ≥ 2 個 source 存在 + 格式一致（.tex / .md / .ipynb / .docx）")
-Codex plan/task tracker add-item(name="extract_dimensions", description="依格式 dispatch extractor 抽 dimension list（.tex \\section / .md headings / .ipynb cells / .docx sections via che-word-mcp）")
-Codex plan/task tracker add-item(name="show_comparison_table", description="per-dimension 印 N 個 source side-by-side preview，user 看完才決定")
-Codex plan/task tracker add-item(name="gather_take_decisions", description="ask the user directly and wait for the answer 或 batch mode：每個 dimension take A / B / hybrid / custom")
-Codex plan/task tracker add-item(name="synthesize_output", description="按 take decisions assemble 輸出 doc，每個 dimension 加 provenance comment")
-Codex plan/task tracker add-item(name="validate_output", description="格式驗證（.tex 編譯 / .ipynb JSON valid / .md render check）")
-Codex plan/task tracker add-item(name="write_provenance_log", description="輸出 sidecar `<output>.synth.json` 記錄完整 take decision log")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="parse_arguments", description="解析 N 個 source path + 目標輸出格式 + 任何 dimension hint")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_sources", description="檢查 N ≥ 2 個 source 存在 + 格式一致（.tex / .md / .ipynb / .docx）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="extract_dimensions", description="依格式 dispatch extractor 抽 dimension list（.tex \\section / .md headings / .ipynb cells / .docx sections via che-word-mcp）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="show_comparison_table", description="per-dimension 印 N 個 source side-by-side preview，user 看完才決定")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="gather_take_decisions", description="ask the user directly and wait for the answer 或 batch mode：每個 dimension take A / B / hybrid / custom")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="synthesize_output", description="按 take decisions assemble 輸出 doc，每個 dimension 加 provenance comment")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_output", description="格式驗證（.tex 編譯 / .ipynb JSON valid / .md render check）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="write_provenance_log", description="輸出 sidecar `<output>.synth.json` 記錄完整 take decision log")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ### Step 1: Parse Arguments
 

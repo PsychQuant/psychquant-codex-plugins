@@ -50,22 +50,22 @@ description: "按照 diagnosis 的策略實作，嚴格控制 scope。 只改 is
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 stage-level todo list(與 Step 2.5 的 per-Strategy-item TaskList 不同層):
+**在動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 為這個 stage 建 stage-level todo list(與 Step 2.5 的 per-Strategy-item TaskList 不同層):
 
 ```
-Codex plan/task tracker add-item(name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
-Codex plan/task tracker add-item(name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy")
-Codex plan/task tracker add-item(name="check_attachments", description="確認 .claude/.idd/attachments/issue-NNN/ 存在且 _manifest.json 涵蓋當下 issue attachment list;偵測新增 attachment 補 fetch。manifest 缺漏 → 警告並引導使用者重跑 idd-diagnose,不 auto-repair。依 rules/process-attachments.md。")
-Codex plan/task tracker add-item(name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan 並 comment 到 issue")
-Codex plan/task tracker add-item(name="bootstrap_strategy_tasklist", description="Step 2.5: Simple complexity → 為每個 - [ ] bullet 建 Codex plan/task tracker add-item; SDD → 跳過(spectra-apply 管)")
-Codex plan/task tracker add-item(name="execute_tdd_loop", description="Step 3: pre-flight superpowers（check-plugin-presence.sh 三參數，缺席 fail-fast）→ 對每個 strategy item invoke superpowers:test-driven-development 完成 TDD 執行 → commit (#NNN) → Codex plan/task tracker update-item completed（#209 delegation）")
-Codex plan/task tracker add-item(name="scope_guard", description="實作中發現不相關問題 → 開新 issue,不混入本 #NNN")
-Codex plan/task tracker add-item(name="sync_checklist_and_summary", description="Step 5: 把最終 checklist 狀態寫回 Implementation Complete comment")
-Codex plan/task tracker add-item(name="open_pr_if_pr_path", description="Phase 5.5: PR path 才執行 — git push + gh pr create with Refs #NNN body")
-Codex plan/task tracker add-item(name="sister_bug_sweep", description="Step 5.7: review session log + reproduction trace, identify sister bugs / refactor opportunities / TODOs encountered; ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH Implementation Complete comment with `### Sister Bugs Filed` audit trail (per IC_R011 #526)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_pr_path", description="Phase 0.5: --pr/--no-pr flag → fork detection → pr_policy config → ask. 若 PR path: 建 feature branch")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="read_issue_and_diagnosis", description="gh issue view + 確認最新 diagnosis comment 的 Strategy")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_attachments", description="確認 .claude/.idd/attachments/issue-NNN/ 存在且 _manifest.json 涵蓋當下 issue attachment list;偵測新增 attachment 補 fetch。manifest 缺漏 → 警告並引導使用者重跑 idd-diagnose,不 auto-repair。依 rules/process-attachments.md。")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="draft_implementation_plan", description="依 Strategy 起草 Implementation Plan 並 comment 到 issue")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="bootstrap_strategy_tasklist", description="Step 2.5: Simple complexity → 為每個 - [ ] bullet 建 在目前可用的 Codex plan/task tracker 中新增項目; SDD → 跳過(spectra-apply 管)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="execute_tdd_loop", description="Step 3: pre-flight superpowers（check-plugin-presence.sh 三參數，缺席 fail-fast）→ 對每個 strategy item invoke superpowers:test-driven-development 完成 TDD 執行 → commit (#NNN) → 在目前可用的 Codex plan/task tracker 中更新對應項目 completed（#209 delegation）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="scope_guard", description="實作中發現不相關問題 → 開新 issue,不混入本 #NNN")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sync_checklist_and_summary", description="Step 5: 把最終 checklist 狀態寫回 Implementation Complete comment")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="open_pr_if_pr_path", description="Phase 5.5: PR path 才執行 — git push + gh pr create with Refs #NNN body")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sister_bug_sweep", description="Step 5.7: review session log + reproduction trace, identify sister bugs / refactor opportunities / TODOs encountered; ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH Implementation Complete comment with `### Sister Bugs Filed` audit trail (per IC_R011 #526)")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **v2.32.0+ tagging 規則**：若 Implementation Plan / Implementation Complete comment 中要 @-tag reviewer 或 stakeholder，**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → ask the user directly and wait for the answer fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
 
@@ -295,7 +295,7 @@ extra_requirements = {
 | `with_skill` 是否設定 | Step 3 GREEN 行為 |
 |----------------------|-------------------|
 | 未設定 | 直接 Edit / Write 完成該 strategy item |
-| 已設定 | 在 GREEN 階段 `Skill(skill="<name>", args="<strategy item description + extra_text>")`；該 skill 完成寫檔後，idd-implement 接手 commit + checklist |
+| 已設定 | 在 GREEN 階段透過目前 runtime 的 skill invocation 能力執行 `<name>`，並傳入 `<strategy item description + extra_text>`；該 skill 完成寫檔後，idd-implement 接手 commit + checklist |
 
 #### 鐵律
 
@@ -369,8 +369,8 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
 **Simple / Plan case 執行**：
 
 1. 從 Implementation Plan（Step 2 剛 comment 的）擷取每個 `- [ ]` bullet 當 task subject
-2. 對每個 bullet 呼叫 `Codex plan/task tracker add-item`，subject 用 bullet 第一行、description 用完整 bullet（含子項）
-3. 保留 task IDs 的映射表（`bullet_index → task_id`），之後用來 `Codex plan/task tracker update-item`
+2. 對每個 bullet 呼叫 `在目前可用的 Codex plan/task tracker 中新增項目`，subject 用 bullet 第一行、description 用完整 bullet（含子項）
+3. 保留 task IDs 的映射表（`bullet_index → task_id`），之後用來 `在目前可用的 Codex plan/task tracker 中更新對應項目`
 
 > **為什麼用 harness-level TaskList 而不是只靠 comment checkbox?**
 > Comment checkbox 是**紀錄**，TaskList 是**即時狀態**。TaskList 讓進度在 UI 可視化、session 中斷不會丟狀態、完成一項就打勾。兩者並存：TaskList 是工作中的 source of truth，`## Implementation Complete` comment 是工作後的不可變紀錄。
@@ -390,24 +390,20 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
 
 每個變更項依序執行：
 
-0. **Codex plan/task tracker update-item → `in_progress`**（開始做這一項之前）
+0. **在目前可用的 Codex plan/task tracker 中更新對應項目 → `in_progress`**（開始做這一項之前）
 
 1. **TDD 執行 = `superpowers:test-driven-development`（canonical process source）**
 
-   invoke `Skill(skill="superpowers:test-driven-development")`，依該 skill 的 RED → GREEN → REFACTOR 紀律完成本變更項的測試先行與最小實作。IDD 不再內嵌自己的 TDD 步驟敘述 — 執行框架以 superpowers 為 single source（同 idd-verify 依賴 pai canonical 引擎的先例，#209 D3）。
+   透過目前 runtime 的 skill invocation 能力執行 `superpowers:test-driven-development`，依該 skill 的 RED → GREEN → REFACTOR 紀律完成本變更項的測試先行與最小實作。IDD 不再內嵌自己的 TDD 步驟敘述 — 執行框架以 superpowers 為 single source（同 idd-verify 依賴 pai canonical 引擎的先例，#209 D3）。
 
    **Wrapper 補充紀律（issue-anchored，superpowers 結構上無法涵蓋 — #209 R2 verify）**：測試描述用 **issue 的語言**（superpowers 是 issue-agnostic，不知道當前 issue 語彙）；commit 前**全套件**測試綠（上游 GREEN checklist 已含 "All tests pass"，此處為 IDD 端再保險，防 collateral regression）。
 
    **IDD 專屬路由例外（不 delegate）**：
    - **deliverable 是 prose**（信件、新聞稿、論文段落等非 code 文本）：跳過正式測試，改用 perspective-writer 的 anti-pattern checklist 作驗收 gate
    - **Step 1.5 設了 `with_skill`**：呼叫該 skill 完成寫檔，不直接 Edit
-     ```python
-     # 範例：with_skill="perspective-writer"
-     Skill(
-       skill="perspective-writer:perspective-writer",
-       args=f"{strategy_item_description}. Extra: {extra_text}. Issue: #{NUMBER}"
-     )
-     ```
+     例如 `with_skill="perspective-writer"` 時，透過目前 runtime 的 skill
+     invocation 能力執行 `perspective-writer:perspective-writer`，並傳入
+     `{strategy_item_description}. Extra: {extra_text}. Issue: #{NUMBER}`。
      Sub-skill 完成後 idd-implement 接手後續步驟（commit / checklist update）
 
 2. **Commit**（IDD wrapper 紀律，不 delegate）
@@ -416,13 +412,13 @@ bash "$PLUGIN_ROOT/scripts/gh-egress.sh" comment $NUMBER --repo $GITHUB_REPO --b
    git commit -m "fix: {description} (#NNN)"
    ```
 
-3. **Codex plan/task tracker update-item → `completed`**（確認該項真的做完了才打勾）
+3. **在目前可用的 Codex plan/task tracker 中更新對應項目 → `completed`**（確認該項真的做完了才打勾）
 
 **鐵律**：
 
 - 測試還在 red → 不能 `completed`
 - 只改了一半、等使用者確認 → 維持 `in_progress`
-- 完全不做了（scope 調整、won't fix）→ 用 `Codex plan/task tracker update-item` 改 subject 加 `[SKIP]` 前綴，維持 `pending` 或改 `deleted`；之後在 `## Implementation Complete` comment 裡寫成 `- [~]` 或 `- [-]`（見 CLAUDE.md Checklist Conventions）
+- 完全不做了（scope 調整、won't fix）→ 用 `在目前可用的 Codex plan/task tracker 中更新對應項目` 改 subject 加 `[SKIP]` 前綴，維持 `pending` 或改 `deleted`；之後在 `## Implementation Complete` comment 裡寫成 `- [~]` 或 `- [-]`（見 CLAUDE.md Checklist Conventions）
 
 ### Step 4: Scope 守衛
 
@@ -473,7 +469,7 @@ Pre-flight（同 Step 3 的 dual pre-flight 契約，缺席 fail-fast）：
 
 **適用範圍（同 Step 3，#209 R2 verify）**：純 prose / `with_skill` 變更清單的 invocation 不經 superpowers delegation — 本 pre-flight 一併跳過，完成前驗證改用 perspective-writer anti-pattern checklist 或 sub-skill 自身驗收。
 
-通過後 invoke `Skill(skill="superpowers:verification-before-completion")` 執行完成前驗證紀律。驗證框架 delegate 給 superpowers；以下 **IDD wrapper 檢查**保留（issue-anchored，superpowers 不覆蓋）：
+通過後透過目前 runtime 的 skill invocation 能力執行 `superpowers:verification-before-completion`，落實完成前驗證紀律。驗證框架 delegate 給 superpowers；以下 **IDD wrapper 檢查**保留（issue-anchored，superpowers 不覆蓋）：
 
 - 每個 commit 都引用了 #NNN？
 - 變更範圍跟 diagnosis 的 strategy 一致？

@@ -141,7 +141,7 @@ Base URL: `https://developers.openai.com/docs`
 Prepend `https://developers.openai.com` to the path:
 
 ```
-WebFetch("https://developers.openai.com/docs/guides/function-calling", "Extract the documentation content about...")
+Use the available web-fetch capability to retrieve `https://developers.openai.com/docs/guides/function-calling` and extract the relevant documentation.
 ```
 
 ### Step 3: Parse and respond
@@ -153,7 +153,7 @@ Extract relevant information from WebFetch results and answer the user directly.
 If you can't find the right URL:
 1. Try the `mcp__openai-docs__search_openai_docs` tool (search works, only fetch is broken)
 2. Use the URL from search results with WebFetch
-3. Fall back to `WebFetch("https://developers.openai.com/docs/overview", "...")` for the main index
+3. Fall back to the available web-fetch capability for `https://developers.openai.com/docs/overview`, the main index
 
 ## Important Reminders
 

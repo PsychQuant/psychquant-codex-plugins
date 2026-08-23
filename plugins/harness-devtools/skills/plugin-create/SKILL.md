@@ -18,23 +18,23 @@ description: "建立新的 Claude Code Plugin，含完整目錄結構、marketpl
 
 ### Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="parse_arguments", description="解析 the arguments supplied with the skill invocation 決定 New/Convert mode")
-Codex plan/task tracker add-item(name="gather_info", description="ask the user directly and wait for the answer 蒐集 plugin name / description / category / skills")
-Codex plan/task tracker add-item(name="locate_marketplace", description="找到 plugin marketplace repo（psychquant 或 local）")
-Codex plan/task tracker add-item(name="create_directory_structure", description="mkdir plugins/{name}/{.claude-plugin,skills,...}")
-Codex plan/task tracker add-item(name="create_plugin_json", description="寫 .claude-plugin/plugin.json")
-Codex plan/task tracker add-item(name="create_or_convert_skills", description="New: 建空 skills / Convert: 從 .claude/skills 轉換")
-Codex plan/task tracker add-item(name="generate_claude_md", description="寫 plugin CLAUDE.md 列出所有組件")
-Codex plan/task tracker add-item(name="sync_marketplace_json", description="加入 marketplace.json 的 plugins 陣列")
-Codex plan/task tracker add-item(name="commit_push", description="git add + commit + push marketplace repo")
-Codex plan/task tracker add-item(name="install_plugin", description="claude plugin install {name}@marketplace")
-Codex plan/task tracker add-item(name="create_github_issue", description="（可選）建追蹤 issue 紀錄這個 plugin 的 roadmap")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="parse_arguments", description="解析 the arguments supplied with the skill invocation 決定 New/Convert mode")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="gather_info", description="ask the user directly and wait for the answer 蒐集 plugin name / description / category / skills")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="locate_marketplace", description="找到 plugin marketplace repo（psychquant 或 local）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_directory_structure", description="mkdir plugins/{name}/{.claude-plugin,skills,...}")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_plugin_json", description="寫 .claude-plugin/plugin.json")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_or_convert_skills", description="New: 建空 skills / Convert: 從 .claude/skills 轉換")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="generate_claude_md", description="寫 plugin CLAUDE.md 列出所有組件")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sync_marketplace_json", description="加入 marketplace.json 的 plugins 陣列")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="commit_push", description="git add + commit + push marketplace repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="install_plugin", description="claude plugin install {name}@marketplace")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_github_issue", description="（可選）建追蹤 issue 紀錄這個 plugin 的 roadmap")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ### Step 0.5: Parse Arguments
 
@@ -103,33 +103,10 @@ mkdir -p "$PLUGIN_DIR/hooks"    # if hooks selected
 
 #### New Mode
 
-為每個 skill 建立骨架 SKILL.md：
-
-```markdown
----
-name: {skill-name}
-description: |
-  {skill description}
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Bash
-  - ask the user directly and wait for the answer
----
-
-# {Skill Title}
-
-## Purpose
-
-{TODO: describe what this skill does}
-
-## Execution Steps
-
-### Step 1: {TODO}
-
-{TODO}
-```
+為每個 skill 建立骨架 SKILL.md。輸出目標是 Claude，因此請逐字採用
+[Claude target skill template](references/claude-skill-template.md)，包含該目標
+runtime 合法的 frontmatter 與 tool IDs；不要把這份輸出模板當成本 skill 的
+Codex runtime 指令。
 
 ### Step 6: Generate CLAUDE.md
 

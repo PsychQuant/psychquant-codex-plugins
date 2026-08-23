@@ -11,22 +11,22 @@ description: "發布 plugin 到自己的 marketplace（pre-flight check + versio
 
 ### Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list：
 
 ```
-Codex plan/task tracker add-item(name="identify_plugin", description="Step 1: 從 the arguments supplied with the skill invocation 找 plugin 目錄")
-Codex plan/task tracker add-item(name="preflight_checks", description="Step 2: 跑必要 + 建議項目檢查")
-Codex plan/task tracker add-item(name="mcp_binary_check", description="Step 2.5: 若是 MCP plugin，驗證 binary 在 GitHub Release 裡（不在則 BLOCK）")
-Codex plan/task tracker add-item(name="present_checklist", description="Step 3: 顯示結果，讓使用者決定繼續或修問題")
-Codex plan/task tracker add-item(name="fix_issues", description="Step 4: 若使用者選修問題，處理 README/LICENSE/hooks 等")
-Codex plan/task tracker add-item(name="version_bump", description="Step 5: patch/minor/major bump plugin.json + marketplace.json")
-Codex plan/task tracker add-item(name="update_marketplace_json", description="Step 6: 同步 marketplace.json 確認 version / description")
-Codex plan/task tracker add-item(name="commit_and_push", description="Step 7: git add + commit + push")
-Codex plan/task tracker add-item(name="sync_and_reload", description="Step 8: claude plugin marketplace update + plugin update")
-Codex plan/task tracker add-item(name="verify", description="Step 9: claude plugin list 驗證版本")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="identify_plugin", description="Step 1: 從 the arguments supplied with the skill invocation 找 plugin 目錄")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="preflight_checks", description="Step 2: 跑必要 + 建議項目檢查")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="mcp_binary_check", description="Step 2.5: 若是 MCP plugin，驗證 binary 在 GitHub Release 裡（不在則 BLOCK）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="present_checklist", description="Step 3: 顯示結果，讓使用者決定繼續或修問題")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="fix_issues", description="Step 4: 若使用者選修問題，處理 README/LICENSE/hooks 等")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="version_bump", description="Step 5: patch/minor/major bump plugin.json + marketplace.json")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="update_marketplace_json", description="Step 6: 同步 marketplace.json 確認 version / description")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="commit_and_push", description="Step 7: git add + commit + push")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sync_and_reload", description="Step 8: claude plugin marketplace update + plugin update")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify", description="Step 9: claude plugin list 驗證版本")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：plugin-deploy 有 9 個步驟，MCP plugin 還要加 Step 2.5 blocker check。沒 task list 容易漏 Step 2.5（會導致新使用者裝了 plugin 但 wrapper 下載不到 binary）。
 

@@ -25,16 +25,16 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="locate_target", description="Phase 0: 解析 GitHub URL + 確認目標 + 驗證存在")
-Codex plan/task tracker add-item(name="clone_to_references", description="Phase 1: 建 references/ + .gitignore + clone + 驗證")
-Codex plan/task tracker add-item(name="create_readme", description="Phase 2: 寫 references/README.md 記錄 ref repo 資訊")
-Codex plan/task tracker add-item(name="auto_analyze", description="Phase 3: 快速掃描 ref + 比對自己的 MCP 專案")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="locate_target", description="Phase 0: 解析 GitHub URL + 確認目標 + 驗證存在")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="clone_to_references", description="Phase 1: 建 references/ + .gitignore + clone + 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_readme", description="Phase 2: 寫 references/README.md 記錄 ref repo 資訊")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="auto_analyze", description="Phase 3: 快速掃描 ref + 比對自己的 MCP 專案")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

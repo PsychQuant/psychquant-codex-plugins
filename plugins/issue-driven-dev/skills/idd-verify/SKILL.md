@@ -123,7 +123,7 @@ idd-verify #NNN
 ```
 
 **為什麼 6 個？**
-- 5 個 Claude reviewers 各為獨立 `Agent(subagent_type=general-purpose)` call，平行 spawn 並寫 file-based output；Devil's Advocate 透過 polling 等其他 4 個 findings 檔產生後讀取 + 反駁（v2.59.0+, #52 重構自 pre-2.59 TeamCreate model — 詳見 Step 2 Engine note）
+- 透過目前 runtime 可用的 agent capability 平行派發 5 個 `general-purpose` Claude reviewers，並各自寫 file-based output；Devil's Advocate 透過 polling 等其他 4 個 findings 檔產生後讀取 + 反駁（v2.59.0+, #52 重構自 pre-2.59 TeamCreate model — 詳見 Step 2 Engine note）
 - Devil's Advocate 的工作是**試著證明其他 4 個的通過判斷是錯的**
 - Codex 是完全不同的模型家族（gpt-5.x），提供**跨模型盲驗**
 
@@ -207,8 +207,8 @@ PAI_ENGINE="${PAI_DIR}workflows/ensemble-workflow.js"
 若 [ -f "$PAI_ENGINE" ] 且 [ "$(printf '%s\n%s\n' "$MIN_PAI" "$PAI_VER" | sort -V | head -1)" = "$MIN_PAI" ] 且 dynamic-workflow primitive 可用:
     # contextBlock：DATA_GUARD 前言（與 vendored 引擎同文）+ 各 issue "ISSUE #N: <title>\n<body>" + "Source-of-truth attachments: <清單>"
     # —— pai 端 dataBlock() 會對整塊再包 PAI_ENSEMBLE sentinel 並剝除偽造 marker（雙層防 prompt-injection）
-    findings = Workflow(scriptPath="$PAI_ENGINE",
-                        args={profile: 'custom',
+    透過目前 runtime 可用的 workflow capability 執行 $PAI_ENGINE，並接收 findings；參數為：
+                        {profile: 'custom',
                               customLenses: [
                                 {key: 'requirements', focus: "whether the diff covers every requirement of the ref'd issue(s); flag uncovered or mis-covered requirements."},
                                 {key: 'logic',        focus: 'logic correctness, edge cases, null/empty handling, off-by-one, and error paths.'},
@@ -219,7 +219,7 @@ PAI_ENGINE="${PAI_DIR}workflows/ensemble-workflow.js"
                               diffFile: $DIFF_FILE,
                               codexEnabled, codexCallPath: $PAI_CODEX_CALL,
                               codexModel: $CODEX_MODEL, codexEffort: $CODEX_EFFORT,   # #264：codex-pro 治理值（pai 2.19.0 契約 args）
-                              agentModel: $AGENT_MODEL})   # = Step 2 前解析的 IDD_AGENT_MODEL 值（#205）；pai 端顯式非法值派發前 throw
+                              agentModel: $AGENT_MODEL}   # = Step 2 前解析的 IDD_AGENT_MODEL 值（#205）；pai 端顯式非法值派發前 throw
     BACKEND_DESC="pai-ensemble ${PAI_VER} (canonical #207) — 4 IDD lenses + DA + Codex (gpt-5.x)"
     印一行 notice: "→ verify backend: pai-ensemble $PAI_VER (canonical, #207)"
 
@@ -256,36 +256,36 @@ PAI_ENGINE="${PAI_DIR}workflows/ensemble-workflow.js"
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list:
+**在動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 為這個 stage 建 todo list:
 
 ```
-Codex plan/task tracker add-item(name="resolve_input_source", description="Step 0.5: 解析 --pr / --commits / --branch / --since flag；都沒帶就跑 auto-detect（count Refs #N commits since origin/<default>，再 gh pr list 找 open PR），有歧義時 ask the user directly and wait for the answer 確認")
-Codex plan/task tracker add-item(name="gate_pr_correspondence", description="Step 0.7: PR mode 下強制檢查 issue↔PR 對應 — gh pr view --json body 抓 Refs #N，跟 user 指定的 issue 比對；PR 沒任何 Refs 或 user issue 不在 set 內 → abort 並告訴使用者怎麼修")
-Codex plan/task tracker add-item(name="scan_pr_body_and_commits_trailers", description="Step 0.8: PR mode 下兩 source 偵測 auto-close trap — (1) gh pr view --json closingIssuesReferences 查 PR body 是否 linked-to-auto-close（GitHub 權威解析、所有 trailer 形式），(2) gh pr view --json commits 對每個 commit messageBody 跑 trap regex（補上 GitHub 不預計算的 commit-body channel — squash 後字串 land 在 main 觸發 auto-close）。任一非空則 warn — bypass /idd-close gate。Warn-only，不 abort")
-Codex plan/task tracker add-item(name="get_diff_and_issue", description="依 input source 取 diff（gh pr diff / git diff HEAD~N / git diff origin/<default>...<branch>） + gh issue view,存 diff 到 /tmp 供 agents 讀取,並記 FROZEN_SHA=$(git rev-parse HEAD)（PR mode 記 PR head oid — #228 freshness 錨點）；PR mode 額外做 gh pr checkout 並記住原 branch")
-Codex plan/task tracker add-item(name="check_attachments", description="確認 .claude/.idd/attachments/issue-NNN/ 存在,把 attachment 路徑塞進 reviewer agent prompt 作為 source-of-truth context。manifest 缺漏 → 警告繼續(reviewer 仍跑,但 verification 完整度受限)。依 rules/process-attachments.md。")
-Codex plan/task tracker add-item(name="resolve_dispatch_model", description="解析 $AGENT_MODEL — IDD_AGENT_MODEL 未設 → opus；非法值 → abort with usage error（#205；兩個 backend 共用，Workflow args 傳 agentModel、manual 模板填 model）；#264 同步解析 codex 治理（check-plugin-presence.sh codex-pro codex-pro → CP defaults.json + profile.yaml 兩層 → CODEX_MODEL/EFFORT/MAX_TIME，缺席 fail-fast）")
-Codex plan/task tracker add-item(name="launch_parallel_reviewers", description="第一波啟動 4 個 requirements/logic/security/regression lens reviewer，加上 1 個 Codex reviewer；runtime 支援時做 bounded parallel，否則用 sequential batches。DA 不在此波（#130 sequenced）。prompt 引用 attachment 路徑 + 強制 file-output rule (per #52)")
-Codex plan/task tracker add-item(name="spawn_sequenced_da", description="#130: 4 份 lens findings 檔全部就緒（non-empty）後，coordinator 序列 spawn Devil's Advocate（model=$AGENT_MODEL，prompt 直附 4 檔路徑，無 polling）")
-Codex plan/task tracker add-item(name="wait_for_claude_agents", description="4 lens Agent calls return 後 ls /tmp/verify_${NUMBER}_findings_*.md 確認 4 檔 non-empty（DA 檔在 sequenced spawn 後另計）;缺者進 Step 2.5 Recovery Protocol")
-Codex plan/task tracker add-item(name="recovery_protocol", description="Step 2.5 (NEW per #52): 缺 findings 檔者 SendMessage retry with FULL context re-paste(不假設 context 倖存 idle/wake);二次 idle → coordinator self-review for that role + 在 master report 標 process gap")
-Codex plan/task tracker add-item(name="wait_for_codex", description="等 Codex 背景任務完成,讀 /tmp/codex-verify-${NUMBER}.md")
-Codex plan/task tracker add-item(name="freshness_gate", description="Step 2.9 (#228): merge/aggregate 前比對 FROZEN_SHA vs 當前 HEAD（PR mode: PR head oid）— 不一致 → 拒絕 aggregate,要求 re-freeze + 補審 delta round;一致才放行 merge")
-Codex plan/task tracker add-item(name="merge_findings", description="合併 6 個來源 findings 去重,severity 取最高")
-Codex plan/task tracker add-item(name="post_master_and_pointers", description="PR mode: master 貼到 PR + capture URL → 為每個 ref'd issue 貼 pointer comment；本地 mode: 貼到 issue（單 issue 直接貼／多 issue 用 SOP master+pointer）")
-Codex plan/task tracker add-item(name="tag_verified", description="Step 4.5 (#85): if config auto_tag.enabled (default on) AND Aggregate PASS, tag idd-{N}-verified at the PR head (PR mode) / current HEAD (local mode) + git push. Idempotent + graceful-skip. Cluster: tag each ref'd #N. Skip on FAIL or auto_tag.enabled=false.")
-Codex plan/task tracker add-item(name="restore_working_tree", description="PR mode 結束後 git checkout 回原 branch（Step 0.5 記住的）")
-Codex plan/task tracker add-item(name="decide_next_action", description="根據 findings: 通過→idd-close / 有 findings→修正 / scope creep→新 issue")
-Codex plan/task tracker add-item(name="triage_followup_issues", description="Step 5b: 分類 non-blocking findings → 問使用者要不要開新 issue，確認後批次建立")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_input_source", description="Step 0.5: 解析 --pr / --commits / --branch / --since flag；都沒帶就跑 auto-detect（count Refs #N commits since origin/<default>，再 gh pr list 找 open PR），有歧義時 ask the user directly and wait for the answer 確認")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="gate_pr_correspondence", description="Step 0.7: PR mode 下強制檢查 issue↔PR 對應 — gh pr view --json body 抓 Refs #N，跟 user 指定的 issue 比對；PR 沒任何 Refs 或 user issue 不在 set 內 → abort 並告訴使用者怎麼修")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="scan_pr_body_and_commits_trailers", description="Step 0.8: PR mode 下兩 source 偵測 auto-close trap — (1) gh pr view --json closingIssuesReferences 查 PR body 是否 linked-to-auto-close（GitHub 權威解析、所有 trailer 形式），(2) gh pr view --json commits 對每個 commit messageBody 跑 trap regex（補上 GitHub 不預計算的 commit-body channel — squash 後字串 land 在 main 觸發 auto-close）。任一非空則 warn — bypass /idd-close gate。Warn-only，不 abort")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="get_diff_and_issue", description="依 input source 取 diff（gh pr diff / git diff HEAD~N / git diff origin/<default>...<branch>） + gh issue view,存 diff 到 /tmp 供 agents 讀取,並記 FROZEN_SHA=$(git rev-parse HEAD)（PR mode 記 PR head oid — #228 freshness 錨點）；PR mode 額外做 gh pr checkout 並記住原 branch")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_attachments", description="確認 .claude/.idd/attachments/issue-NNN/ 存在,把 attachment 路徑塞進 reviewer agent prompt 作為 source-of-truth context。manifest 缺漏 → 警告繼續(reviewer 仍跑,但 verification 完整度受限)。依 rules/process-attachments.md。")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_dispatch_model", description="解析 $AGENT_MODEL — IDD_AGENT_MODEL 未設 → opus；非法值 → abort with usage error（#205；兩個 backend 共用，Workflow args 傳 agentModel、manual 模板填 model）；#264 同步解析 codex 治理（check-plugin-presence.sh codex-pro codex-pro → CP defaults.json + profile.yaml 兩層 → CODEX_MODEL/EFFORT/MAX_TIME，缺席 fail-fast）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="launch_parallel_reviewers", description="第一波啟動 4 個 requirements/logic/security/regression lens reviewer，加上 1 個 Codex reviewer；runtime 支援時做 bounded parallel，否則用 sequential batches。DA 不在此波（#130 sequenced）。prompt 引用 attachment 路徑 + 強制 file-output rule (per #52)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="spawn_sequenced_da", description="#130: 4 份 lens findings 檔全部就緒（non-empty）後，coordinator 序列 spawn Devil's Advocate（model=$AGENT_MODEL，prompt 直附 4 檔路徑，無 polling）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="wait_for_claude_agents", description="4 lens Agent calls return 後 ls /tmp/verify_${NUMBER}_findings_*.md 確認 4 檔 non-empty（DA 檔在 sequenced spawn 後另計）;缺者進 Step 2.5 Recovery Protocol")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="recovery_protocol", description="Step 2.5 (NEW per #52): 缺 findings 檔者透過 runtime agent messaging capability retry with FULL context re-paste(不假設 context 倖存 idle/wake);二次 idle → coordinator self-review for that role + 在 master report 標 process gap")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="wait_for_codex", description="等 Codex 背景任務完成,讀 /tmp/codex-verify-${NUMBER}.md")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="freshness_gate", description="Step 2.9 (#228): merge/aggregate 前比對 FROZEN_SHA vs 當前 HEAD（PR mode: PR head oid）— 不一致 → 拒絕 aggregate,要求 re-freeze + 補審 delta round;一致才放行 merge")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="merge_findings", description="合併 6 個來源 findings 去重,severity 取最高")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="post_master_and_pointers", description="PR mode: master 貼到 PR + capture URL → 為每個 ref'd issue 貼 pointer comment；本地 mode: 貼到 issue（單 issue 直接貼／多 issue 用 SOP master+pointer）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="tag_verified", description="Step 4.5 (#85): if config auto_tag.enabled (default on) AND Aggregate PASS, tag idd-{N}-verified at the PR head (PR mode) / current HEAD (local mode) + git push. Idempotent + graceful-skip. Cluster: tag each ref'd #N. Skip on FAIL or auto_tag.enabled=false.")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="restore_working_tree", description="PR mode 結束後 git checkout 回原 branch（Step 0.5 記住的）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="decide_next_action", description="根據 findings: 通過→idd-close / 有 findings→修正 / scope creep→新 issue")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="triage_followup_issues", description="Step 5b: 分類 non-blocking findings → 問使用者要不要開新 issue，確認後批次建立")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **v2.32.0+ tagging 規則**：若 Verify findings comment 要 @-tag 寫 code 的人或要求審閱者，**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → ask the user directly and wait for the answer fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
 
 **鐵律**:
 - `wait_for_claude_agents` 和 `wait_for_codex` 都要跑到真的有 findings 內容,不能只看到 Agent return / idle notification 就 completed — 必須 `ls /tmp/verify_${NUMBER}_findings_*.md` 確認 5 個檔案 + non-empty
-- 如果某個 reviewer 沒寫 findings 檔 → 進 Step 2.5 Recovery Protocol(SendMessage retry with FULL context re-paste);二次 idle → coordinator self-review fallback + master report 標 process gap
+- 如果某個 reviewer 沒寫 findings 檔 → 進 Step 2.5 Recovery Protocol（透過 runtime agent messaging capability retry with FULL context re-paste）；二次 idle → coordinator self-review fallback + master report 標 process gap
 - `comment_to_issue` 一定要實際 post 到 GitHub,不是只在對話中顯示
 - **絕對禁用** `subagent_type=Explore` for reviewer agents — Explore 是 read-only,**沒有 Write tool**,無法寫 findings 檔(#47 incident proved this; per #52 v2.59.0+ 強制 general-purpose)
 
@@ -541,10 +541,11 @@ Exit code:
 
 1. **明示 file output path**：`Write your findings to /tmp/verify_${NUMBER}_findings_<role>.md when done.`
 2. **明示 DO NOT idle**：`Your task is NOT complete until the file is written. Do NOT idle without producing the output file.`
-3. **明示 retry context expectation**：`If you receive a later SendMessage with the same prompt re-pasted, treat that as a retry signal; the original context may have been lost across an idle/wake cycle.`
+3. **明示 retry context expectation**：`If you receive a later follow-up message with the same prompt re-pasted, treat that as a retry signal; the original context may have been lost across an idle/wake cycle.`
 
 ```
-Agent({
+Use the runtime's available agent capability with this specification:
+{
   description: "Requirements review for #${NUMBER}",
   subagent_type: "general-purpose",
   model: "${AGENT_MODEL}",   // #205: 顯式 dispatch model（Step 2 前解析；預設 opus）
@@ -562,10 +563,11 @@ Attachment paths (if any): .claude/.idd/attachments/issue-${NUMBER}/...
 
 OUTPUT (mandatory): Write your findings to /tmp/verify_${NUMBER}_findings_requirements.md when done.
 Your task is NOT complete until the file is written. Do NOT idle without producing the output file.
-If you receive a later SendMessage with the same prompt re-pasted, treat that as a retry signal — the original context may have been lost across an idle/wake cycle.`
-})
+If you receive a later follow-up message with the same prompt re-pasted, treat that as a retry signal — the original context may have been lost across an idle/wake cycle.`
+}
 
-Agent({
+Use the runtime's available agent capability with this specification:
+{
   description: "Logic review for #${NUMBER}",
   subagent_type: "general-purpose",
   model: "${AGENT_MODEL}",   // #205: 顯式 dispatch model（Step 2 前解析；預設 opus）
@@ -581,10 +583,11 @@ Diff path: /tmp/diff_${NUMBER}.patch
 
 OUTPUT (mandatory): Write findings to /tmp/verify_${NUMBER}_findings_logic.md.
 Your task is NOT complete until the file is written. Do NOT idle without producing output.
-If you receive a later SendMessage with the same prompt re-pasted, treat as retry signal.`
-})
+If you receive a later follow-up message with the same prompt re-pasted, treat as retry signal.`
+}
 
-Agent({
+Use the runtime's available agent capability with this specification:
+{
   description: "Security review for #${NUMBER}",
   subagent_type: "general-purpose",
   model: "${AGENT_MODEL}",   // #205: 顯式 dispatch model（Step 2 前解析；預設 opus）
@@ -600,10 +603,11 @@ Diff path: /tmp/diff_${NUMBER}.patch
 
 OUTPUT (mandatory): Write findings to /tmp/verify_${NUMBER}_findings_security.md.
 Your task is NOT complete until the file is written. Do NOT idle without producing output.
-If you receive a later SendMessage with the same prompt re-pasted, treat as retry signal.`
-})
+If you receive a later follow-up message with the same prompt re-pasted, treat as retry signal.`
+}
 
-Agent({
+Use the runtime's available agent capability with this specification:
+{
   description: "Regression review for #${NUMBER}",
   subagent_type: "general-purpose",
   model: "${AGENT_MODEL}",   // #205: 顯式 dispatch model（Step 2 前解析；預設 opus）
@@ -619,10 +623,11 @@ Diff path: /tmp/diff_${NUMBER}.patch
 
 OUTPUT (mandatory): Write findings to /tmp/verify_${NUMBER}_findings_regression.md.
 Your task is NOT complete until the file is written. Do NOT idle without producing output.
-If you receive a later SendMessage with the same prompt re-pasted, treat as retry signal.`
-})
+If you receive a later follow-up message with the same prompt re-pasted, treat as retry signal.`
+}
 
-Agent({
+Use the runtime's available agent capability with this specification:
+{
   description: "Devil's Advocate review for #${NUMBER}",
   subagent_type: "general-purpose",
   model: "${AGENT_MODEL}",   // #205: 顯式 dispatch model（Step 2 前解析；預設 opus）
@@ -640,8 +645,8 @@ Diff path: /tmp/diff_${NUMBER}.patch
 
 OUTPUT (mandatory): Write findings to /tmp/verify_${NUMBER}_findings_devils-advocate.md.
 Your task is NOT complete until the file is written. Do NOT idle without producing output.
-If you receive a later SendMessage with the same prompt re-pasted, treat as retry signal.`
-})
+If you receive a later follow-up message with the same prompt re-pasted, treat as retry signal.`
+}
 ```
 
 #### 2b. Codex（背景執行，via vendored `codex-call` HTTP wrapper，#147）
@@ -649,14 +654,13 @@ If you receive a later SendMessage with the same prompt re-pasted, treat as retr
 透過 pai 的 `codex-call`（`$PAI_CODEX_CALL`；HTTP，非 `codex exec` subprocess → 無 pipe hang）執行 review，model/effort 帶共通前置解析的 codex-pro 治理值（#264）。**注意語意差異**：`codex exec --full-auto` 是 agentic（codex 自己讀 working-tree diff）；`codex-call` 是單次 completion（非 agentic），所以 diff 必須**顯式**用 `--prompt-file` 餵進去 —— 用 Step 1 已寫好的 `/tmp/diff_$NUMBER.patch`，review 框架放 `--instructions`：
 
 ```bash
-Bash({
-  command: `"$PAI_CODEX_CALL" --output /tmp/codex-verify-$NUMBER.md --model "$CODEX_MODEL" --effort "$CODEX_EFFORT" --service-tier fast --max-time "$CODEX_MAX_TIME" --prompt-file /tmp/diff_$NUMBER.patch --instructions "You are verifying code changes for Issue #$NUMBER: $TITLE. Go through EACH requirement: FULLY / PARTIALLY / NOT addressed. Flag scope creep and regressions. Reply in Traditional Chinese."`,
-  description: "Codex review for #$NUMBER (via codex-call)",
-  execution: "bounded background work when supported; otherwise foreground"
-})
+"$PAI_CODEX_CALL" --output "/tmp/codex-verify-$NUMBER.md" \
+  --model "$CODEX_MODEL" --effort "$CODEX_EFFORT" --service-tier fast \
+  --max-time "$CODEX_MAX_TIME" --prompt-file "/tmp/diff_$NUMBER.patch" \
+  --instructions "You are verifying code changes for Issue #$NUMBER: $TITLE. Go through EACH requirement: FULLY / PARTIALLY / NOT addressed. Flag scope creep and regressions. Reply in Traditional Chinese."
 ```
 
-完成後用 Read 讀取 `/tmp/codex-verify-$NUMBER.md`。codex-call 失敗（swift 缺 / HTTP / auth / timeout）→ 視為 cross-model lens 本次 skip，標記在 master report，不靜默當成 PASS。
+完成後以目前 runtime 可用的檔案讀取能力讀取 `/tmp/codex-verify-$NUMBER.md`。codex-call 失敗（swift 缺 / HTTP / auth / timeout）→ 視為 cross-model lens 本次 skip，標記在 master report，不靜默當成 PASS。
 
 ### Step 2.5: Recovery Protocol（NEW v2.59.0+, #52）
 
@@ -719,27 +723,28 @@ fi
 
 對每個缺漏的 role：
 
-1. **Send retry message** to that Agent's running instance via `SendMessage` (if Agent name is addressable; else this step is moot — Agent already returned to coordinator).
+1. **Send retry message**：若 reviewer instance 可定址，透過目前 runtime 可用的 agent messaging capability 傳送；若 reviewer 已回到 coordinator，此步不適用。
 2. **CRITICAL**: re-paste the **FULL original prompt** including issue title / body / diff path / attachment paths / file output path. **不要假設 context 倖存 idle/wake cycle** — 這是 #47 incident 的核心 root cause。
 3. Wait up to 90s (18 × 5s polling) for the file to appear.
 
-```bash
+```text
 for role in "${MISSING_ROLES[@]}"; do
   # Build retry prompt with full context re-paste
   RETRY_PROMPT="[RETRY] Original prompt re-pasted because the previous instance idled without producing output. Treat this as the canonical task instruction; do not assume any prior context.
 
 $(cat /tmp/verify_${NUMBER}_prompt_${role}.md)"   # Coordinator saved prompts before spawn
 
-  # If Agent instance is addressable via SendMessage (named team member or running agent):
-  SendMessage(to="verify-${NUMBER}-${role}", body="$RETRY_PROMPT")
+  # If the reviewer instance is addressable, use the runtime's agent messaging
+  # capability with target "verify-${NUMBER}-${role}" and body "$RETRY_PROMPT".
   # OR — the usual case: the standalone Agent already returned — spawn a fresh one,
   # carrying the SAME explicit model (#205: an unpinned retry re-inherits the session model):
-  Agent({
+  Use the runtime's available agent capability with this specification:
+  {
     description: "Retry ${role} review for #${NUMBER}",
     subagent_type: "general-purpose",
     model: "${AGENT_MODEL}",
     prompt: "$RETRY_PROMPT"
-  })
+  }
 
   # Poll for file (90s max)
   for i in $(seq 1 18); do
@@ -749,7 +754,7 @@ $(cat /tmp/verify_${NUMBER}_prompt_${role}.md)"   # Coordinator saved prompts be
 done
 ```
 
-> **Note on `SendMessage` applicability**: standalone `Agent` calls return to coordinator after completion (no persistent addressable instance). The retry path therefore typically means **spawn a fresh `Agent(subagent_type=general-purpose, ...)` with the retry prompt** rather than literal `SendMessage`. The retry distinction matters most for context-re-paste discipline — always re-paste the FULL original prompt **and the same explicit `model` designation** (a retry spawn without it would silently inherit the session model, undoing #205).
+> **Agent messaging applicability**: standalone reviewer calls return to coordinator after completion（沒有 persistent addressable instance）。因此 retry 通常要透過 runtime 的 agent capability **spawn a fresh `general-purpose` reviewer with the retry prompt**，而不是傳送訊息給已結束的 instance。retry 最重要的是重新貼上 FULL original prompt，並沿用同一個明示 `model`（未 pin 的 retry 會繼承 session model，撤銷 #205）。
 
 #### 2.5c — Second-idle fallback: coordinator self-review
 
@@ -1098,7 +1103,7 @@ git diff > /tmp/codex-quick-diff.patch
 
 ## Engine: team（只用 5 Reviewer Agents，alias `team` 保留為 backward-compat）
 
-只 spawn 5 個 `Agent(subagent_type=general-purpose, model=$AGENT_MODEL)` reviewer，不跑 Codex。dispatch model 解析規則同上（#205：預設 opus、`IDD_AGENT_MODEL` 覆蓋、非法值 abort）。適合不需要跨模型驗證、或 Codex 不可用的場景。CLI alias `team` 保留為 backward compat（pre-v2.59.0 model name），實際底層為 standalone Agent calls。
+只透過 runtime 的 agent capability spawn 5 個 `general-purpose` reviewer，model 明示為 `$AGENT_MODEL`，不跑 Codex。dispatch model 解析規則同上（#205：預設 opus、`IDD_AGENT_MODEL` 覆蓋、非法值 abort）。適合不需要跨模型驗證、或 Codex 不可用的場景。CLI alias `team` 保留為 backward compat（pre-v2.59.0 model name），實際底層為 standalone reviewer calls。
 
 ## Loop 模式
 

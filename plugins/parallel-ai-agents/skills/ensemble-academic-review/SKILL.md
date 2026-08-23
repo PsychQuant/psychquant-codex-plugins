@@ -125,17 +125,17 @@ Arguments:
 
 ### Phase 0.5: Mix 模式的 Task 建立（僅 mix 模式）
 
-用 Codex plan/task tracker add-item 建立所有輪次的 tasks，作為進度追蹤：
+用 在目前可用的 Codex plan/task tracker 中新增項目 建立所有輪次的 tasks，作為進度追蹤：
 
 ```
-Codex plan/task tracker add-item: "Round 1/N: independent review"
-Codex plan/task tracker add-item: "Round 2/N: hybrid review"
-Codex plan/task tracker add-item: "Round 3/N: independent review"
+在目前可用的 Codex plan/task tracker 中新增項目: "Round 1/N: independent review"
+在目前可用的 Codex plan/task tracker 中新增項目: "Round 2/N: hybrid review"
+在目前可用的 Codex plan/task tracker 中新增項目: "Round 3/N: independent review"
 ...
-Codex plan/task tracker add-item: "Final: merge all rounds"
+在目前可用的 Codex plan/task tracker 中新增項目: "Final: merge all rounds"
 ```
 
-每完成一輪就 Codex plan/task tracker update-item 為 completed，然後開始下一輪。
+每完成一輪就 在目前可用的 Codex plan/task tracker 中更新對應項目 為 completed，然後開始下一輪。
 **每一輪都是完整的 Phase 1-4 流程，不可偷工減料。**
 
 ### Phase 1: 讀取文件 + 準備 context
@@ -187,7 +187,7 @@ Codex plan/task tracker add-item: "Final: merge all rounds"
    - harness 內部：reference-verifier 用 **ToolSearch 取 che-zotero-mcp 工具**逐筆查文獻；number-verifier 用 **Bash 跑 Rscript / python** 從 ground-truth 重算；Codex `--max-time 900`（論文較長）。
 3. Workflow 回 `{ findings, verdict, stats }`，findings 已 merge+dedup（幻覺文獻/數字為 HIGH）。把本輪 findings 寫進 `review-round-{N}.md`，進 Phase 4/5 流程。
 
-> 跨模型獨立性 + DA 資訊不對稱由 harness 保證：codexPrompt 不提及 Claude reviewers；DA 收 `priors.da`（全部前輪完整結果），ref-verifier 只收自己的 watch-list，其餘 lens 收不到任何前輪。DA 為 downstream node（讀完稿，非 live SendMessage）。
+> 跨模型獨立性 + DA 資訊不對稱由 harness 保證：codexPrompt 不提及 Claude reviewers；DA 收 `priors.da`（全部前輪完整結果），ref-verifier 只收自己的 watch-list，其餘 lens 收不到任何前輪。DA 為 downstream node（讀完稿，不傳送即時訊息）。
 
 > ⚠️ **`--auto-iterate` 的 `<verdict>` tag**：Backend A 的 Codex finding body 內仍含 Codex 原始輸出；auto-iterate 迴圈照常用 `bin/pai-parse-verdict` 從該 body 抓 tag（取 last-match，Phase 5b 不變）。
 
@@ -388,13 +388,13 @@ Agent:
     {context}
 
     你的任務：等其他 3 個 reviewer（methodology、writing、reference-verifier）完成後，
-    用 SendMessage 詢問他們的結論，然後**試著反駁每一個「通過」或「LOW」的判斷**。
+    透過目前 runtime 可用的 agent messaging 能力詢問他們的結論，然後**試著反駁每一個「通過」或「LOW」的判斷**。
 
     {hybrid_mode_devils_advocate_instruction}
 
     步驟：
     1. 先用 Read 工具讀取論文，形成自己的理解
-    2. 用 SendMessage 分別問 methodology、writing、reference-verifier 他們的 findings
+    2. 透過目前 runtime 可用的 agent messaging 能力，分別詢問 methodology、writing、reference-verifier 的 findings
     3. 對每個「通過」的判斷，找理由說它其實有問題
     4. 對每個「LOW」的判斷，論證為什麼應該是 MEDIUM 或 HIGH
     5. 特別挑戰：
@@ -505,7 +505,7 @@ Codex prompt 應包含：
 
 將本輪結果寫入 `review-round-{N}.md`（與論文同目錄），然後：
 - independent / hybrid 單輪模式：這就是最終輸出
-- mix 模式：Codex plan/task tracker update-item 標記本輪完成，繼續下一輪
+- mix 模式：在目前可用的 Codex plan/task tracker 中更新對應項目 標記本輪完成，繼續下一輪
 
 ### Phase 5: Mix 模式的輪次循環
 
@@ -516,10 +516,10 @@ for round in 1..N:
     else:
         run Phase 1-4 as hybrid (prior = all previous rounds)
 
-    Codex plan/task tracker update-item: "Round {round}/{N}" → completed
+    在目前可用的 Codex plan/task tracker 中更新對應項目: "Round {round}/{N}" → completed
     Write review-round-{round}.md
 
-Codex plan/task tracker update-item: "Final: merge all rounds" → in_progress
+在目前可用的 Codex plan/task tracker 中更新對應項目: "Final: merge all rounds" → in_progress
 ```
 
 ### Phase 5b: `--auto-iterate` 模式的自治收斂迴圈(v2.3.0+, #34)
@@ -719,7 +719,7 @@ Default 起始 focus = (none) — 不設,讓 reviewer 自主探;同一 focus 重
 ### mix 模式專屬
 
 - **每一輪都是完整的 Phase 1-4**。不可偷工減料、跳過 Codex、或減少 reviewer。
-- **用 Codex plan/task tracker add-item/Codex plan/task tracker update-item 追蹤每輪進度**。讓使用者看到即時狀態。
+- **用 在目前可用的 Codex plan/task tracker 中新增項目/在目前可用的 Codex plan/task tracker 中更新對應項目 追蹤每輪進度**。讓使用者看到即時狀態。
 - **每輪結果獨立寫入 `review-round-{N}.md`**。不可覆蓋前輪。
 - **最終合併必須包含「收斂判斷」**:新發現數是否遞減。如果最後一輪仍有大量新發現,建議使用者再跑一輪。
 - **前輪結論可以被後輪推翻**。independent 輪的獨立審閱者如果得出不同結論,標記衝突供使用者判斷。

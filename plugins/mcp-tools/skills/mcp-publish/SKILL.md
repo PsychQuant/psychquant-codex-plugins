@@ -21,17 +21,17 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="env_check", description="Phase 0: 確認專案 + 檢查 GitHub Release + 安裝 mcp-publisher + Registry 狀態")
-Codex plan/task tracker add-item(name="create_server_json", description="Phase 1 (首次): 收集資訊 + 算 SHA-256 + 寫 server.json + Registry API 驗證")
-Codex plan/task tracker add-item(name="update_server_json", description="Phase 1-U (更新): 讀現有 server.json + 取新版本 binary 資訊")
-Codex plan/task tracker add-item(name="publish_to_registry", description="Phase 2: 實際 publish 到 MCP Registry")
-Codex plan/task tracker add-item(name="verify_publication", description="Phase 3: 驗證已上架 + 測試安裝")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="env_check", description="Phase 0: 確認專案 + 檢查 GitHub Release + 安裝 mcp-publisher + Registry 狀態")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_server_json", description="Phase 1 (首次): 收集資訊 + 算 SHA-256 + 寫 server.json + Registry API 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="update_server_json", description="Phase 1-U (更新): 讀現有 server.json + 取新版本 binary 資訊")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_to_registry", description="Phase 2: 實際 publish 到 MCP Registry")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_publication", description="Phase 3: 驗證已上架 + 測試安裝")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

@@ -4,6 +4,8 @@ import re
 import sys
 from pathlib import Path
 
+import yaml
+
 
 REQUIRED_SOURCE_FIELDS = {
     "name",
@@ -31,6 +33,14 @@ OFFICIAL_MARKETPLACE_CATEGORIES = {
     "Travel",
 }
 COMPONENT_FIELDS = {"name", "skills", "commands", "agents", "hooks", "mcpServers"}
+COMPONENT_TOP_LEVEL_FIELDS = {"schemaVersion", "plugins"}
+ALLOWED_SKILL_FRONTMATTER_FIELDS = {
+    "name",
+    "description",
+    "license",
+    "allowed-tools",
+    "metadata",
+}
 HOOK_TARGET_PREFIXES = {"skill", "preflight", "reference", "documented"}
 ORDINARY_WORD_TOKENS = {"educator", "errata", "peer-review", "proofread"}
 
@@ -216,6 +226,13 @@ def validate_component_map(
     root: Path, payload: dict, source_payload: dict | None = None
 ) -> list[str]:
     errors: list[str] = []
+    if set(payload) != COMPONENT_TOP_LEVEL_FIELDS:
+        errors.append(
+            "sources/components.json fields must be exactly: plugins, schemaVersion"
+        )
+    schema_version = payload.get("schemaVersion")
+    if type(schema_version) is not int or schema_version != 1:
+        errors.append("sources/components.json schemaVersion must equal 1")
     if source_payload is None:
         source_payload = load_json_object(
             root / "sources/plugins.json", "sources/plugins.json", errors
@@ -242,6 +259,9 @@ def validate_component_map(
         name = entry.get("name")
         if not isinstance(name, str):
             errors.append(f"component entry {index} field name must be a string")
+            continue
+        if not name.strip():
+            errors.append(f"component entry {index} field name must be non-empty")
             continue
         if name in component_names:
             errors.append(f"duplicate component mapping: {name}")
@@ -279,6 +299,9 @@ def validate_string_list(
         if not isinstance(item, str):
             errors.append(f"{name} field {field} values must be strings")
             continue
+        if not item.strip():
+            errors.append(f"{name} field {field} values must be non-empty strings")
+            continue
         if item in seen:
             errors.append(f"{name} duplicate {field} value: {item}")
         seen.add(item)
@@ -294,8 +317,19 @@ def validate_string_map(
         return None
     mapping: dict[str, str] = {}
     for key, target in value.items():
-        if not isinstance(key, str) or not isinstance(target, str):
-            errors.append(f"{name} field {field} keys and values must be strings")
+        valid_key = isinstance(key, str)
+        valid_target = isinstance(target, str)
+        if not valid_key:
+            errors.append(f"{name} field {field} keys must be strings")
+        elif not key.strip():
+            errors.append(f"{name} field {field} keys must be non-empty strings")
+            valid_key = False
+        if not valid_target:
+            errors.append(f"{name} field {field} values must be strings")
+        elif not target.strip():
+            errors.append(f"{name} field {field} values must be non-empty strings")
+            valid_target = False
+        if not valid_key or not valid_target:
             continue
         mapping[key] = target
     return mapping
@@ -313,11 +347,52 @@ def direct_skill_names(plugin_root: Path, errors: list[str], plugin_name: str) -
         if match is None:
             errors.append(f"{plugin_name} malformed skill frontmatter: {skill_file.parent.name}")
             continue
-        name_match = re.search(r"(?m)^name:\s*['\"]?([^'\"\n]+?)['\"]?\s*$", match.group(1))
-        if name_match is None:
-            errors.append(f"{plugin_name} skill missing frontmatter name: {skill_file.parent.name}")
+        try:
+            frontmatter = yaml.safe_load(match.group(1))
+        except yaml.YAMLError as error:
+            errors.append(
+                f"{plugin_name} malformed skill frontmatter YAML: "
+                f"{skill_file.parent.name}: "
+                f"{getattr(error, 'problem', None) or error.__class__.__name__}"
+            )
             continue
-        skill_name = name_match.group(1).strip()
+        if not isinstance(frontmatter, dict):
+            errors.append(
+                f"{plugin_name} skill frontmatter must be an object: "
+                f"{skill_file.parent.name}"
+            )
+            continue
+        unsupported = set(frontmatter) - ALLOWED_SKILL_FRONTMATTER_FIELDS
+        if unsupported:
+            errors.append(
+                f"{plugin_name} skill frontmatter has unsupported fields: "
+                f"{skill_file.parent.name}: {', '.join(sorted(map(str, unsupported)))}"
+            )
+        skill_name_value = frontmatter.get("name")
+        if not isinstance(skill_name_value, str):
+            errors.append(
+                f"{plugin_name} skill frontmatter name must be a string: "
+                f"{skill_file.parent.name}"
+            )
+            continue
+        skill_name = skill_name_value.strip()
+        if not skill_name:
+            errors.append(
+                f"{plugin_name} skill name must be non-empty: {skill_file.parent.name}"
+            )
+            continue
+        description = frontmatter.get("description")
+        if not isinstance(description, str):
+            errors.append(
+                f"{plugin_name} skill frontmatter description must be a string: "
+                f"{skill_file.parent.name}"
+            )
+        elif not description.strip():
+            errors.append(
+                f"{plugin_name} skill description must be non-empty: {skill_name}"
+            )
+        if not text[match.end() :].strip():
+            errors.append(f"{plugin_name} skill body must be non-empty: {skill_name}")
         if skill_name in names:
             errors.append(f"{plugin_name} duplicate skill name: {skill_name}")
         names.add(skill_name)

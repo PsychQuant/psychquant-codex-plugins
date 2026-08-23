@@ -15,17 +15,17 @@ description: "MCP Server 連線層診斷：檢查 server 有沒有連上、binar
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="setup_log_dir", description="建立 logs/mcptools/debug/ 目錄")
-Codex plan/task tracker add-item(name="check_connection", description="Step 1: 檢查 MCP Server 連線狀態")
-Codex plan/task tracker add-item(name="basic_functional_test", description="Step 2: 跑 3 個讀取類 tool 快速測試")
-Codex plan/task tracker add-item(name="analyze_errors", description="Step 3: 錯誤訊息分析（若有）")
-Codex plan/task tracker add-item(name="output_report", description="Step 4: 輸出診斷報告到 logs")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="setup_log_dir", description="建立 logs/mcptools/debug/ 目錄")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_connection", description="Step 1: 檢查 MCP Server 連線狀態")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="basic_functional_test", description="Step 2: 跑 3 個讀取類 tool 快速測試")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="analyze_errors", description="Step 3: 錯誤訊息分析（若有）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="output_report", description="Step 4: 輸出診斷報告到 logs")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ## 診斷流程
 

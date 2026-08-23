@@ -61,25 +61,25 @@ idd-issue source.docx       # auto-trigger when source contains ≥2 findings
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `Codex plan/task tracker add-item` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
+**在動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
 
 ```
-Codex plan/task tracker add-item(name="parse_args", description="Parse #NNN + --type + --body / --quote / --source / --target / --target-comment / --deadline / --mention / --resume-spectra 等 options")
-Codex plan/task tracker add-item(name="detect_spectra_context", description="Step 0.7: 偵測是否從 spectra-discuss 中斷進來（--resume-spectra flag / --source 含 spectra / spectra list 有 in-flight / .claude/.idd/state/bridge.json（legacy fallback: .claude/state/idd-bridge.json）— 詳見 rules/spectra-bridge.md")
-Codex plan/task tracker add-item(name="validate_type_requirements", description="依 type 檢查必填欄位（decision 要 quote、note 要 source、link 要 target、errata 要 target-comment）")
-Codex plan/task tracker add-item(name="resolve_mentions", description="Step 1.5: 若有 --mention 或 body 含 @xxx，強制走 rules/tagging-collaborators.md 協定（gh api 取 collaborators → fuzzy match → ask the user directly and wait for the answer fallback → 用 @login 不用 display name）")
-Codex plan/task tracker add-item(name="resolve_points_source", description="（reply 專屬，排在 build_comment_body 之前 — 順序是契約）--points-from 三層鏈解析：comment URL / `issue-body` → issue body Original text blockquote → fallback 要求使用者貼原文；verbatim，禁止 paraphrase（Reply drafting pipeline R1）")
-Codex plan/task tracker add-item(name="verify_before_claim", description="（reply 專屬，排在 build_comment_body 之前）每點宣稱已解決前 per-point 驗證證據：git log --grep 只是入口，找到的 commit / PR 須實際含處理『該點』的改動；無對應改動寫 open / pending（R2）")
-Codex plan/task tracker add-item(name="build_comment_body", description="按 type 對應 template 組 markdown（emoji header + blockquote + body + metadata marker），插入已驗證的 @login mentions。**reply 時本步即 pipeline R3（referent 錨定）**，consume 前兩步 resolve_points_source + verify_before_claim 的產物，故排在其後")
-Codex plan/task tracker add-item(name="calibrate_or_degrade", description="（reply 專屬，排在 build_comment_body/R3 之後）check-plugin-presence perspective-writer 命中 → calibration（不得改動錨定事實）；缺席 → 印安裝指令照 post（R4/R5 graceful degrade）")
-Codex plan/task tracker add-item(name="verify_mentions", description="post 前 grep body 的 @\\w+ 全部 cross-check 已驗證的 collaborator set；未驗證 token 直接 abort")
-Codex plan/task tracker add-item(name="post_comment", description="經 gh-egress.sh comment 派送（#226；--scrub-attested 依 rules/privacy-scrubbing.md 解析，mention 帶 --mention-attested），--body-file 避免 escape 問題；errata type 額外 auto-call idd-edit")
-Codex plan/task tracker add-item(name="report_result", description="輸出 ✓ Comment posted + URL；errata type 加報 idd-edit 結果")
-Codex plan/task tracker add-item(name="auto_update_body", description="跑 /idd-update #NNN 同步 issue body Current Status（強制，常被漏；同 idd-close Step 6 模式）")
-Codex plan/task tracker add-item(name="spectra_bridge_resume", description="Step 7: 若 SPECTRA_BRIDGE_ACTIVE，寫 .claude/.idd/state/bridge.json bookmark + 輸出 ↩ Resume spectra-discuss 區塊（rules/spectra-bridge.md）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="parse_args", description="Parse #NNN + --type + --body / --quote / --source / --target / --target-comment / --deadline / --mention / --resume-spectra 等 options")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_spectra_context", description="Step 0.7: 偵測是否從 spectra-discuss 中斷進來（--resume-spectra flag / --source 含 spectra / spectra list 有 in-flight / .claude/.idd/state/bridge.json（legacy fallback: .claude/state/idd-bridge.json）— 詳見 rules/spectra-bridge.md")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_type_requirements", description="依 type 檢查必填欄位（decision 要 quote、note 要 source、link 要 target、errata 要 target-comment）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_mentions", description="Step 1.5: 若有 --mention 或 body 含 @xxx，強制走 rules/tagging-collaborators.md 協定（gh api 取 collaborators → fuzzy match → ask the user directly and wait for the answer fallback → 用 @login 不用 display name）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_points_source", description="（reply 專屬，排在 build_comment_body 之前 — 順序是契約）--points-from 三層鏈解析：comment URL / `issue-body` → issue body Original text blockquote → fallback 要求使用者貼原文；verbatim，禁止 paraphrase（Reply drafting pipeline R1）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_before_claim", description="（reply 專屬，排在 build_comment_body 之前）每點宣稱已解決前 per-point 驗證證據：git log --grep 只是入口，找到的 commit / PR 須實際含處理『該點』的改動；無對應改動寫 open / pending（R2）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="build_comment_body", description="按 type 對應 template 組 markdown（emoji header + blockquote + body + metadata marker），插入已驗證的 @login mentions。**reply 時本步即 pipeline R3（referent 錨定）**，consume 前兩步 resolve_points_source + verify_before_claim 的產物，故排在其後")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="calibrate_or_degrade", description="（reply 專屬，排在 build_comment_body/R3 之後）check-plugin-presence perspective-writer 命中 → calibration（不得改動錨定事實）；缺席 → 印安裝指令照 post（R4/R5 graceful degrade）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_mentions", description="post 前 grep body 的 @\\w+ 全部 cross-check 已驗證的 collaborator set；未驗證 token 直接 abort")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="post_comment", description="經 gh-egress.sh comment 派送（#226；--scrub-attested 依 rules/privacy-scrubbing.md 解析，mention 帶 --mention-attested），--body-file 避免 escape 問題；errata type 額外 auto-call idd-edit")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_result", description="輸出 ✓ Comment posted + URL；errata type 加報 idd-edit 結果")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="auto_update_body", description="跑 /idd-update #NNN 同步 issue body Current Status（強制，常被漏；同 idd-close Step 6 模式）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="spectra_bridge_resume", description="Step 7: 若 SPECTRA_BRIDGE_ACTIVE，寫 .claude/.idd/state/bridge.json bookmark + 輸出 ↩ Resume spectra-discuss 區塊（rules/spectra-bridge.md）")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。**Codex plan/task tracker add-item 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 Codex plan/task tracker add-item 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。**在目前可用的 Codex plan/task tracker 中新增項目 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 在目前可用的 Codex plan/task tracker 中新增項目 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
 
 特別提醒：**`auto_update_body` 不可省略**——`idd-comment` 的 comment 本身（例如 decision / correction）會改變 issue 的當前狀態，body Current Status 區塊必須同步。歷史上 idd-close 2.18.0 同樣的「Report + Auto-update 合在一個 Step」設計造成大量漏跑，於 2.18.1 修正。
 
@@ -362,7 +362,7 @@ if ! "$PLUGIN_ROOT/scripts/check-plugin-presence.sh" perspective-writer perspect
 elif [ -z "$PW_VER" ] || [ "$(printf '%s\n%s\n' "$MIN_PW_CONTRACT" "$PW_VER" | sort -V | head -1)" != "$MIN_PW_CONTRACT" ]; then
   CALIBRATED=no; PW_REASON=too-old
 else
-  # 命中且版本足夠 → Skill(skill="perspective-writer:perspective-writer")
+  # 命中且版本足夠 → 透過 runtime 的 skill capability 執行 perspective-writer:perspective-writer
   #
   # 轉交只有 recipient（resolved --mention login 或人名）。
   # **不要拼任何規則路徑。** 規則位置由上游的 resolve 決定 —— 它會走完整的
@@ -453,7 +453,7 @@ rm /tmp/idd-comment-$$.md
 ### Step 6: Auto-Update Issue Body（強制，不可省略）
 
 ```
-Skill(skill="issue-driven-dev:idd-update", args="#NNN")
+透過目前 runtime 可用的 skill invocation 能力執行 `issue-driven-dev:idd-update`，參數為 `#NNN`。
 ```
 
 或等價手動執行 `/idd-update #NNN`。

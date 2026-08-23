@@ -105,7 +105,7 @@ Prepend `https://developers.openai.com` to paths:
 | Best practices | /codex/learn/best-practices/ |
 
 ```
-WebFetch("https://developers.openai.com/codex/cli/reference", "Extract documentation about...")
+Use the available web-fetch capability to retrieve `https://developers.openai.com/codex/cli/reference` and extract the relevant documentation.
 ```
 
 ### Step 3: Parse and respond

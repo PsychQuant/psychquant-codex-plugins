@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 from scripts.audit_codex_compat import audit_repository
 
 
@@ -23,6 +25,22 @@ CLAUDE_RUNTIME_TOKENS = (
     "EnterPlanMode",
     "ExitPlanMode",
 )
+HOST_CALL_PATTERNS = {
+    "Skill(": re.compile(r"\bSkill\("),
+    "Workflow(": re.compile(r"\bWorkflow\("),
+    "Agent(": re.compile(r"\bAgent\("),
+    "SendMessage": re.compile(r"\bSendMessage\b"),
+    "WebFetch(": re.compile(r"\bWebFetch\("),
+    "WebSearch(": re.compile(r"\bWebSearch\("),
+    "Bash(": re.compile(r"\bBash\("),
+    "Read(": re.compile(r"\bRead\("),
+    "Write(": re.compile(r"\bWrite\("),
+    "Edit(": re.compile(r"\bEdit\("),
+    "Glob(": re.compile(r"\bGlob\("),
+    "Grep(": re.compile(r"\bGrep\("),
+    "Task(": re.compile(r"\bTask\("),
+    "TodoWrite(": re.compile(r"\bTodoWrite\("),
+}
 EXPECTED_RUNTIME_METADATA = {
     "bestasr": ("0.16.0", "PsychQuant/bestASR", "bestasr-mcp"),
     "bestocr": ("0.10.0", "PsychQuant/bestOCR", "bestocr-mcp"),
@@ -135,6 +153,94 @@ class FinalArtifactContractTest(unittest.TestCase):
                     violations.append(f"{skill.relative_to(REPOSITORY_ROOT)}: {token}")
         self.assertEqual([], violations)
 
+    def test_manifest_loaded_skills_do_not_invoke_host_specific_pseudo_apis(self):
+        violations = []
+        for skill in manifest_loaded_skills(REPOSITORY_ROOT):
+            for line_number, line in enumerate(
+                skill.read_text(encoding="utf-8").splitlines(), 1
+            ):
+                for label, pattern in HOST_CALL_PATTERNS.items():
+                    if pattern.search(line):
+                        violations.append(
+                            f"{skill.relative_to(REPOSITORY_ROOT)}:{line_number}: {label}"
+                        )
+                if re.search(
+                    r"Codex plan/task tracker\s+(?:add-item|update-item)", line
+                ):
+                    violations.append(
+                        f"{skill.relative_to(REPOSITORY_ROOT)}:{line_number}: "
+                        "fixed tracker pseudo API"
+                    )
+                if re.search(
+                    r"Codex plan/task tracker[^\n]{0,60}"
+                    r"(?:新增項目|更新對應項目)\(",
+                    line,
+                ):
+                    violations.append(
+                        f"{skill.relative_to(REPOSITORY_ROOT)}:{line_number}: "
+                        "tracker prose resembles a callable API"
+                    )
+        self.assertEqual([], violations)
+
+    def test_claude_target_skill_templates_are_isolated_and_valid(self):
+        template_paths = (
+            REPOSITORY_ROOT
+            / "plugins/plugin-tools/skills/plugin-create/references/claude-skill-template.md",
+            REPOSITORY_ROOT
+            / "plugins/harness-devtools/skills/plugin-create/references/claude-skill-template.md",
+        )
+        for template_path in template_paths:
+            with self.subTest(template=template_path):
+                self.assertTrue(template_path.is_file(), template_path)
+                template = template_path.read_text(encoding="utf-8")
+                match = re.search(r"```yaml\n---\n(.*?)\n---\n```", template, re.DOTALL)
+                self.assertIsNotNone(match, template_path)
+                frontmatter = yaml.safe_load(match.group(1))
+                self.assertEqual("{skill-name}", frontmatter["name"])
+                self.assertTrue(frontmatter["description"].strip())
+                self.assertEqual(
+                    ["Read", "Write", "Edit", "Bash", "AskUserQuestion"],
+                    frontmatter["allowed-tools"],
+                )
+
+                canonical = template_path.parents[1] / "SKILL.md"
+                canonical_text = canonical.read_text(encoding="utf-8")
+                self.assertIn(
+                    "references/claude-skill-template.md", canonical_text, canonical
+                )
+                self.assertNotIn("allowed-tools:", canonical_text)
+                self.assertNotIn("AskUserQuestion", canonical_text)
+
+    def test_tool_finder_shell_templates_parse_with_bash(self):
+        for name in ("which", "which-better"):
+            skill = REPOSITORY_ROOT / f"plugins/tool-finder/skills/{name}/SKILL.md"
+            blocks = [
+                block
+                for block in re.findall(
+                    r"```bash\n(.*?)\n```", skill.read_text(encoding="utf-8"), re.DOTALL
+                )
+                if "USER_REQUEST=" in block
+            ]
+            self.assertEqual(1, len(blocks), skill)
+            result = subprocess.run(
+                ["bash", "-n"],
+                input=blocks[0],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(0, result.returncode, f"{skill}: {result.stderr}")
+
+    def test_skill_best_practices_describes_tracker_as_runtime_capability(self):
+        skill = (
+            REPOSITORY_ROOT
+            / "plugins/skill-best-practices/skills/skill-best-practices/SKILL.md"
+        )
+        text = skill.read_text(encoding="utf-8")
+        self.assertNotIn("Claude Code's `Codex plan/task tracker", text)
+        self.assertNotIn("Codex plan/task tracker add-item", text)
+        self.assertIn("目前 runtime 可用的 plan/task tracker", text)
+
     def test_source_command_and_agent_snapshots_are_not_auto_discovered(self):
         discovered_commands = sorted(REPOSITORY_ROOT.glob("plugins/*/commands/*.md"))
         discovered_agents = sorted(REPOSITORY_ROOT.glob("plugins/*/agents/*.md"))
@@ -239,6 +345,16 @@ class FinalArtifactContractTest(unittest.TestCase):
                 violations.append(path.relative_to(REPOSITORY_ROOT).as_posix())
         self.assertEqual([], violations)
 
+    def test_packaged_pdfs_contain_no_raw_home_paths(self):
+        pdfs = sorted((REPOSITORY_ROOT / "plugins").rglob("*.pdf"))
+        self.assertGreater(len(pdfs), 0)
+        violations = [
+            path.relative_to(REPOSITORY_ROOT).as_posix()
+            for path in pdfs
+            if b"/Users/" in path.read_bytes()
+        ]
+        self.assertEqual([], violations)
+
     def test_hook_bearing_plugins_disclose_manual_codex_replacement(self):
         components = load_json(REPOSITORY_ROOT / "sources/components.json")
         hook_entries = [entry for entry in components["plugins"] if entry["hooks"]]
@@ -297,6 +413,73 @@ class ProductionAuditContractTest(unittest.TestCase):
 
     def tearDown(self):
         self.temporary.cleanup()
+
+    def assert_api_and_cli_reject(self, expected_fragments: tuple[str, ...]) -> None:
+        errors = audit_repository(self.root)
+        for fragment in expected_fragments:
+            self.assertIn(fragment, errors)
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(REPOSITORY_ROOT / "scripts/audit_codex_compat.py"),
+                "--root",
+                str(self.root),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        for fragment in expected_fragments:
+            self.assertIn(fragment, result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_component_audit_rejects_malicious_top_level_schema(self):
+        components = load_json(self.root / "sources/components.json")
+        components["schemaVersion"] = 2
+        components["unexpected"] = True
+        write_json(self.root / "sources/components.json", components)
+        self.assert_api_and_cli_reject(
+            (
+                "sources/components.json fields must be exactly: plugins, schemaVersion",
+                "sources/components.json schemaVersion must equal 1",
+            )
+        )
+
+    def test_component_audit_rejects_empty_skill_body_and_description(self):
+        skill = self.root / "plugins/alpha/skills/empty/SKILL.md"
+        skill.parent.mkdir(parents=True, exist_ok=True)
+        skill.write_text(
+            '---\nname: empty\ndescription: ""\n---\n\n', encoding="utf-8"
+        )
+        components = load_json(self.root / "sources/components.json")
+        components["plugins"][0]["skills"] = ["empty"]
+        write_json(self.root / "sources/components.json", components)
+        self.assert_api_and_cli_reject(
+            (
+                "alpha skill description must be non-empty: empty",
+                "alpha skill body must be non-empty: empty",
+            )
+        )
+
+    def test_component_audit_rejects_empty_map_key_and_target(self):
+        skill = self.root / "plugins/alpha/skills/run/SKILL.md"
+        skill.parent.mkdir(parents=True, exist_ok=True)
+        skill.write_text(
+            "---\nname: run\ndescription: Run safely.\n---\n\n# Run\n",
+            encoding="utf-8",
+        )
+        components = load_json(self.root / "sources/components.json")
+        components["plugins"][0]["commands"] = {"": ""}
+        write_json(self.root / "sources/components.json", components)
+        self.assert_api_and_cli_reject(
+            (
+                "alpha field commands keys must be non-empty strings",
+                "alpha field commands values must be non-empty strings",
+            )
+        )
 
     def test_component_audit_rejects_malicious_types_duplicates_and_ghosts(self):
         write_json(

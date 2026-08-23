@@ -121,7 +121,7 @@ Prepend `https://geminicli.com` to paths:
 | Headless mode | /docs/cli/headless |
 
 ```
-WebFetch("https://geminicli.com/docs/cli/cli-reference", "Extract documentation about...")
+Use the available web-fetch capability to retrieve `https://geminicli.com/docs/cli/cli-reference` and extract the relevant documentation.
 ```
 
 ### Step 3: Parse and respond

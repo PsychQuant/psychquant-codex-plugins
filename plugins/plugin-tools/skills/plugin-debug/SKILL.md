@@ -11,18 +11,18 @@ description: "深度除錯單一 plugin 的問題（hook 行為異常、PostTool
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 stage-level todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list：
 
 ```
-Codex plan/task tracker add-item(name="identify_plugin", description="Phase 1: 確定要 debug 的 plugin + 找所有相關路徑（source / installed / cache）")
-Codex plan/task tracker add-item(name="check_version_consistency", description="Phase 2: 比對 source vs cache / diff 源碼差異 / 找舊版殘留")
-Codex plan/task tracker add-item(name="analyze_hooks", description="Phase 3: 列出所有 hook events + 分析副作用（特別是 chflags/xattr）")
-Codex plan/task tracker add-item(name="trace_runtime_behavior", description="Phase 4: 重現問題 + trace script 執行 + 檢查 exit code")
-Codex plan/task tracker add-item(name="identify_root_cause", description="Phase 5: 歸納根因（版本錯亂 / hook 誤觸 / 權限 / 格式）")
-Codex plan/task tracker add-item(name="propose_fix", description="Phase 6: 列出修復步驟，建議用 plugin-update 或手動處理")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="identify_plugin", description="Phase 1: 確定要 debug 的 plugin + 找所有相關路徑（source / installed / cache）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_version_consistency", description="Phase 2: 比對 source vs cache / diff 源碼差異 / 找舊版殘留")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="analyze_hooks", description="Phase 3: 列出所有 hook events + 分析副作用（特別是 chflags/xattr）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="trace_runtime_behavior", description="Phase 4: 重現問題 + trace script 執行 + 檢查 exit code")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="identify_root_cause", description="Phase 5: 歸納根因（版本錯亂 / hook 誤觸 / 權限 / 格式）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="propose_fix", description="Phase 6: 列出修復步驟，建議用 plugin-update 或手動處理")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：debug 是探索性流程，很容易跳步驟「直接看 hook」忽略版本問題。Task list 強迫走完每個 phase，避免誤判根因。
 

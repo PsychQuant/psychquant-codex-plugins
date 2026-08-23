@@ -21,19 +21,19 @@ Plugin 解決以上所有問題：wrapper script 從 Keychain 讀密鑰、hook �
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="gather_info", description="Phase 0: 識別 MCP server + 確認 plugin 參數 + 多 MCP 合併（若需）")
-Codex plan/task tracker add-item(name="create_plugin_structure", description="Phase 1: 建目錄 + plugin.json + .mcp.json")
-Codex plan/task tracker add-item(name="migrate_keychain_secrets", description="Phase 2: 儲存密鑰到 Keychain + 驗證 + 提醒使用者")
-Codex plan/task tracker add-item(name="create_wrapper_script", description="Phase 3: 寫 bin/*-wrapper.sh（含 auto-download from release）")
-Codex plan/task tracker add-item(name="create_session_hook", description="Phase 4: 寫 hooks/session-start.sh")
-Codex plan/task tracker add-item(name="generate_commands", description="Phase 5: 建 commands/ 骨架")
-Codex plan/task tracker add-item(name="sync_marketplace", description="更新 marketplace.json + 安裝")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="gather_info", description="Phase 0: 識別 MCP server + 確認 plugin 參數 + 多 MCP 合併（若需）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_plugin_structure", description="Phase 1: 建目錄 + plugin.json + .mcp.json")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="migrate_keychain_secrets", description="Phase 2: 儲存密鑰到 Keychain + 驗證 + 提醒使用者")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_wrapper_script", description="Phase 3: 寫 bin/*-wrapper.sh（含 auto-download from release）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_session_hook", description="Phase 4: 寫 hooks/session-start.sh")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="generate_commands", description="Phase 5: 建 commands/ 骨架")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sync_marketplace", description="更新 marketplace.json + 安裝")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

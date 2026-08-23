@@ -154,7 +154,7 @@ Base URL: `https://ai.google.dev`
 Prepend `https://ai.google.dev` to the path:
 
 ```
-WebFetch("https://ai.google.dev/gemini-api/docs/function-calling", "Extract the documentation content about...")
+Use the available web-fetch capability to retrieve `https://ai.google.dev/gemini-api/docs/function-calling` and extract the relevant documentation.
 ```
 
 ### Step 3: Parse and respond

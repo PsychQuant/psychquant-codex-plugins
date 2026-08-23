@@ -1,6 +1,6 @@
 ---
 name: bench-contribute
-description: "協助使用者把本機 benchmark 量測與校對好的 corpus 上傳到社群 benchmark（bestASR-bench + HF bestasr-corpus）。當使用者提到「上傳量測」「貢獻 corpus」「bench 提交」、或 transcript/srt-proofread 完成後的 Codex plan/task tracker add-item 提醒觸發時使用。永遠先問、絕不自動上傳。 Use when the user asks for bench-contribute or needs this workflow's documented capabilities."
+description: "協助使用者把本機 benchmark 量測與校對好的 corpus 上傳到社群 benchmark（bestASR-bench + HF bestasr-corpus）。當使用者提到「上傳量測」「貢獻 corpus」「bench 提交」、或 transcript/srt-proofread 完成後的 在目前可用的 Codex plan/task tracker 中新增項目 提醒觸發時使用。永遠先問、絕不自動上傳。 Use when the user asks for bench-contribute or needs this workflow's documented capabilities."
 ---
 
 # bench-contribute — 社群 benchmark 上傳助手
@@ -12,7 +12,7 @@ description: "協助使用者把本機 benchmark 量測與校對好的 corpus �
 
 ## 鐵律（違反任一 = skill 無效）
 
-1. **Opt-in，永不自動上傳**。上傳是對外、難回收的動作。每一類貢獻物都先用 `ask the user directly and wait for the answer` 問過才動；使用者說不，就記錄「已提供、已婉拒」並停止。Codex plan/task tracker add-item 提醒只是**提醒你去問**，不是自動上傳的授權。
+1. **Opt-in，永不自動上傳**。上傳是對外、難回收的動作。每一類貢獻物都先用 `ask the user directly and wait for the answer` 問過才動；使用者說不，就記錄「已提供、已婉拒」並停止。在目前可用的 Codex plan/task tracker 中新增項目 提醒只是**提醒你去問**，不是自動上傳的授權。
 2. **corpus 授權閘（硬擋）**：上傳 corpus 前必須同時成立——
    - license ∈ `{CC0, CC-BY, CC-BY-SA, public-domain, own-consented}`
    - 使用者明確確認：「我有權公開此音訊，可識別的發言者已同意」
@@ -44,6 +44,6 @@ description: "協助使用者把本機 benchmark 量測與校對好的 corpus �
 
 PR URL（或婉拒記錄）、驗證輸出、上傳了什麼／刻意沒上傳什麼。
 
-## Codex plan/task tracker add-item 提醒鉤（被 transcript / srt-proofread 觸發）
+## 在目前可用的 Codex plan/task tracker 中新增項目 提醒鉤（被 transcript / srt-proofread 觸發）
 
-`transcript`（產出新量測時）與 `srt-proofread`（產出校正對時）結尾會 `Codex plan/task tracker add-item` 一個「Offer bench contribution for <audio>」task。看到該 task 時：在當下工作收尾後**回來問使用者**（步驟 2），問完（無論答案）把 task 標 completed。不要因為 session 忙就靜默略過——那正是這個 task 存在的原因。
+`transcript`（產出新量測時）與 `srt-proofread`（產出校正對時）結尾會 `在目前可用的 Codex plan/task tracker 中新增項目` 一個「Offer bench contribution for <audio>」task。看到該 task 時：在當下工作收尾後**回來問使用者**（步驟 2），問完（無論答案）把 task 標 completed。不要因為 session 忙就靜默略過——那正是這個 task 存在的原因。

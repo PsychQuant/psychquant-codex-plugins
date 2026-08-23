@@ -47,9 +47,9 @@ description: "管理 IDD 的 target-repo config（`.claude/issue-driven-dev.loca
 #### Steps
 
 ```
-Codex plan/task tracker add-item(name="show_walk_config", description="從 cwd 往上 walk 找 IDD config（新路徑 .claude/.idd/local.json 優先,legacy 次之,#195）")
-Codex plan/task tracker add-item(name="show_resolve_target", description="若有 candidates/groups，跑 path-class predicate 解析 tentative target")
-Codex plan/task tracker add-item(name="show_print", description="輸出 config path / github_repo / tracking_upstream / candidates / groups / resolved")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="show_walk_config", description="從 cwd 往上 walk 找 IDD config（新路徑 .claude/.idd/local.json 優先,legacy 次之,#195）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="show_resolve_target", description="若有 candidates/groups，跑 path-class predicate 解析 tentative target")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="show_print", description="輸出 config path / github_repo / tracking_upstream / candidates / groups / resolved")
 ```
 
 #### Output 範例
@@ -90,12 +90,12 @@ Run `/idd-config init` to create one.
 #### Steps
 
 ```
-Codex plan/task tracker add-item(name="init_check_existing", description="若 .claude/.idd/local.json（或 legacy .claude/issue-driven-dev.local.json）已存在 → ask the user directly and wait for the answer 確認覆蓋")
-Codex plan/task tracker add-item(name="init_detect_origin", description="git remote get-url origin → 取 owner/repo")
-Codex plan/task tracker add-item(name="init_check_fork", description="gh repo view --json isFork,parent,viewerPermission → fork + third-party 偵測(#192)")
-Codex plan/task tracker add-item(name="init_ask_target", description="ask the user directly and wait for the answer: fork → Upstream/Own fork/Both;third-party → Upstream/tracking repo/local-only(順序 E2 fork → E-TP → E1)")
-Codex plan/task tracker add-item(name="init_write_config", description="寫新路徑 .claude/.idd/local.json（#195；mkdir -p .claude/.idd 先）")
-Codex plan/task tracker add-item(name="init_show_result", description="show 一次驗收")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="init_check_existing", description="若 .claude/.idd/local.json（或 legacy .claude/issue-driven-dev.local.json）已存在 → ask the user directly and wait for the answer 確認覆蓋")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="init_detect_origin", description="git remote get-url origin → 取 owner/repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="init_check_fork", description="gh repo view --json isFork,parent,viewerPermission → fork + third-party 偵測(#192)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="init_ask_target", description="ask the user directly and wait for the answer: fork → Upstream/Own fork/Both;third-party → Upstream/tracking repo/local-only(順序 E2 fork → E-TP → E1)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="init_write_config", description="寫新路徑 .claude/.idd/local.json（#195；mkdir -p .claude/.idd 先）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="init_show_result", description="show 一次驗收")
 ```
 
 #### Algorithm（與 idd-issue Step 0.5.E 等價）
@@ -243,12 +243,12 @@ Local-only（`TARGET=""`）：不寫 `github_repo`，提示 GitHub-backed idd-* 
 #### Steps
 
 ```
-Codex plan/task tracker add-item(name="validate_load", description="讀 IDD config（.claude/.idd/local.json 優先,legacy 次之,#195），JSON parse")
-Codex plan/task tracker add-item(name="validate_schema", description="檢查 required fields + 各 candidates/groups 結構")
-Codex plan/task tracker add-item(name="validate_collaborators", description="若有 collaborators[]：github_login 必填+格式、display_name 必填、role enum、aliases 全域唯一；email 出現→PII warning（#86）")
-Codex plan/task tracker add-item(name="validate_repo_exists", description="對 github_repo / candidates[].github_repo / groups[].repos[].github_repo 跑 gh repo view 驗證實際存在")
-Codex plan/task tracker add-item(name="validate_predicate_form", description="when 區塊 path_contains / title_matches 等 key 是 known set")
-Codex plan/task tracker add-item(name="validate_report", description="輸出 PASS / list of issues")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_load", description="讀 IDD config（.claude/.idd/local.json 優先,legacy 次之,#195），JSON parse")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_schema", description="檢查 required fields + 各 candidates/groups 結構")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_collaborators", description="若有 collaborators[]：github_login 必填+格式、display_name 必填、role enum、aliases 全域唯一；email 出現→PII warning（#86）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_repo_exists", description="對 github_repo / candidates[].github_repo / groups[].repos[].github_repo 跑 gh repo view 驗證實際存在")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_predicate_form", description="when 區塊 path_contains / title_matches 等 key 是 known set")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_report", description="輸出 PASS / list of issues")
 ```
 
 #### Schema check rules
@@ -286,10 +286,10 @@ dry-run target resolution at current cwd — 顯示「如果現在跑 `/idd-issu
 #### Steps
 
 ```
-Codex plan/task tracker add-item(name="which_load_config", description="load config")
-Codex plan/task tracker add-item(name="which_phase05", description="跑 path-class predicates → tentative_default")
-Codex plan/task tracker add-item(name="which_phase25", description="若有 --title/--labels → 跑 content predicates → final match")
-Codex plan/task tracker add-item(name="which_print", description="顯示 step-by-step resolution trace")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="which_load_config", description="load config")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="which_phase05", description="跑 path-class predicates → tentative_default")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="which_phase25", description="若有 --title/--labels → 跑 content predicates → final match")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="which_print", description="顯示 step-by-step resolution trace")
 ```
 
 #### Output

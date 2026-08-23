@@ -10,7 +10,7 @@ description: "把一個新站台收進下載配方語料庫，或在既有記錄
 
 ## 任務追蹤（必做）
 
-`Codex plan/task tracker add-item` 建：探測授權層 → 定 validity 斷言 → 寫 record.yaml → 寫 SKILL.md →
+`在目前可用的 Codex plan/task tracker 中新增項目` 建：探測授權層 → 定 validity 斷言 → 寫 record.yaml → 寫 SKILL.md →
 跑 validate → 開 PR。探測階段常常要試好幾輪，沒有任務狀態會忘記自己試到哪一階。
 
 ## Step 1 — 先確認收錄資格

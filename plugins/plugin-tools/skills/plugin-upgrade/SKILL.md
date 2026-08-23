@@ -21,25 +21,25 @@ description: "分析現有 plugin 的結構和能力，找出缺少的組件、�
 
 ### Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="parse_arguments", description="Step 0: 解析 plugin-name 和 --source（若有）")
-Codex plan/task tracker add-item(name="locate_plugin", description="Step 1: 找到 marketplace 下的 plugin 目錄")
-Codex plan/task tracker add-item(name="scan_structure", description="Step 2: 掃描 skills/agents/rules/hooks/commands/CLAUDE.md")
-Codex plan/task tracker add-item(name="check_hook_format", description="Step 3: 驗證 hooks 格式（plugin.json 不該含 hooks）")
-Codex plan/task tracker add-item(name="scan_related_projects", description="Step 4: 掃 --source 的 .claude/ 目錄找可匯入資源")
-Codex plan/task tracker add-item(name="present_report", description="Step 5: 顯示 upgrade report，列出問題和可匯入清單")
-Codex plan/task tracker add-item(name="execute_fixes", description="Step 6: 使用者選擇修復範圍（全部/🔴/逐一/只看報告）")
-Codex plan/task tracker add-item(name="fix_hook_format", description="Step 7: 轉換 plugin.json hooks → hooks/hooks.json（若需要）")
-Codex plan/task tracker add-item(name="import_rules", description="Step 8: 從 source 匯入 rules")
-Codex plan/task tracker add-item(name="import_skills", description="Step 9: 從 source 匯入相關 skills（使用者選）")
-Codex plan/task tracker add-item(name="update_claude_md", description="Step 10: 重新生成 CLAUDE.md 反映所有組件")
-Codex plan/task tracker add-item(name="version_bump", description="Step 11: 根據變更幅度 bump 版本")
-Codex plan/task tracker add-item(name="deploy", description="Step 12: 呼叫 plugin-update（git commit/push + marketplace update）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="parse_arguments", description="Step 0: 解析 plugin-name 和 --source（若有）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="locate_plugin", description="Step 1: 找到 marketplace 下的 plugin 目錄")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="scan_structure", description="Step 2: 掃描 skills/agents/rules/hooks/commands/CLAUDE.md")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_hook_format", description="Step 3: 驗證 hooks 格式（plugin.json 不該含 hooks）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="scan_related_projects", description="Step 4: 掃 --source 的 .claude/ 目錄找可匯入資源")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="present_report", description="Step 5: 顯示 upgrade report，列出問題和可匯入清單")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="execute_fixes", description="Step 6: 使用者選擇修復範圍（全部/🔴/逐一/只看報告）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="fix_hook_format", description="Step 7: 轉換 plugin.json hooks → hooks/hooks.json（若需要）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="import_rules", description="Step 8: 從 source 匯入 rules")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="import_skills", description="Step 9: 從 source 匯入相關 skills（使用者選）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="update_claude_md", description="Step 10: 重新生成 CLAUDE.md 反映所有組件")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="version_bump", description="Step 11: 根據變更幅度 bump 版本")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="deploy", description="Step 12: 呼叫 plugin-update（git commit/push + marketplace update）")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ### Step 0.5: Parse Arguments
 

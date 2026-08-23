@@ -206,28 +206,28 @@ else:
 
 ### Step 0.5: Bootstrap Stage Task List（強制)
 
-Gate check 通過後,用 `Codex plan/task tracker add-item` 為 close stage 建 todo list:
+Gate check 通過後,用 `在目前可用的 Codex plan/task tracker 中新增項目` 為 close stage 建 todo list:
 
 ```
-Codex plan/task tracker add-item(name="check_prerequisites", description="gh issue view 確認 OPEN + git log --grep=#NNN 確認有 commit 引用")
-Codex plan/task tracker add-item(name="check_attachments", description="確認 closing comment 即將引用的 attachment 在 .claude/.idd/attachments/issue-NNN/ 仍存在(防止使用者搬檔造成失效引用);manifest 對照 issue 當下 attachment list,新增的不重新 fetch(那是 idd-diagnose 工作)。依 rules/process-attachments.md。")
-Codex plan/task tracker add-item(name="check_open_prs", description="Step 1.5: gh pr list 找引用 #NNN 的 open PR；若有 unmerged PR → refuse close")
-Codex plan/task tracker add-item(name="merge_completeness_gate", description="Step 1.55 (v2.84.0+, #184): resolve issue branch via merged-PR headRefOid (SHA — survives GitHub branch-delete-on-merge) → local idd/<N>-* → VISIBLE skip note; bash scripts/check-merge-completeness.sh --branch <sha> --baseline origin/<default> (line-presence content-verify); rc=3 orphans → ask the user directly and wait for the answer 3-option (close anyway / abort+land / mis-detection), warn-only; rc=4/no-branch print a note (never silent). Never hard-blocks.")
-Codex plan/task tracker add-item(name="semantic_gate_check", description="Step 1.6: 對每個 - [x] bullet 做 keyword extraction → 驗證對應 artifact 真存在/有 commit。Warn-only。")
-Codex plan/task tracker add-item(name="draft_closing_comment", description="起草 closing summary：code issue（bug/feature/refactor/docs）用 Problem / Root Cause / Solution / Verification / Changes 五段式；`type=meeting` 用 decision→action mapping（每個決策 → follow-up action + owner），不用五段式、不跑 ### Verification、不要求 /idd-verify TDD pass（見上方「Meeting close」段 + Step 2 meeting 變體）")
-Codex plan/task tracker add-item(name="review_with_user", description="顯示 closing comment 給使用者確認(若已明確 /idd-close 可省略此步)")
-Codex plan/task tracker add-item(name="closing_followup_keyword_scan", description="Step 3.5: scan drafted closing summary for trigger phrases (follow-up / deferred / future / 之後 / 順便 etc); orphan mentions without #NNN cross-link → ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH closing summary inline + add `### Closing Follow-ups Filed` audit trail (advisory, non-blocking, per IC_R011 #527)")
-Codex plan/task tracker add-item(name="residue_acknowledgement", description="Step 3.6 (v2.66.0+, #105): read latest ## Diagnosis ### Residue section; if non-empty (not `(none)`), ask the user directly and wait for the answer 3-option (still residue / file follow-up / skip); silent skip when residue is `(none)` or section missing. Audit trail PATCH to closing summary. Non-blocking, IC_R011 rollback respected. Closes the F3 write-only loop from #103.")
-Codex plan/task tracker add-item(name="publish_and_close", description="經 gh-egress.sh comment 派送 closing summary（#226，--scrub-attested）+ gh issue close")
-Codex plan/task tracker add-item(name="auto_update_body", description="跑 /idd-update #NNN 把 issue body 的 Current Status phase 改 closed（Step 6，常被漏）")
-Codex plan/task tracker add-item(name="doc_sync_sweep", description="Step 6.3 (v2.92+, #220): git ls-files case-insensitive 枚舉 README*/CLAUDE.md（含 localized 變體）→ per-file staleness 語意判定（以本 issue diff+summary 為據）→ 更新 commit 或 surface 到 closing summary「### Doc-sync 檢查」段；結果必留痕（N files checked 一行）")
-Codex plan/task tracker add-item(name="distribution_sync_chain_detection", description="Step 6.5 (v2.56.0+, #45): infer_distribution_type detection per references/distribution-detection.md; if hit → ask the user directly and wait for the answer 3-option (chain to plugin-update/mcp-deploy/cli-deploy / skip — manual later / not applicable); patch closing comment with ### Distribution Sync section. Silent skip for non-distribution repos. IDD_DISTRIBUTION_SYNC_PROMPT=false env var bypasses prompt entirely (still 1-line audit).")
-Codex plan/task tracker add-item(name="worktree_gc", description="Step 6.7 (v2.75.0+, #167): best-effort worktree GC — bash $PLUGIN_ROOT/scripts/idd-worktree.sh cleanup <N>; absent helper or dirty-refuse (exit 5) → one-line warning + close still completes; never blocks close")
-Codex plan/task tracker add-item(name="release_tree_lock", description="Step 6.8 (v2.85.0+, #183): best-effort release of the shared working-tree lock from idd-implement Step 0.4 — bash $PLUGIN_ROOT/scripts/idd-tree-lock.sh release --repo <cwd> --id <session>; holder-scoped + idempotent (no lock / not-holder / absent helper → silent no-op); stale lock otherwise auto-reclaimed by next acquire via PID liveness. Never blocks close")
-Codex plan/task tracker add-item(name="report_result", description="輸出關閉後的 issue URL 與 commits chain")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_prerequisites", description="gh issue view 確認 OPEN + git log --grep=#NNN 確認有 commit 引用")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_attachments", description="確認 closing comment 即將引用的 attachment 在 .claude/.idd/attachments/issue-NNN/ 仍存在(防止使用者搬檔造成失效引用);manifest 對照 issue 當下 attachment list,新增的不重新 fetch(那是 idd-diagnose 工作)。依 rules/process-attachments.md。")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_open_prs", description="Step 1.5: gh pr list 找引用 #NNN 的 open PR；若有 unmerged PR → refuse close")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="merge_completeness_gate", description="Step 1.55 (v2.84.0+, #184): resolve issue branch via merged-PR headRefOid (SHA — survives GitHub branch-delete-on-merge) → local idd/<N>-* → VISIBLE skip note; bash scripts/check-merge-completeness.sh --branch <sha> --baseline origin/<default> (line-presence content-verify); rc=3 orphans → ask the user directly and wait for the answer 3-option (close anyway / abort+land / mis-detection), warn-only; rc=4/no-branch print a note (never silent). Never hard-blocks.")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="semantic_gate_check", description="Step 1.6: 對每個 - [x] bullet 做 keyword extraction → 驗證對應 artifact 真存在/有 commit。Warn-only。")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="draft_closing_comment", description="起草 closing summary：code issue（bug/feature/refactor/docs）用 Problem / Root Cause / Solution / Verification / Changes 五段式；`type=meeting` 用 decision→action mapping（每個決策 → follow-up action + owner），不用五段式、不跑 ### Verification、不要求 /idd-verify TDD pass（見上方「Meeting close」段 + Step 2 meeting 變體）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="review_with_user", description="顯示 closing comment 給使用者確認(若已明確 /idd-close 可省略此步)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="closing_followup_keyword_scan", description="Step 3.5: scan drafted closing summary for trigger phrases (follow-up / deferred / future / 之後 / 順便 etc); orphan mentions without #NNN cross-link → ask the user directly and wait for the answer 3-option per canonical references/ic-r011-checkpoint.md; PATCH closing summary inline + add `### Closing Follow-ups Filed` audit trail (advisory, non-blocking, per IC_R011 #527)")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="residue_acknowledgement", description="Step 3.6 (v2.66.0+, #105): read latest ## Diagnosis ### Residue section; if non-empty (not `(none)`), ask the user directly and wait for the answer 3-option (still residue / file follow-up / skip); silent skip when residue is `(none)` or section missing. Audit trail PATCH to closing summary. Non-blocking, IC_R011 rollback respected. Closes the F3 write-only loop from #103.")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_and_close", description="經 gh-egress.sh comment 派送 closing summary（#226，--scrub-attested）+ gh issue close")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="auto_update_body", description="跑 /idd-update #NNN 把 issue body 的 Current Status phase 改 closed（Step 6，常被漏）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="doc_sync_sweep", description="Step 6.3 (v2.92+, #220): git ls-files case-insensitive 枚舉 README*/CLAUDE.md（含 localized 變體）→ per-file staleness 語意判定（以本 issue diff+summary 為據）→ 更新 commit 或 surface 到 closing summary「### Doc-sync 檢查」段；結果必留痕（N files checked 一行）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="distribution_sync_chain_detection", description="Step 6.5 (v2.56.0+, #45): infer_distribution_type detection per references/distribution-detection.md; if hit → ask the user directly and wait for the answer 3-option (chain to plugin-update/mcp-deploy/cli-deploy / skip — manual later / not applicable); patch closing comment with ### Distribution Sync section. Silent skip for non-distribution repos. IDD_DISTRIBUTION_SYNC_PROMPT=false env var bypasses prompt entirely (still 1-line audit).")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="worktree_gc", description="Step 6.7 (v2.75.0+, #167): best-effort worktree GC — bash $PLUGIN_ROOT/scripts/idd-worktree.sh cleanup <N>; absent helper or dirty-refuse (exit 5) → one-line warning + close still completes; never blocks close")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="release_tree_lock", description="Step 6.8 (v2.85.0+, #183): best-effort release of the shared working-tree lock from idd-implement Step 0.4 — bash $PLUGIN_ROOT/scripts/idd-tree-lock.sh release --repo <cwd> --id <session>; holder-scoped + idempotent (no lock / not-holder / absent helper → silent no-op); stale lock otherwise auto-reclaimed by next acquire via PID liveness. Never blocks close")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_result", description="輸出關閉後的 issue URL 與 commits chain")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。**Codex plan/task tracker add-item 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 Codex plan/task tracker add-item 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。**在目前可用的 Codex plan/task tracker 中新增項目 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 在目前可用的 Codex plan/task tracker 中新增項目 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
 
 **v2.32.0+ tagging 規則**：若 Closing Summary comment 要 @-tag 相關 stakeholder（例如要通知 reporter），**必須**遵循 [`rules/tagging-collaborators.md`](../../rules/tagging-collaborators.md) 5 步協定（gh api → fuzzy match → ask the user directly and wait for the answer fallback → @login 不用 display name → post 前 verify）。違反 = 通知錯人，不可逆。
 
@@ -671,7 +671,7 @@ Full integration contract: [`references/agent-routing.md`](../../references/agen
 Close 成功後**立即**執行，更新 issue body 的 `Current Status` 區塊（phase → `closed`）：
 
 ```
-Skill(skill="issue-driven-dev:idd-update", args="#NNN")
+透過目前 runtime 可用的 skill invocation 能力執行 `issue-driven-dev:idd-update`，參數為 `#NNN`。
 ```
 
 或等價的手動等效動作：用 `gh api PATCH /repos/:owner/:repo/issues/:number` 更新 body 裡的 Current Status 區塊。
@@ -976,7 +976,7 @@ Regardless of user's choice, PATCH the closing comment (captured in Step 4 as `$
 # because options have distinct first words: "chain", "skip", "not applicable").
 case "$USER_CHOICE" in
   "chain to "*)
-    # Invoke target skill(s) via Skill(...) tool at agent level (NOT inside this
+    # Invoke target skill(s) through the runtime's skill capability at agent level (NOT inside this
     # bash block — the Skill tool is a Claude Code agent-level tool). Per D3
     # mixed-type ordering: for plugin+mcp/plugin+cli, invoke binary-deploy
     # first, then plugin-update. Capture outcome summary from each invocation.
@@ -1081,7 +1081,7 @@ fi
 
 ### Step 7: 批次 close 特殊規則
 
-若這次 `/idd-close` 是批次的其中一輪（例如 archive 之後同時 close #1 #2 #3），Step 5 和 Step 6 要對**每個 issue 各跑一次**。不要把多個 issue 的回報合併。Codex plan/task tracker add-item 清單裡為每個 issue id 各建一份 `auto_update_body_N`。
+若這次 `/idd-close` 是批次的其中一輪（例如 archive 之後同時 close #1 #2 #3），Step 5 和 Step 6 要對**每個 issue 各跑一次**。不要把多個 issue 的回報合併。在目前可用的 Codex plan/task tracker 中新增項目 清單裡為每個 issue id 各建一份 `auto_update_body_N`。
 
 ## Closing Comment 的價值
 
@@ -1099,7 +1099,7 @@ fi
 - **Closing comment 要有 Root Cause**。「改了 X」不夠，要寫「因為 Y 所以改了 X」。
 - **列出所有相關 commit**。讓 issue 成為這次改動的完整入口。
 - **Step 6 Auto-Update 是工作流的真實終點**，不是可選 nice-to-have。跳過 Step 6 = 沒跑完 `/idd-close`。批次 close 時每個 issue 都要分別 auto-update。
-- **Codex plan/task tracker add-item 清單即步驟清單**。skill 裡任何寫出來的步驟都必須在 Step 0.5 的 Codex plan/task tracker add-item bootstrap 裡列出；遺漏就是 skill bug。
+- **在目前可用的 Codex plan/task tracker 中新增項目 清單即步驟清單**。skill 裡任何寫出來的步驟都必須在 Step 0.5 的 在目前可用的 Codex plan/task tracker 中新增項目 bootstrap 裡列出；遺漏就是 skill bug。
 
 ## 為什麼不給 `--force`？
 

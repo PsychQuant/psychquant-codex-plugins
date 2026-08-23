@@ -22,18 +22,18 @@ Proceed only when the current user explicitly asks to run this skill or perform 
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `Codex plan/task tracker add-item` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-Codex plan/task tracker add-item(name="detect_project", description="Phase 0: 確認 MCP 專案 + 推斷搜尋關鍵字")
-Codex plan/task tracker add-item(name="search_competitors", description="Phase 1: GitHub 搜尋 + 補充搜尋 + 讓使用者選")
-Codex plan/task tracker add-item(name="setup_references_folder", description="Phase 2: 建 references/ + .gitignore")
-Codex plan/task tracker add-item(name="clone_selected_repos", description="Phase 3: 逐一 clone + 驗證")
-Codex plan/task tracker add-item(name="competitor_analysis", description="Phase 4 (可選): 分析競品")
-Codex plan/task tracker add-item(name="report", description="Phase 5: 完成報告")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_project", description="Phase 0: 確認 MCP 專案 + 推斷搜尋關鍵字")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="search_competitors", description="Phase 1: GitHub 搜尋 + 補充搜尋 + 讓使用者選")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="setup_references_folder", description="Phase 2: 建 references/ + .gitignore")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="clone_selected_repos", description="Phase 3: 逐一 clone + 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="competitor_analysis", description="Phase 4 (可選): 分析競品")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report", description="Phase 5: 完成報告")
 ```
 
-完成每一步立即 `Codex plan/task tracker update-item → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

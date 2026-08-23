@@ -43,12 +43,12 @@ description: "為單一 plugin 從 plugin.json description 反向 bootstrap CHAN
 ### Step 0: Bootstrap Stage Task List
 
 ```
-Codex plan/task tracker add-item(name="resolve_mode", description="parse arg → init or normalize")
-Codex plan/task tracker add-item(name="resolve_plugin_path", description="realpath + 確認 .claude-plugin/plugin.json 存在")
-Codex plan/task tracker add-item(name="dry_run_first", description="先跑 --dry-run 給 user 看 preview（init mode 必要、normalize mode 推薦）")
-Codex plan/task tracker add-item(name="ask_confirm", description="ask the user directly and wait for the answer 確認要實際寫檔，或想先手動 review preview")
-Codex plan/task tracker add-item(name="execute", description="跑 init/normalize 不帶 --dry-run")
-Codex plan/task tracker add-item(name="route_next", description="提示 changelog-validate 驗證輸出 / 提示手動 review categorization")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_mode", description="parse arg → init or normalize")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="resolve_plugin_path", description="realpath + 確認 .claude-plugin/plugin.json 存在")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="dry_run_first", description="先跑 --dry-run 給 user 看 preview（init mode 必要、normalize mode 推薦）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="ask_confirm", description="ask the user directly and wait for the answer 確認要實際寫檔，或想先手動 review preview")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="execute", description="跑 init/normalize 不帶 --dry-run")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="route_next", description="提示 changelog-validate 驗證輸出 / 提示手動 review categorization")
 ```
 
 ### Step 1: Resolve mode + path
