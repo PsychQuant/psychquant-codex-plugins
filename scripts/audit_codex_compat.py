@@ -4,8 +4,6 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
-
 
 REQUIRED_SOURCE_FIELDS = {
     "name",
@@ -47,6 +45,284 @@ ORDINARY_WORD_TOKENS = {"educator", "errata", "peer-review", "proofread"}
 
 class DuplicateJsonKeyError(ValueError):
     pass
+
+
+class FrontmatterParseError(ValueError):
+    pass
+
+
+FRONTMATTER_FIELD = re.compile(r"([A-Za-z_][A-Za-z0-9_-]*):(?:[ ]*(.*))?\Z")
+YAML_BLOCK_HEADER = re.compile(r"[|>](?:[1-9][+-]?|[+-][1-9]?)?\Z")
+YAML_NUMBER = re.compile(
+    r"[-+]?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?\Z"
+)
+
+
+def parse_quoted_scalar(raw: str, label: str, line_number: int) -> str:
+    if raw.startswith('"'):
+        try:
+            value, end = json.JSONDecoder().raw_decode(raw)
+        except json.JSONDecodeError as error:
+            raise FrontmatterParseError(
+                f"{label}: line {line_number}: invalid double-quoted scalar: "
+                f"{error.msg}"
+            ) from None
+        remainder = raw[end:].strip()
+        if not isinstance(value, str) or (remainder and not remainder.startswith("#")):
+            raise FrontmatterParseError(
+                f"{label}: line {line_number}: invalid content after quoted scalar"
+            )
+        return value
+
+    value: list[str] = []
+    index = 1
+    while index < len(raw):
+        character = raw[index]
+        if character != "'":
+            value.append(character)
+            index += 1
+            continue
+        if index + 1 < len(raw) and raw[index + 1] == "'":
+            value.append("'")
+            index += 2
+            continue
+        remainder = raw[index + 1 :].strip()
+        if remainder and not remainder.startswith("#"):
+            raise FrontmatterParseError(
+                f"{label}: line {line_number}: invalid content after quoted scalar"
+            )
+        return "".join(value)
+    raise FrontmatterParseError(
+        f"{label}: line {line_number}: unterminated single-quoted scalar"
+    )
+
+
+def strip_plain_yaml_comment(raw: str) -> str:
+    match = re.search(r"[ ]+#", raw)
+    return raw[: match.start()].rstrip() if match else raw.strip()
+
+
+def parse_inline_yaml_scalar(raw: str, label: str, line_number: int) -> object:
+    raw = raw.strip()
+    if not raw:
+        return None
+    if raw[0] in {'"', "'"}:
+        return parse_quoted_scalar(raw, label, line_number)
+    raw = strip_plain_yaml_comment(raw)
+    lowered = raw.lower()
+    if lowered in {"", "~", "null"}:
+        return None
+    if lowered in {"true", "yes", "on"}:
+        return True
+    if lowered in {"false", "no", "off"}:
+        return False
+    if lowered in {".nan", ".inf", "+.inf", "-.inf"}:
+        return float("nan") if lowered == ".nan" else float("inf")
+    if YAML_NUMBER.fullmatch(raw):
+        if any(token in raw.lower() for token in (".", "e")):
+            return float(raw)
+        return int(raw)
+    return raw
+
+
+def split_flow_sequence(raw: str, label: str, line_number: int) -> list[str]:
+    if not raw.startswith("["):
+        raise FrontmatterParseError(
+            f"{label}: line {line_number}: flow sequence must start with ["
+        )
+    quote: str | None = None
+    escaped = False
+    depth = 0
+    closing_index: int | None = None
+    item_start = 1
+    items: list[str] = []
+    for index, character in enumerate(raw[1:], 1):
+        if quote == '"':
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == quote:
+                quote = None
+            continue
+        if quote == "'":
+            if character == quote:
+                if index + 1 < len(raw) and raw[index + 1] == quote:
+                    continue
+                quote = None
+            continue
+        if character in {'"', "'"}:
+            quote = character
+        elif character in "[{":
+            depth += 1
+        elif character in "]}":
+            if character == "]" and depth == 0:
+                items.append(raw[item_start:index].strip())
+                closing_index = index
+                break
+            depth -= 1
+            if depth < 0:
+                raise FrontmatterParseError(
+                    f"{label}: line {line_number}: unbalanced flow sequence"
+                )
+        elif character == "," and depth == 0:
+            items.append(raw[item_start:index].strip())
+            item_start = index + 1
+    if quote is not None or closing_index is None:
+        raise FrontmatterParseError(
+            f"{label}: line {line_number}: unterminated flow sequence"
+        )
+    remainder = raw[closing_index + 1 :].strip()
+    if remainder and not remainder.startswith("#"):
+        raise FrontmatterParseError(
+            f"{label}: line {line_number}: invalid content after flow sequence"
+        )
+    if len(items) == 1 and not items[0]:
+        return []
+    if any(not item for item in items):
+        raise FrontmatterParseError(
+            f"{label}: line {line_number}: empty flow sequence item"
+        )
+    return items
+
+
+def collect_indented_lines(
+    lines: list[str], start: int, label: str
+) -> tuple[list[str], int]:
+    collected: list[str] = []
+    index = start
+    while index < len(lines):
+        line = lines[index]
+        if "\t" in line[: len(line) - len(line.lstrip())]:
+            raise FrontmatterParseError(
+                f"{label}: line {index + 1}: tabs are not valid indentation"
+            )
+        if line.strip() and not line.startswith(" "):
+            break
+        collected.append(line)
+        index += 1
+    return collected, index
+
+
+def dedent_yaml_lines(lines: list[str], label: str, line_number: int) -> list[str]:
+    non_empty = [line for line in lines if line.strip()]
+    if not non_empty:
+        return [""] * len(lines)
+    indentation = min(len(line) - len(line.lstrip(" ")) for line in non_empty)
+    if indentation == 0:
+        raise FrontmatterParseError(
+            f"{label}: line {line_number}: expected an indented value"
+        )
+    return [line[indentation:] if line.strip() else "" for line in lines]
+
+
+def parse_block_scalar(
+    header: str, lines: list[str], label: str, line_number: int
+) -> str:
+    dedented = dedent_yaml_lines(lines, label, line_number)
+    if header.startswith("|"):
+        value = "\n".join(dedented)
+    else:
+        paragraphs: list[str] = []
+        current: list[str] = []
+        for line in dedented:
+            if line:
+                current.append(line)
+            elif current:
+                paragraphs.append(" ".join(current))
+                current = []
+        if current:
+            paragraphs.append(" ".join(current))
+        value = "\n\n".join(paragraphs)
+    if "-" in header:
+        return value.rstrip("\n")
+    if "+" in header:
+        return value + ("\n" if lines else "")
+    return value.rstrip("\n") + ("\n" if lines else "")
+
+
+def parse_indented_yaml_value(
+    lines: list[str], label: str, line_number: int
+) -> object:
+    dedented = dedent_yaml_lines(lines, label, line_number)
+    meaningful = [
+        line
+        for line in dedented
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    if not meaningful:
+        return None
+    if all(line.startswith("- ") for line in meaningful):
+        return [
+            parse_inline_yaml_scalar(line[2:].strip(), label, line_number + offset)
+            for offset, line in enumerate(meaningful, 1)
+        ]
+    return parse_frontmatter_mapping("\n".join(dedented), label)
+
+
+def parse_frontmatter_mapping(text: str, label: str) -> dict[str, object]:
+    lines = text.splitlines()
+    payload: dict[str, object] = {}
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        if not line.strip() or line.lstrip().startswith("#"):
+            index += 1
+            continue
+        if line.startswith(" ") or line.startswith("\t"):
+            raise FrontmatterParseError(
+                f"{label}: line {index + 1}: unexpected indentation"
+            )
+        match = FRONTMATTER_FIELD.fullmatch(line.rstrip())
+        if match is None:
+            raise FrontmatterParseError(
+                f"{label}: line {index + 1}: expected a top-level key/value pair"
+            )
+        key = match.group(1)
+        if key in payload:
+            raise FrontmatterParseError(
+                f"{label}: line {index + 1}: duplicate field {key}"
+            )
+        raw_value = (match.group(2) or "").strip()
+        if YAML_BLOCK_HEADER.fullmatch(raw_value):
+            children, next_index = collect_indented_lines(lines, index + 1, label)
+            payload[key] = parse_block_scalar(
+                raw_value, children, label, index + 1
+            )
+            index = next_index
+        elif not raw_value:
+            children, next_index = collect_indented_lines(lines, index + 1, label)
+            payload[key] = parse_indented_yaml_value(
+                children, label, index + 1
+            )
+            index = next_index
+        elif raw_value.startswith("["):
+            payload[key] = [
+                parse_inline_yaml_scalar(item, label, index + 1)
+                for item in split_flow_sequence(raw_value, label, index + 1)
+            ]
+            index += 1
+        elif raw_value.startswith("{"):
+            if not strip_plain_yaml_comment(raw_value).endswith("}"):
+                raise FrontmatterParseError(
+                    f"{label}: line {index + 1}: unterminated flow mapping"
+                )
+            payload[key] = {"_flow_mapping": raw_value}
+            index += 1
+        else:
+            payload[key] = parse_inline_yaml_scalar(raw_value, label, index + 1)
+            index += 1
+    return payload
+
+
+def parse_skill_frontmatter(
+    text: str, label: str, errors: list[str]
+) -> dict[str, object] | None:
+    try:
+        return parse_frontmatter_mapping(text, label)
+    except FrontmatterParseError as error:
+        errors.append(f"invalid skill frontmatter: {error}")
+        return None
 
 
 def reject_duplicate_json_keys(pairs: list[tuple[str, object]]) -> dict:
@@ -347,20 +623,12 @@ def direct_skill_names(plugin_root: Path, errors: list[str], plugin_name: str) -
         if match is None:
             errors.append(f"{plugin_name} malformed skill frontmatter: {skill_file.parent.name}")
             continue
-        try:
-            frontmatter = yaml.safe_load(match.group(1))
-        except yaml.YAMLError as error:
-            errors.append(
-                f"{plugin_name} malformed skill frontmatter YAML: "
-                f"{skill_file.parent.name}: "
-                f"{getattr(error, 'problem', None) or error.__class__.__name__}"
-            )
-            continue
-        if not isinstance(frontmatter, dict):
-            errors.append(
-                f"{plugin_name} skill frontmatter must be an object: "
-                f"{skill_file.parent.name}"
-            )
+        frontmatter = parse_skill_frontmatter(
+            match.group(1),
+            f"{plugin_name} skill {skill_file.parent.name}",
+            errors,
+        )
+        if frontmatter is None:
             continue
         unsupported = set(frontmatter) - ALLOWED_SKILL_FRONTMATTER_FIELDS
         if unsupported:

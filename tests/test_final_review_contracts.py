@@ -8,9 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import yaml
-
-from scripts.audit_codex_compat import audit_repository
+from scripts.audit_codex_compat import audit_repository, parse_skill_frontmatter
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -195,7 +193,12 @@ class FinalArtifactContractTest(unittest.TestCase):
                 template = template_path.read_text(encoding="utf-8")
                 match = re.search(r"```yaml\n---\n(.*?)\n---\n```", template, re.DOTALL)
                 self.assertIsNotNone(match, template_path)
-                frontmatter = yaml.safe_load(match.group(1))
+                parse_errors: list[str] = []
+                frontmatter = parse_skill_frontmatter(
+                    match.group(1), template_path.as_posix(), parse_errors
+                )
+                self.assertEqual([], parse_errors)
+                self.assertIsNotNone(frontmatter)
                 self.assertEqual("{skill-name}", frontmatter["name"])
                 self.assertTrue(frontmatter["description"].strip())
                 self.assertEqual(
@@ -435,6 +438,70 @@ class ProductionAuditContractTest(unittest.TestCase):
         for fragment in expected_fragments:
             self.assertIn(fragment, result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+
+    def test_component_cli_runs_without_site_packages(self):
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-S",
+                str(REPOSITORY_ROOT / "scripts/audit_codex_compat.py"),
+                "--root",
+                str(self.root),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual("", result.stdout)
+        self.assertEqual("", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_stdlib_frontmatter_parser_handles_legal_yaml_scalar_forms(self):
+        cases = (
+            (
+                'name: "quoted-skill"\n'
+                'description: "Use when a request contains: a colon and '
+                '\\"quoted text\\"."\n'
+                "license: MIT\n"
+                'allowed-tools: [Read, "AskUserQuestion"]\n'
+                "metadata:\n  audience: public\n",
+                "quoted-skill",
+                'Use when a request contains: a colon and "quoted text".',
+                ["Read", "AskUserQuestion"],
+            ),
+            (
+                "name: 'block-skill'\n"
+                "description: >-\n"
+                "  Use when a request spans\n"
+                "  more than one line: safely.\n"
+                "allowed-tools:\n"
+                "  - Read\n"
+                "  - 'AskUserQuestion'\n",
+                "block-skill",
+                "Use when a request spans more than one line: safely.",
+                ["Read", "AskUserQuestion"],
+            ),
+            (
+                "name: literal-skill\n"
+                "description: |-\n"
+                "  First line: context\n"
+                "  Second line\n",
+                "literal-skill",
+                "First line: context\nSecond line",
+                None,
+            ),
+        )
+        for source, expected_name, expected_description, expected_tools in cases:
+            with self.subTest(name=expected_name):
+                errors: list[str] = []
+                parsed = parse_skill_frontmatter(source, expected_name, errors)
+                self.assertEqual([], errors)
+                self.assertIsNotNone(parsed)
+                self.assertEqual(expected_name, parsed["name"])
+                self.assertEqual(expected_description, parsed["description"])
+                if expected_tools is not None:
+                    self.assertEqual(expected_tools, parsed["allowed-tools"])
 
     def test_component_audit_rejects_malicious_top_level_schema(self):
         components = load_json(self.root / "sources/components.json")
