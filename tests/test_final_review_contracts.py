@@ -417,14 +417,19 @@ class ProductionAuditContractTest(unittest.TestCase):
     def tearDown(self):
         self.temporary.cleanup()
 
-    def assert_api_and_cli_reject(self, expected_fragments: tuple[str, ...]) -> None:
+    def assert_api_and_cli_reject(
+        self,
+        expected_fragments: tuple[str, ...],
+        *,
+        no_site_packages: bool = False,
+    ) -> None:
         errors = audit_repository(self.root)
-        for fragment in expected_fragments:
-            self.assertIn(fragment, errors)
-
+        interpreter = [sys.executable]
+        if no_site_packages:
+            interpreter.append("-S")
         result = subprocess.run(
-            [
-                sys.executable,
+            interpreter
+            + [
                 str(REPOSITORY_ROOT / "scripts/audit_codex_compat.py"),
                 "--root",
                 str(self.root),
@@ -433,11 +438,15 @@ class ProductionAuditContractTest(unittest.TestCase):
             text=True,
             check=False,
         )
-        self.assertEqual(1, result.returncode)
-        self.assertEqual("", result.stdout)
-        for fragment in expected_fragments:
-            self.assertIn(fragment, result.stderr)
-        self.assertNotIn("Traceback", result.stderr)
+        with self.subTest(contract="production-api"):
+            for fragment in expected_fragments:
+                self.assertIn(fragment, errors)
+        with self.subTest(contract="production-cli"):
+            self.assertEqual(1, result.returncode)
+            self.assertEqual("", result.stdout)
+            for fragment in expected_fragments:
+                self.assertIn(fragment, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
 
     def test_component_cli_runs_without_site_packages(self):
         result = subprocess.run(
@@ -502,6 +511,73 @@ class ProductionAuditContractTest(unittest.TestCase):
                 self.assertEqual(expected_description, parsed["description"])
                 if expected_tools is not None:
                     self.assertEqual(expected_tools, parsed["allowed-tools"])
+
+    def test_stdlib_frontmatter_parser_rejects_malformed_flow_sequences(self):
+        cases = (
+            ("allowed-tools: [Read, [nested]]", "nested flow collections"),
+            ("allowed-tools: [Read,]", "empty flow sequence item"),
+            ("allowed-tools: [Read", "unterminated flow sequence"),
+            ("allowed-tools: [Read, *missing]", "aliases, anchors, and tags"),
+            ("allowed-tools: [Read # hidden]", "comments inside flow sequences"),
+        )
+        for flow_line, expected in cases:
+            with self.subTest(flow=flow_line):
+                errors: list[str] = []
+                parsed = parse_skill_frontmatter(
+                    f"name: flow-skill\n"
+                    f"description: Use when testing.\n{flow_line}\n",
+                    "fixture.md",
+                    errors,
+                )
+                self.assertIsNone(parsed)
+                self.assertEqual(1, len(errors))
+                self.assertIn(expected, errors[0])
+
+    def test_component_audit_rejects_malformed_yaml_control_syntax(self):
+        cases = (
+            (
+                "unquoted-colon",
+                "name: bad\ndescription: foo: bar\n",
+                "invalid skill frontmatter: plugins/alpha/skills/bad/SKILL.md: "
+                "field description: "
+                "unquoted structural ': '",
+            ),
+            (
+                "missing-alias",
+                "name: bad\ndescription: *missing\n",
+                "invalid skill frontmatter: plugins/alpha/skills/bad/SKILL.md: "
+                "field description: "
+                "YAML aliases, anchors, and tags are unsupported",
+            ),
+            (
+                "unsafe-tag",
+                "name: bad\ndescription: !!python/object:foo {}\n",
+                "invalid skill frontmatter: plugins/alpha/skills/bad/SKILL.md: "
+                "field description: "
+                "YAML aliases, anchors, and tags are unsupported",
+            ),
+            (
+                "malformed-flow-mapping",
+                "name: bad\ndescription: Use when testing.\nmetadata: {foo: [}\n",
+                "invalid skill frontmatter: plugins/alpha/skills/bad/SKILL.md: "
+                "field metadata: "
+                "flow mappings are unsupported",
+            ),
+        )
+        components = load_json(self.root / "sources/components.json")
+        components["plugins"][0]["skills"] = ["bad"]
+        write_json(self.root / "sources/components.json", components)
+        skill = self.root / "plugins/alpha/skills/bad/SKILL.md"
+        skill.parent.mkdir(parents=True, exist_ok=True)
+
+        for label, frontmatter, expected in cases:
+            with self.subTest(case=label):
+                skill.write_text(
+                    f"---\n{frontmatter}---\n\n# Bad\n", encoding="utf-8"
+                )
+                self.assert_api_and_cli_reject(
+                    (expected,), no_site_packages=True
+                )
 
     def test_component_audit_rejects_malicious_top_level_schema(self):
         components = load_json(self.root / "sources/components.json")

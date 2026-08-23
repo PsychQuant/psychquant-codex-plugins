@@ -109,6 +109,15 @@ def parse_inline_yaml_scalar(raw: str, label: str, line_number: int) -> object:
     if raw[0] in {'"', "'"}:
         return parse_quoted_scalar(raw, label, line_number)
     raw = strip_plain_yaml_comment(raw)
+    if raw.startswith(("&", "*", "!")):
+        raise FrontmatterParseError(
+            f"{label}: line {line_number}: "
+            "YAML aliases, anchors, and tags are unsupported"
+        )
+    if ": " in raw:
+        raise FrontmatterParseError(
+            f"{label}: line {line_number}: unquoted structural ': '"
+        )
     lowered = raw.lower()
     if lowered in {"", "~", "null"}:
         return None
@@ -132,7 +141,7 @@ def split_flow_sequence(raw: str, label: str, line_number: int) -> list[str]:
         )
     quote: str | None = None
     escaped = False
-    depth = 0
+    doubled_single_quote: int | None = None
     closing_index: int | None = None
     item_start = 1
     items: list[str] = []
@@ -146,26 +155,34 @@ def split_flow_sequence(raw: str, label: str, line_number: int) -> list[str]:
                 quote = None
             continue
         if quote == "'":
+            if index == doubled_single_quote:
+                doubled_single_quote = None
+                continue
             if character == quote:
                 if index + 1 < len(raw) and raw[index + 1] == quote:
+                    doubled_single_quote = index + 1
                     continue
                 quote = None
             continue
         if character in {'"', "'"}:
             quote = character
         elif character in "[{":
-            depth += 1
-        elif character in "]}":
-            if character == "]" and depth == 0:
-                items.append(raw[item_start:index].strip())
-                closing_index = index
-                break
-            depth -= 1
-            if depth < 0:
-                raise FrontmatterParseError(
-                    f"{label}: line {line_number}: unbalanced flow sequence"
-                )
-        elif character == "," and depth == 0:
+            raise FrontmatterParseError(
+                f"{label}: line {line_number}: nested flow collections are unsupported"
+            )
+        elif character == "}":
+            raise FrontmatterParseError(
+                f"{label}: line {line_number}: unbalanced flow sequence"
+            )
+        elif character == "]":
+            items.append(raw[item_start:index].strip())
+            closing_index = index
+            break
+        elif character == "#":
+            raise FrontmatterParseError(
+                f"{label}: line {line_number}: comments inside flow sequences are unsupported"
+            )
+        elif character == ",":
             items.append(raw[item_start:index].strip())
             item_start = index + 1
     if quote is not None or closing_index is None:
@@ -284,6 +301,11 @@ def parse_frontmatter_mapping(text: str, label: str) -> dict[str, object]:
                 f"{label}: line {index + 1}: duplicate field {key}"
             )
         raw_value = (match.group(2) or "").strip()
+        field_label = f"{label}: field {key}"
+        if raw_value.startswith(("&", "*", "!")):
+            raise FrontmatterParseError(
+                f"{field_label}: YAML aliases, anchors, and tags are unsupported"
+            )
         if YAML_BLOCK_HEADER.fullmatch(raw_value):
             children, next_index = collect_indented_lines(lines, index + 1, label)
             payload[key] = parse_block_scalar(
@@ -298,19 +320,25 @@ def parse_frontmatter_mapping(text: str, label: str) -> dict[str, object]:
             index = next_index
         elif raw_value.startswith("["):
             payload[key] = [
-                parse_inline_yaml_scalar(item, label, index + 1)
-                for item in split_flow_sequence(raw_value, label, index + 1)
+                parse_inline_yaml_scalar(item, field_label, index + 1)
+                for item in split_flow_sequence(
+                    raw_value, field_label, index + 1
+                )
             ]
             index += 1
         elif raw_value.startswith("{"):
-            if not strip_plain_yaml_comment(raw_value).endswith("}"):
-                raise FrontmatterParseError(
-                    f"{label}: line {index + 1}: unterminated flow mapping"
-                )
-            payload[key] = {"_flow_mapping": raw_value}
-            index += 1
+            raise FrontmatterParseError(
+                f"{field_label}: flow mappings are unsupported"
+            )
         else:
-            payload[key] = parse_inline_yaml_scalar(raw_value, label, index + 1)
+            plain_value = strip_plain_yaml_comment(raw_value)
+            if raw_value[:1] not in {'"', "'"} and ": " in plain_value:
+                raise FrontmatterParseError(
+                    f"{field_label}: unquoted structural ': '"
+                )
+            payload[key] = parse_inline_yaml_scalar(
+                raw_value, field_label, index + 1
+            )
             index += 1
     return payload
 
@@ -625,7 +653,7 @@ def direct_skill_names(plugin_root: Path, errors: list[str], plugin_name: str) -
             continue
         frontmatter = parse_skill_frontmatter(
             match.group(1),
-            f"{plugin_name} skill {skill_file.parent.name}",
+            skill_file.relative_to(plugin_root.parents[1]).as_posix(),
             errors,
         )
         if frontmatter is None:
