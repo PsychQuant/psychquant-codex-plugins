@@ -47,10 +47,7 @@ STRUCTURED_DENYLIST_FIELDS = (
     "publicClaudeNames",
     "codexOnlyNames",
 )
-JSON_FIELD_INTENT = re.compile(
-    r'(?m)^[ \t]*"?[A-Za-z_][A-Za-z0-9_-]*"?[ \t]*:[ \t]*'
-    r'(?:[\[{"-]|true\b|false\b|null\b|[0-9])'
-)
+CANONICAL_PLUGIN_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 
 
 class DuplicateJsonKeyError(ValueError):
@@ -884,23 +881,13 @@ def audit_repository(root: Path, denylist: set[str] | None = None) -> list[str]:
     return sorted(errors)
 
 
-def has_json_intent(text: str) -> bool:
-    stripped = text.lstrip("\ufeff \t\r\n")
-    return stripped.startswith(("{", "[", '"')) or bool(
-        JSON_FIELD_INTENT.search(text)
-    )
-
-
 def read_legacy_denylist(text: str) -> set[str]:
     result: set[str] = set()
     for line_number, line in enumerate(text.splitlines(), 1):
         value = line.strip()
         if not value:
             continue
-        if any(
-            character.isspace() or unicodedata.category(character) == "Cc"
-            for character in value
-        ):
+        if CANONICAL_PLUGIN_NAME.fullmatch(value) is None:
             raise ValueError(f"invalid denylist text entry at line {line_number}")
         result.add(value)
     return result
@@ -924,6 +911,10 @@ def validate_denylist_name_list(field: str, values: object) -> set[str]:
             raise ValueError(
                 f"JSON denylist {field} entries must not contain control characters"
             )
+        if CANONICAL_PLUGIN_NAME.fullmatch(value) is None:
+            raise ValueError(
+                f"JSON denylist {field} entries must use canonical lower-kebab names"
+            )
         if value in result:
             raise ValueError(f"JSON denylist {field} entries must be unique")
         result.add(value)
@@ -941,7 +932,7 @@ def read_denylist(path: Path) -> set[str]:
     except DuplicateJsonKeyError:
         raise ValueError("duplicate JSON key in denylist") from None
     except json.JSONDecodeError as error:
-        if path.suffix.lower() == ".json" or has_json_intent(text):
+        if path.suffix.lower() == ".json":
             raise ValueError(
                 "invalid JSON denylist: "
                 f"line {error.lineno} column {error.colno}: {error.msg}"

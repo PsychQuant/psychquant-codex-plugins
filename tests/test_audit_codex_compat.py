@@ -613,6 +613,24 @@ def structured_denylist_payload() -> dict[str, object]:
     }
 
 
+NONCANONICAL_DENYLIST_NAMES = (
+    "-a",
+    "a-",
+    "a--b",
+    "A",
+    "a_b",
+    "privateOnlyNames:",
+    "'alpha'",
+    "(alpha)",
+    "{alpha}",
+    "[alpha]",
+    "alpha,",
+    "alpha:beta",
+    "alpha/beta",
+    ".alpha",
+)
+
+
 def write_fixture_repository(
     root: Path,
     names: list[str],
@@ -1013,6 +1031,31 @@ class PublicAuditTest(unittest.TestCase):
                     ):
                         read_denylist(denylist_path)
 
+    def test_structured_denylist_accepts_canonical_name_boundaries(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+        payload = structured_denylist_payload()
+        payload["privateOnlyNames"] = ["a", "a1", "a-b2"]
+        write_json(denylist_path, payload)
+
+        self.assertEqual({"a", "a1", "a-b2"}, read_denylist(denylist_path))
+
+    def test_structured_denylist_rejects_noncanonical_names_in_every_field(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+
+        for field in structured_denylist_payload():
+            for invalid_name in NONCANONICAL_DENYLIST_NAMES:
+                with self.subTest(field=field, value=invalid_name):
+                    payload = structured_denylist_payload()
+                    payload[field] = [invalid_name]
+                    write_json(denylist_path, payload)
+                    with self.assertRaisesRegex(
+                        ValueError,
+                        f"{field} entries must use canonical lower-kebab names",
+                    ):
+                        read_denylist(denylist_path)
+
     def test_structured_denylist_rejects_names_shared_between_coordinator_sets(self):
         root = self.make_fixture()
         denylist_path = root / "private-inventory.json"
@@ -1037,11 +1080,17 @@ class PublicAuditTest(unittest.TestCase):
     def test_legacy_text_denylist_remains_supported(self):
         root = self.make_fixture()
         denylist_path = root / "denylist.txt"
-        denylist_path.write_text(" beta \n\nalpha\nalpha\n", encoding="utf-8")
+        denylist_path.write_text(
+            " beta \n\nalpha\nalpha\na\na1\na-b2\n",
+            encoding="utf-8",
+        )
 
-        self.assertEqual({"alpha", "beta"}, read_denylist(denylist_path))
+        self.assertEqual(
+            {"alpha", "beta", "a", "a1", "a-b2"},
+            read_denylist(denylist_path),
+        )
 
-    def test_legacy_text_denylist_rejects_json_intent_and_ambiguous_lines(self):
+    def test_legacy_text_denylist_rejects_noncanonical_and_ambiguous_lines(self):
         root = self.make_fixture()
         denylist_path = root / "denylist.txt"
         cases = (
@@ -1050,15 +1099,12 @@ class PublicAuditTest(unittest.TestCase):
             'privateOnlyNames: ["alpha"]',
             "alpha beta\n",
             "alpha\u0000\n",
-        )
+        ) + NONCANONICAL_DENYLIST_NAMES
 
         for content in cases:
             with self.subTest(content=content.encode("unicode_escape")):
                 denylist_path.write_text(content, encoding="utf-8")
-                with self.assertRaisesRegex(
-                    ValueError,
-                    "invalid (?:JSON )?denylist",
-                ):
+                with self.assertRaises(ValueError):
                     read_denylist(denylist_path)
 
     def test_cli_reports_invalid_structured_denylist_without_values_or_traceback(self):
