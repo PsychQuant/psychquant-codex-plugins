@@ -1,24 +1,24 @@
 {
   "name": "macdoc",
-  "version": "1.1.0",
-  "description": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理",
+  "version": "1.2.0",
+  "description": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理。Codex 使用者依 README 手動執行 pinned binary preflight。",
   "author": {
     "name": "Che Cheng"
   },
-  "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "macdoc",
-    "shortDescription": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理",
-    "longDescription": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理",
+    "displayName": "MacDoc",
+    "shortDescription": "Convert documents, run OCR, and process subtitles on macOS.",
+    "longDescription": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理。Codex 使用者依 README 手動執行 pinned binary preflight；來源 event metadata 僅供參考。",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這批文件適合轉檔、OCR 或字幕處理的流程與輸出格式。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

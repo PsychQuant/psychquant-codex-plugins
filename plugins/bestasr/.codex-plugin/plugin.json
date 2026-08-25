@@ -1,0 +1,26 @@
+{
+  "name": "bestasr",
+  "version": "0.16.0",
+  "description": "bestASR for agents: the bestasr-mcp MCP server (benchmark-driven ASR routing — transcribe/recommend/list_backends/list_models/corpus_add, auto-downloaded on install) plus workflow skills (context-ingest, srt-proofread, transcript, transcript-record, bench-contribute).",
+  "author": {
+    "name": "PsychQuant",
+    "url": "https://github.com/PsychQuant/bestASR"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "bestASR",
+    "shortDescription": "Route, transcribe, and improve speech-recognition workflows from evidence.",
+    "longDescription": "bestASR for agents: the bestasr-mcp MCP server (benchmark-driven ASR routing — transcribe/recommend/list_backends/list_models/corpus_add, auto-downloaded on install) plus workflow skills (context-ingest, srt-proofread, transcript, transcript-record, bench-contribute).",
+    "developerName": "PsychQuant",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "替這份錄音選擇合適的辨識流程，產出逐字稿並標示需人工確認處。"
+    ]
+  }
+}

@@ -1,8 +1,6 @@
 ---
 name: mcp-issue
-description: 快速對 MCP Server 的 GitHub repo 開 Issue（bug、feature、改善建議），之後再處理
-argument-hint: <mcp-server-name> <問題描述>
-allowed-tools: Bash(gh:*, ls:*, cat:*), Read, Grep, Glob
+description: "快速對 MCP Server 的 GitHub repo 開 Issue（bug、feature、改善建議），之後再處理 Use when the user asks for mcp-issue or needs this workflow's documented capabilities."
 ---
 
 # MCP Issue - 快速開 GitHub Issue
@@ -18,16 +16,16 @@ allowed-tools: Bash(gh:*, ls:*, cat:*), Read, Grep, Glob
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="locate_repo", description="Step 1: 從 MCP Server 名稱推斷 GitHub repo")
-TaskCreate(name="categorize_issue", description="Step 2: 分類 issue type（bug/feature/improvement）+ 決定 label")
-TaskCreate(name="create_issue", description="Step 3: gh issue create 含標題、body、label")
-TaskCreate(name="report_result", description="Step 4: 回報 issue number + URL")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="locate_repo", description="Step 1: 從 MCP Server 名稱推斷 GitHub repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="categorize_issue", description="Step 2: 分類 issue type（bug/feature/improvement）+ 決定 label")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_issue", description="Step 3: gh issue create 含標題、body、label")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_result", description="Step 4: 回報 issue number + URL")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ## 流程
 
@@ -90,7 +88,7 @@ gh issue create \
 從 Claude Code 對話中記錄，待後續處理。
 
 ---
-*Created via `/mcp-tools:mcp-issue`*
+*Created via `/harness-devtools:mcp-issue`*
 EOF
 )" \
   --label "{label}"

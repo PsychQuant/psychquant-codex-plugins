@@ -1,6 +1,6 @@
 {
   "name": "che-svg-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SVG MCP Server — Swift 原生 XML 操作，33 個工具，Session-based 向量圖形編輯",
   "author": {
     "name": "Che Cheng"
@@ -13,18 +13,19 @@
     "graphics",
     "swift"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-svg-mcp",
-    "shortDescription": "SVG MCP Server — Swift 原生 XML 操作，33 個工具，Session-based 向量圖形編輯",
+    "displayName": "SVG MCP",
+    "shortDescription": "Create and edit SVG graphics with structured XML operations.",
     "longDescription": "SVG MCP Server — Swift 原生 XML 操作，33 個工具，Session-based 向量圖形編輯",
     "developerName": "Che Cheng",
-    "category": "creative",
+    "category": "Creativity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "建立或修改這個 SVG，先說明元素結構與尺寸設定。"
     ]
-  },
-  "mcpServers": "./.mcp.json"
+  }
 }

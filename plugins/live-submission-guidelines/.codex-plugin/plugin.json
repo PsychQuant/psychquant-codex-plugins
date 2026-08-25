@@ -1,0 +1,36 @@
+{
+  "name": "live-submission-guidelines",
+  "version": "0.2.0",
+  "description": "學術投稿須知的一手來源語料庫（期刊 + 研討會）。每筆記錄帶來源 URL、擷取日期、最後驗證日期與抽取後內容的 sha256；讀取走快照（快、可離線），投稿前強制現場驗證（錯了會很貴的那一刻才嚴格）。與 livedocs 哲學相同但機制相反：期刊須知數年不變且無 llms.txt（實測 6 家出版社 0/6，半數擋 bot），所以語料庫本身就是產品，live 用於驗證而非讀取。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "academic",
+    "publishing",
+    "submission-guidelines",
+    "journal",
+    "conference",
+    "peer-review",
+    "apa",
+    "jars",
+    "primary-source",
+    "provenance"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Submission Guidelines",
+    "shortDescription": "Check journal and conference submission rules from evidence.",
+    "longDescription": "學術投稿須知的一手來源語料庫（期刊 + 研討會）。每筆記錄帶來源 URL、擷取日期、最後驗證日期與抽取後內容的 sha256；讀取走快照（快、可離線），投稿前強制現場驗證（錯了會很貴的那一刻才嚴格）。與 livedocs 哲學相同但機制相反：期刊須知數年不變且無 llms.txt（實測 6 家出版社 0/6，半數擋 bot），所以語料庫本身就是產品，live 用於驗證而非讀取。",
+    "developerName": "Che Cheng",
+    "category": "Education & Research",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "查核這個投稿目標的最新格式與提交規則，並標示來源日期。"
+    ]
+  }
+}

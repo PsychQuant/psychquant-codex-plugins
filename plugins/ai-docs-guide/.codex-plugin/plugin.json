@@ -5,6 +5,8 @@
   "author": {
     "name": "Che Cheng"
   },
+  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
   "license": "MIT",
   "keywords": [
     "claude-code",
@@ -19,19 +21,19 @@
     "mcp",
     "settings"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "ai-docs-guide",
-    "shortDescription": "Auto-triggered Skills for querying Claude Code, OpenAI, Codex CLI, Gemini API, and Gemini CLI official documentation. Source-code-first strategy for CLI tools. /ai-docs-guide for cross-platform comparison.",
+    "displayName": "AI Docs Guide",
+    "shortDescription": "Look up current AI platform and CLI documentation from primary sources.",
     "longDescription": "Auto-triggered Skills for querying Claude Code, OpenAI, Codex CLI, Gemini API, and Gemini CLI official documentation. Source-code-first strategy for CLI tools. /ai-docs-guide for cross-platform comparison.",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "查核這個 API 或 CLI 問題的最新官方文件與版本差異。"
     ]
-  },
-  "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  }
 }

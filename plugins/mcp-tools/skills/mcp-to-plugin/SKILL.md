@@ -1,25 +1,6 @@
 ---
 name: mcp-to-plugin
-description: 把現有 MCP Server 轉換成完整的 Claude Code Plugin。當用戶想把 MCP server 包裝成 plugin、從 ~/.claude.json 遷移 MCP 設定到 plugin、或建立帶 Keychain 密鑰管理的 MCP wrapper 時使用。也適用於「把這個 MCP 變成 plugin」、「幫我的 MCP 建 plugin wrapper」、「把密鑰從 config 移到 Keychain」等請求。
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
-  - Bash(security:*)
-  - Bash(mkdir:*)
-  - Bash(chmod:*)
-  - Bash(cp:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(grep:*)
-  - Bash(git:*)
-  - Bash(gh:*)
-  - Bash(swift:*)
-  - Bash(python:*)
-  - Bash(node:*)
-  - AskUserQuestion
+description: "把現有 MCP Server 轉換成完整的 Claude Code Plugin。當用戶想把 MCP server 包裝成 plugin、從 ~/.claude.json 遷移 MCP 設定到 plugin、或建立帶 Keychain 密鑰管理的 MCP wrapper 時使用。也適用於「把這個 MCP 變成 plugin」、「幫我的 MCP 建 plugin wrapper」、「把密鑰從 config 移到 Keychain」等請求。 Use when the user asks for mcp-to-plugin or needs this workflow's documented capabilities."
 ---
 
 # MCP → Plugin 轉換器
@@ -40,25 +21,25 @@ Plugin 解決以上所有問題：wrapper script 從 Keychain 讀密鑰、hook �
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="gather_info", description="Phase 0: 識別 MCP server + 確認 plugin 參數 + 多 MCP 合併（若需）")
-TaskCreate(name="create_plugin_structure", description="Phase 1: 建目錄 + plugin.json + .mcp.json")
-TaskCreate(name="migrate_keychain_secrets", description="Phase 2: 儲存密鑰到 Keychain + 驗證 + 提醒使用者")
-TaskCreate(name="create_wrapper_script", description="Phase 3: 寫 bin/*-wrapper.sh（含 auto-download from release）")
-TaskCreate(name="create_session_hook", description="Phase 4: 寫 hooks/session-start.sh")
-TaskCreate(name="generate_commands", description="Phase 5: 建 commands/ 骨架")
-TaskCreate(name="sync_marketplace", description="更新 marketplace.json + 安裝")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="gather_info", description="Phase 0: 識別 MCP server + 確認 plugin 參數 + 多 MCP 合併（若需）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_plugin_structure", description="Phase 1: 建目錄 + plugin.json + .mcp.json")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="migrate_keychain_secrets", description="Phase 2: 儲存密鑰到 Keychain + 驗證 + 提醒使用者")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_wrapper_script", description="Phase 3: 寫 bin/*-wrapper.sh（含 auto-download from release）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_session_hook", description="Phase 4: 寫 hooks/session-start.sh")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="generate_commands", description="Phase 5: 建 commands/ 骨架")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sync_marketplace", description="更新 marketplace.json + 安裝")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 
 ## Phase 0: 蒐集資訊
 
-開始之前，需要確定以下資訊。如果能從 `~/.claude.json` 或專案目錄自動偵測就用偵測的，偵測不到的用 AskUserQuestion 問。
+開始之前，需要確定以下資訊。如果能從 `~/.claude.json` 或專案目錄自動偵測就用偵測的，偵測不到的用 ask the user directly and wait for the answer 問。
 
 ### Step 1: 識別 MCP Server
 
@@ -89,7 +70,7 @@ gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null  # GitHub repo
 
 ### Step 2: 確認 Plugin 參數
 
-用 AskUserQuestion 確認（如果無法自動偵測）：
+用 ask the user directly and wait for the answer 確認（如果無法自動偵測）：
 
 | 參數 | 說明 | 範例 |
 |------|------|------|
@@ -111,7 +92,7 @@ gh repo view --json nameWithOwner -q '.nameWithOwner' 2>/dev/null  # GitHub repo
 ## Phase 1: 建立 Plugin 結構
 
 > **Note**: Plugin 基礎結構（目錄、plugin.json、CLAUDE.md、marketplace.json）也可以用
-> `/plugin-tools:plugin-create {plugin_name}` 一鍵建立。本 phase 保留手動步驟是因為
+> `/harness-devtools:plugin-create {plugin_name}` 一鍵建立。本 phase 保留手動步驟是因為
 > MCP plugin 需要額外的 `bin/` 和 `.mcp.json`，plugin-create 不會自動建這些。
 
 Plugin 目標路徑：marketplace repo 下的 `plugins/{plugin_name}/`
@@ -145,10 +126,14 @@ mkdir -p "$PLUGIN_DIR/skills/{skill_name}"
 單一 MCP：
 ```json
 {
-  "{server_id}": {
-    "type": "stdio",
-    "command": "${CLAUDE_PLUGIN_ROOT}/bin/{plugin_name}-wrapper.sh",
-    "description": "{description}"
+  "mcpServers": {
+    "{server_id}": {
+      "type": "stdio",
+      "command": "./bin/{plugin_name}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description}"
+    }
   }
 }
 ```
@@ -156,15 +141,21 @@ mkdir -p "$PLUGIN_DIR/skills/{skill_name}"
 多 MCP（合併情境）：
 ```json
 {
-  "{server_id_1}": {
-    "type": "stdio",
-    "command": "${CLAUDE_PLUGIN_ROOT}/bin/{mcp1}-wrapper.sh",
-    "description": "{description_1}"
-  },
-  "{server_id_2}": {
-    "type": "stdio",
-    "command": "${CLAUDE_PLUGIN_ROOT}/bin/{mcp2}-wrapper.sh",
-    "description": "{description_2}"
+  "mcpServers": {
+    "{server_id_1}": {
+      "type": "stdio",
+      "command": "./bin/{mcp1}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description_1}"
+    },
+    "{server_id_2}": {
+      "type": "stdio",
+      "command": "./bin/{mcp2}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description_2}"
+    }
   }
 }
 ```
@@ -302,7 +293,7 @@ Hook 在每次 Claude Code 啟動時檢查 MCP 安裝狀態和 Keychain 密鑰�
     "SessionStart": [
       {
         "type": "command",
-        "command": "${CLAUDE_PLUGIN_ROOT}/hooks/check-mcp.sh"
+        "command": "$PLUGIN_ROOT/hooks/check-mcp.sh"
       }
     ]
   }
@@ -486,5 +477,5 @@ cp ~/.claude.json ~/.claude.json.backup.$(date +%s)
 ## 下一步
 - 重啟 Claude Code 載入新 Plugin
 - 測試: 使用 slash commands 驗證功能
-- 如需發布到 marketplace: `/plugin-tools:plugin-deploy {plugin_name}`
+- 如需發布到 marketplace: `/harness-devtools:plugin-deploy {plugin_name}`
 ```

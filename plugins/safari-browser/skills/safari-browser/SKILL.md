@@ -1,15 +1,6 @@
 ---
 name: safari-browser
-description: >-
-  macOS native browser automation via Safari + AppleScript. Use when the user needs to automate
-  websites that require login (Plaud, Elementor, banking, social media) — Safari preserves
-  localStorage and cookies permanently. Also use when agent-browser fails due to session/auth
-  issues, or when the user explicitly asks to use Safari. Triggers on: "login to site",
-  "automate with Safari", "use Safari", "session expired with agent-browser", "Plaud upload",
-  or any website automation where persistent auth is needed.
-allowed-tools:
-  - Bash(safari-browser:*)
-  - Bash(safari-browser *)
+description: "macOS native browser automation via Safari + AppleScript. Use when the user needs to automate websites that require login (Plaud, Elementor, banking, social media) — Safari preserves localStorage and cookies permanently. Also use when agent-browser fails due to session/auth issues, or when the user explicitly asks to use Safari. Triggers on: \"login to site\", \"automate with Safari\", \"use Safari\", \"session expired with agent-browser\", \"Plaud upload\", or any website automation where persistent auth is needed. Use when the user asks for safari-browser or needs this workflow's documented capabilities."
 ---
 
 # Safari Browser Automation
@@ -42,18 +33,67 @@ safari-browser snapshot -c           # compact (hide invisible elements)
 safari-browser snapshot --json       # structured JSON output
 
 # Interact using @refs or CSS selectors
-safari-browser click @e2
 safari-browser fill @e1 "user@example.com"
-safari-browser press Enter
+safari-browser click @e2
+
+# Observe before the next action — exit 0 means the command ran,
+# not that the page did what you meant (see "Observe After Acting")
+safari-browser js "return location.pathname"
 
 # Get information
 safari-browser get url
 safari-browser get text "h1"
 
-# Wait for page changes
-safari-browser wait --url "dashboard"
+# Wait for page changes  (--for-url, NOT --url: --url targets a document)
+safari-browser wait --for-url "dashboard"
 safari-browser wait --js "document.querySelector('.loaded')"
 ```
+
+## Observe After Acting
+
+**Gate the next step on the page's state, not on the previous command's return value.**
+A command that exits 0 tells you the command ran. It does not tell you the page changed,
+or changed the way you meant.
+
+After every state-changing action — `click`, `fill`, `select`, `press`, `open`, `upload` —
+read back a cheap signal before continuing:
+
+```bash
+safari-browser click "@e3"
+safari-browser js "return location.pathname + ' | ' + (document.querySelector('#status')||{}).textContent"
+# decide what to do next from THIS, not from click's exit code
+```
+
+The default read is `location.pathname` plus whatever the action was supposed to affect —
+the field you filled, the row that should have appeared, the button that should now be
+gone. One extra call per action; recovery from an undetected divergence costs far more,
+and costs more the longer it goes unnoticed.
+
+### Why: four ways the signal comes loose from the state
+
+All four are from one session against a government portal (frameset + iframe,
+server-rendered forms). Each would have been caught immediately by a post-action read.
+
+| What happened | What the tool reported |
+|---|---|
+| A text-matched `確認` hit a *different* button and navigated to a PDF preview | success — four more commands ran against the wrong page |
+| `set URL` did nothing on a blank POST-result page | success; `location.pathname` never changed |
+| A widget-backed date field rendered one value while `.value` returned another | the string previously assigned — wrong in both directions |
+| A click navigated before its return value could be collected | `undefined` — a script gating on `=== "opened"` aborted a step that had worked |
+
+### Rules that follow
+
+- **Text is not identity.** `find text "確認"` matches the first thing that reads that way,
+  which on a page with a modal is often not the modal's button. Scope to a container, or
+  check the element's `id` / `onclick` before clicking it.
+- **Widget-backed fields need the widget's API.** Date pickers, comboboxes and rich editors
+  keep their own state; the underlying `input.value` is authoritative for neither reading
+  nor writing.
+- **`undefined` is not failure.** A navigation can begin before a return value is collected.
+  Confirm from the page, not from what came back.
+- **An empty result is not an empty page.** `get text` returning nothing may mean a blocked
+  tab — a JavaScript dialog freezes the tab and safari-browser will say so if it can see
+  one, but only when Accessibility is granted.
 
 ## Command Reference
 
@@ -171,7 +211,7 @@ safari-browser tab new                      # new tab
 ### Wait
 ```bash
 safari-browser wait <ms>                    # wait milliseconds
-safari-browser wait --url <pattern>         # wait for URL to contain pattern
+safari-browser wait --for-url <pattern>     # wait for URL to contain pattern
 safari-browser wait --js <expr>             # wait for JS truthy
 safari-browser wait --timeout <ms>          # custom timeout (default 30s)
 ```
@@ -209,6 +249,21 @@ safari-browser wait --for-url "/dashboard" --url plaud  # wait on specific docum
 safari-browser screenshot --window 2 out.png
 safari-browser pdf --window 2 --allow-hid out.pdf
 safari-browser upload --native "input[type=file]" file.mp3 --window 2
+```
+
+**Reusing a lock flag across commands — use a bash array, not a string.**
+To lock several commands to the same document, store the flag in an **array** so
+it word-splits in both shells. A plain string + unquoted `$LOCK` breaks under zsh
+(Claude Code's Bash runs zsh), which does NOT word-split unquoted variables —
+`--url plaud` is then passed as one token and the CLI errors `Unknown option
+'--url plaud'`:
+
+```bash
+LOCK=(--url plaud)                       # ✅ array — splits in bash AND zsh
+safari-browser snapshot "${LOCK[@]}"
+safari-browser get url  "${LOCK[@]}"
+
+# ❌ LOCK="--url plaud"; safari-browser snapshot $LOCK   # breaks under zsh
 ```
 
 **Default `screenshot` behavior** (#23 R7): when AX permission is granted, default `screenshot` (no flag) uses AX SPI for reliable identity (no title/bounds heuristic). Without AX permission, falls back to legacy CG name match.
@@ -257,7 +312,7 @@ safari-browser fill "input#email" "john@example.com"
 safari-browser select "select#country" "TW"
 safari-browser check "input#agree"
 safari-browser click "button[type='submit']"
-safari-browser wait --url "success"
+safari-browser wait --for-url "success"
 ```
 
 ### File Upload

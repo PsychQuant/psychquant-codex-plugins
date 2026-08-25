@@ -1,19 +1,6 @@
 ---
 name: codex-docs-guide
-description: |
-  Query OpenAI Codex CLI configuration, features, and documentation.
-  Use this skill proactively when the conversation involves:
-  - Codex CLI installation, setup, or authentication
-  - Codex CLI configuration (config.toml, AGENTS.md, profiles)
-  - Codex models (GPT-5.5, GPT-5.3-Codex, Codex-Spark)
-  - Codex CLI commands, flags, slash commands
-  - Codex features (fast mode, web search, multi-agent, MCP, skills)
-  - Codex speed/reasoning settings
-  - Codex SDK, non-interactive mode, automation
-  - Codex security, sandboxing, approval modes
-  - Codex IDE extension or app configuration
-  - Codex integrations (GitHub, Slack, Linear)
-allowed-tools: Bash, WebFetch
+description: "Query OpenAI Codex CLI configuration, features, and documentation. Use this skill proactively when the conversation involves: - Codex CLI installation, setup, or authentication - Codex CLI configuration (config.toml, AGENTS.md, profiles) - Codex models (GPT-5.5, GPT-5.3-Codex, Codex-Spark) - Codex CLI commands, flags, slash commands - Codex features (fast mode, web search, multi-agent, MCP, skills) - Codex speed/reasoning settings - Codex SDK, non-interactive mode, automation - Codex security, sandboxing, approval modes - Codex IDE extension or app configuration - Codex integrations (GitHub, Slack, Linear) Use when the user asks for codex-docs-guide or needs this workflow's documented capabilities."
 ---
 
 # Codex Docs Guide
@@ -118,7 +105,7 @@ Prepend `https://developers.openai.com` to paths:
 | Best practices | /codex/learn/best-practices/ |
 
 ```
-WebFetch("https://developers.openai.com/codex/cli/reference", "Extract documentation about...")
+Use the available web-fetch capability to retrieve `https://developers.openai.com/codex/cli/reference` and extract the relevant documentation.
 ```
 
 ### Step 3: Parse and respond

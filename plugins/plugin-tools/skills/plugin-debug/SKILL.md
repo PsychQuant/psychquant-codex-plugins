@@ -1,20 +1,6 @@
 ---
 name: plugin-debug
-description: 深度除錯單一 plugin 的問題（hook 行為異常、PostToolUse 副作用、chflags/權限衝突、cache 版本不一致）。當用戶提到「plugin 行為怪怪的」、「hook 沒生效」、「hook 副作用」、「plugin debug」、「為什麼 archived 被鎖」時使用。
-argument-hint: <plugin-name>
-allowed-tools:
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(find:*)
-  - Bash(chflags:*)
-  - Bash(diff:*)
-  - Bash(python3:*)
-  - Bash(jq:*)
-  - Read
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "深度除錯單一 plugin 的問題（hook 行為異常、PostToolUse 副作用、chflags/權限衝突、cache 版本不一致）。當用戶提到「plugin 行為怪怪的」、「hook 沒生效」、「hook 副作用」、「plugin debug」、「為什麼 archived 被鎖」時使用。 Use when the user asks for plugin-debug or needs this workflow's documented capabilities."
 ---
 
 # Plugin Debug — 深度除錯
@@ -25,18 +11,18 @@ allowed-tools:
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list：
 
 ```
-TaskCreate(name="identify_plugin", description="Phase 1: 確定要 debug 的 plugin + 找所有相關路徑（source / installed / cache）")
-TaskCreate(name="check_version_consistency", description="Phase 2: 比對 source vs cache / diff 源碼差異 / 找舊版殘留")
-TaskCreate(name="analyze_hooks", description="Phase 3: 列出所有 hook events + 分析副作用（特別是 chflags/xattr）")
-TaskCreate(name="trace_runtime_behavior", description="Phase 4: 重現問題 + trace script 執行 + 檢查 exit code")
-TaskCreate(name="identify_root_cause", description="Phase 5: 歸納根因（版本錯亂 / hook 誤觸 / 權限 / 格式）")
-TaskCreate(name="propose_fix", description="Phase 6: 列出修復步驟，建議用 plugin-update 或手動處理")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="identify_plugin", description="Phase 1: 確定要 debug 的 plugin + 找所有相關路徑（source / installed / cache）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_version_consistency", description="Phase 2: 比對 source vs cache / diff 源碼差異 / 找舊版殘留")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="analyze_hooks", description="Phase 3: 列出所有 hook events + 分析副作用（特別是 chflags/xattr）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="trace_runtime_behavior", description="Phase 4: 重現問題 + trace script 執行 + 檢查 exit code")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="identify_root_cause", description="Phase 5: 歸納根因（版本錯亂 / hook 誤觸 / 權限 / 格式）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="propose_fix", description="Phase 6: 列出修復步驟，建議用 plugin-update 或手動處理")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：debug 是探索性流程，很容易跳步驟「直接看 hook」忽略版本問題。Task list 強迫走完每個 phase，避免誤判根因。
 
@@ -54,15 +40,15 @@ TaskCreate(name="propose_fix", description="Phase 6: 列出修復步驟，建議
 # 源碼路徑（marketplace repo）
 PLUGIN_NAME="{plugin_name}"
 
-# psychquant-claude-plugins
-SRC="/Users/che/Developer/psychquant-claude-plugins/plugins/$PLUGIN_NAME"
+# public marketplace repository
+MARKETPLACE_ROOT="${MARKETPLACE_ROOT:-$(git rev-parse --show-toplevel)}"
+SRC="$MARKETPLACE_ROOT/plugins/$PLUGIN_NAME"
 
 # cache 路徑（可能有多個版本）
 ls -la ~/.claude/plugins/cache/psychquant-claude-plugins/$PLUGIN_NAME/ 2>/dev/null
 
-# che-local-plugins
-SRC_LOCAL="/Users/che/Library/CloudStorage/Dropbox/che_workspace/projects/che-claude-config/che-local-plugins/plugins/$PLUGIN_NAME"
-ls "$SRC_LOCAL" 2>/dev/null
+# optional additional marketplace supplied by the user
+[[ -n "${ADDITIONAL_MARKETPLACE_ROOT:-}" ]] && ls "$ADDITIONAL_MARKETPLACE_ROOT/plugins/$PLUGIN_NAME" 2>/dev/null
 ```
 
 ---

@@ -13,18 +13,19 @@
     "search",
     "recommendation"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "tool-finder",
-    "shortDescription": "找出任務可用的工具（MCP、Skills、CLI）或搜尋更好的替代方案",
+    "displayName": "Tool Finder",
+    "shortDescription": "Find an available MCP tool, skill, CLI, or a better alternative.",
     "longDescription": "找出任務可用的工具（MCP、Skills、CLI）或搜尋更好的替代方案",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "盤點這項任務可用的 MCP、skill 與 CLI，並比較較好的替代方案。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

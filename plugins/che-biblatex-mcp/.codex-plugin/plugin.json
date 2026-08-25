@@ -1,0 +1,33 @@
+{
+  "name": "che-biblatex-mcp",
+  "version": "0.4.0",
+  "description": "BibLaTeX MCP server — parse, validate (APA 7), auto-fix, section classify, and diff against Zotero",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "swift",
+    "biblatex",
+    "bibtex",
+    "zotero",
+    "apa",
+    "citations"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "BibLaTeX MCP",
+    "shortDescription": "Inspect and manage BibLaTeX bibliography data through MCP.",
+    "longDescription": "BibLaTeX MCP server — parse, validate (APA 7), auto-fix, section classify, and diff against Zotero",
+    "developerName": "Che Cheng",
+    "category": "Education & Research",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這份 BibLaTeX 資料的欄位一致性與缺漏。"
+    ]
+  }
+}

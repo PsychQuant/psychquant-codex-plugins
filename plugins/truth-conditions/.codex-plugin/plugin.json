@@ -1,0 +1,24 @@
+{
+  "name": "truth-conditions",
+  "version": "0.3.0",
+  "description": "文件對來源素材的忠實度查核。含 tschema-check skill：上位原則為「語意接近原文」——有據不等於語意接近，四種常見改寫（情態流失、概括替換、評價入場、動詞化標籤）都能通過真值檢核而語意變遠，且偏移方向一致。操作化為三層：(1) 句級真值條件＋語意距離；(2) 關係層（因果／條件／讓步是否還在）；(3) 邏輯層（讀者能否僅憑文件從前提推到結論，不需來源）。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Truth Conditions",
+    "shortDescription": "Audit whether a document remains faithful to its source material.",
+    "longDescription": "文件對來源素材的忠實度查核。含 tschema-check skill：上位原則為「語意接近原文」——有據不等於語意接近，四種常見改寫（情態流失、概括替換、評價入場、動詞化標籤）都能通過真值檢核而語意變遠，且偏移方向一致。操作化為三層：(1) 句級真值條件＋語意距離；(2) 關係層（因果／條件／讓步是否還在）；(3) 邏輯層（讀者能否僅憑文件從前提推到結論，不需來源）。",
+    "developerName": "Che Cheng",
+    "category": "Education & Research",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "逐句比較文件與來源，標示語意偏移、關係遺失與推論缺口。"
+    ]
+  }
+}

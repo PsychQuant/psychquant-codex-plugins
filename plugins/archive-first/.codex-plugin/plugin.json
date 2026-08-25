@@ -1,25 +1,24 @@
 {
   "name": "archive-first",
-  "version": "2.1.0",
-  "description": "Protect files from AI-assisted deletion with the Archive-First strategy. PreToolUse hooks block destructive commands on archived/ paths. Toggle protection with archived-lock/archived-unlock.",
+  "version": "2.2.0",
+  "description": "Protect archive/ and archived/ directory conventions through an explicit Codex preflight. Retained Claude event metadata is source-only.",
   "author": {
     "name": "Che Cheng"
   },
   "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "archive-first",
-    "shortDescription": "Protect files from AI-assisted deletion with the Archive-First strategy. PreToolUse hooks block destructive commands on archived/ paths. Toggle protection with archived-lock/archived-unlock.",
-    "longDescription": "Protect files from AI-assisted deletion with the Archive-First strategy. PreToolUse hooks block destructive commands on archived/ paths. Toggle protection with archived-lock/archived-unlock.",
+    "displayName": "Archive First",
+    "shortDescription": "Protect archived paths and manage explicit archive lock state.",
+    "longDescription": "Protect archive/ and archived/ directory conventions through the documented manual Codex preflight. Retained Claude PreToolUse metadata is source-only.",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這次檔案整理是否會碰到封存目錄，並先說明安全操作方式。"
     ]
-  },
-  "skills": "./commands/",
-  "hooks": "./hooks/hooks.json"
+  }
 }

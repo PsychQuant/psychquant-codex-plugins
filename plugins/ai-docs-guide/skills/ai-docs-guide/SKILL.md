@@ -1,14 +1,6 @@
 ---
 name: ai-docs-guide
-description: |
-  Query ALL AI platform documentation at once (OpenAI, Gemini, Claude).
-  Use this skill when:
-  - Comparing features across AI platforms (e.g., structured output, function calling, vision)
-  - Need to check how multiple providers handle the same concept
-  - Building multi-provider AI applications
-  - User says "all AI docs" or wants a cross-platform comparison
-argument-hint: "[topic to look up across all providers]"
-allowed-tools: WebFetch
+description: "Query ALL AI platform documentation at once (OpenAI, Gemini, Claude). Use this skill when: - Comparing features across AI platforms (e.g., structured output, function calling, vision) - Need to check how multiple providers handle the same concept - Building multi-provider AI applications - User says \"all AI docs\" or wants a cross-platform comparison Use when the user asks for ai-docs-guide or needs this workflow's documented capabilities."
 ---
 
 # All AI Docs Guide
@@ -25,7 +17,7 @@ When the user wants to compare or look up information across multiple AI provide
 
 ### Step 1: Identify the topic
 
-The user's query: $ARGUMENTS
+The user's query: the arguments supplied with the skill invocation
 
 ### Step 2: WebFetch from all three providers IN PARALLEL
 

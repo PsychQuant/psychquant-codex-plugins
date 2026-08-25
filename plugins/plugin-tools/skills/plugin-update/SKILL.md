@@ -1,18 +1,6 @@
 ---
 name: plugin-update
-description: 更新 Plugin 到最新版本（marketplace.json 同步 + marketplace update + plugin update + 安裝檢查）。當修改了任何 plugin 原始碼後需要同步、或用戶提到「更新 plugin」、「同步 plugin」、「plugin 沒生效」、「reload plugins」時使用。
-argument-hint: [plugin-name]
-allowed-tools:
-  - Bash(git:*)
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(cat:*)
-  - Bash(python3:*)
-  - Read
-  - Edit
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "更新 Plugin 到最新版本（marketplace.json 同步 + marketplace update + plugin update + 安裝檢查）。當修改了任何 plugin 原始碼後需要同步、或用戶提到「更新 plugin」、「同步 plugin」、「plugin 沒生效」、「reload plugins」時使用。 Use when the user asks for plugin-update or needs this workflow's documented capabilities."
 ---
 
 # Plugin Update — 同步與更新流程
@@ -34,21 +22,21 @@ Plugin 修改後有 5 個環節容易漏掉：
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list，每完成一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list，每完成一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ```
-TaskCreate(name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
-TaskCreate(name="detect_changes", description="Phase 1: 確認 plugin + git status + 最近 commits")
-TaskCreate(name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 AskUserQuestion")
-TaskCreate(name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
-TaskCreate(name="marketplace_update", description="Phase 3: claude plugin marketplace update")
-TaskCreate(name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
-TaskCreate(name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_marketplace", description="Phase 0: 找到 plugin 所屬的 marketplace repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_changes", description="Phase 1: 確認 plugin + git status + 最近 commits")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_external_deps", description="Phase 1.5: 偵測 MCP/CLI 依賴，不同步時 ask the user directly and wait for the answer")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="sync_marketplace_json", description="Phase 2: 比對 plugin.json 和 marketplace.json 版本，commit+push")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="marketplace_update", description="Phase 3: claude plugin marketplace update")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="plugin_install_or_update", description="Phase 4: claude plugin install/update @marketplace")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_and_report", description="Phase 5: claude plugin list 驗證 + 提醒重啟")
 ```
 
 **若 Phase 1.5 使用者選「順便更新」**，補加一筆：
 ```
-TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /mcp-tools:mcp-deploy 或 /cli-tools:cli-upgrade")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼叫 /harness-devtools:mcp-deploy 或 /harness-devtools:cli-upgrade")
 ```
 
 **為什麼強制**：plugin-update 有 5 個常被漏掉的環節（marketplace.json 沒更新、沒 push、cache 沒 sync、plugin 沒 update、沒重啟），task list 讓每一步都有可見證據。
@@ -63,8 +51,8 @@ TaskCreate(name="invoke_dependency_skill", description="Phase 1.5 auto-sync: 呼
 
 | Marketplace | 路徑 | 類型 |
 |-------------|------|------|
-| `psychquant-claude-plugins` | `/Users/che/Developer/psychquant-claude-plugins` | Git (GitHub) |
-| `che-local-plugins` | `/Users/che/Library/CloudStorage/Dropbox/che_workspace/projects/che-claude-config/che-local-plugins` | 本地目錄 |
+| 目前 public marketplace | `git rev-parse --show-toplevel` | Git repository |
+| 使用者另行提供的 marketplace | `$ADDITIONAL_MARKETPLACE_ROOT` | 選用本地目錄 |
 
 根據用戶指定的 plugin 名稱，從上面的 marketplace 中找到對應的 repo 路徑。
 
@@ -134,7 +122,7 @@ for wrapper in plugins/{name}/bin/*-wrapper.sh; do
     if [ "$HAS_BINARY" = "0" ]; then
         echo "⚠️  $BINARY_NAME not in $GITHUB_REPO latest release"
         echo "   Plugin will install but wrapper auto-download will fail."
-        echo "   → cd <MCP-source-repo> && /mcp-tools:mcp-deploy"
+        echo "   → cd <MCP-source-repo> && /harness-devtools:mcp-deploy"
     fi
 done
 ```
@@ -152,16 +140,16 @@ LATEST_VERSION=$(curl -sL "https://api.github.com/repos/$GFH_REPO/releases/lates
 
 if [ "$LOCAL_VERSION" != "$LATEST_VERSION" ]; then
     echo "⚠️  $BINARY_NAME local v$LOCAL_VERSION, latest v$LATEST_VERSION"
-    echo "   → /cli-tools:cli-upgrade $BINARY_NAME"
+    echo "   → /harness-devtools:cli-upgrade $BINARY_NAME"
 fi
 ```
 
-### Step 4: 行為決策 — AskUserQuestion 主動同步
+### Step 4: 行為決策 — ask the user directly and wait for the answer 主動同步
 
 偵測到依賴且不同步時，**主動問使用者要不要一起更新**，不只是 warn。
 plugin-update 是日常同步操作——連帶更新底層 binary 通常是想要的行為。
 
-**AskUserQuestion 格式**：
+**ask the user directly and wait for the answer 格式**：
 
 ```
 question: "此 plugin 依賴 $BINARY（$BINARY_TYPE），目前本機/release 不同步。要順便更新 binary 嗎？"
@@ -175,8 +163,8 @@ options:
 
 | 依賴類型 | 自動觸發 | 時機 |
 |---------|---------|------|
-| MCP binary | `/mcp-tools:mcp-deploy` | 在此 phase 內執行，完成後才繼續 Phase 2 |
-| CLI tool | `/cli-tools:cli-upgrade $BINARY` | 同上 |
+| MCP binary | `/harness-devtools:mcp-deploy` | 在此 phase 內執行，完成後才繼續 Phase 2 |
+| CLI tool | `/harness-devtools:cli-upgrade $BINARY` | 同上 |
 
 **狀況表**：
 
@@ -184,7 +172,7 @@ options:
 |------|------|
 | 無依賴（純 skill / rule plugin） | 跳過此 phase |
 | 有依賴且已同步 | 顯示 ✅，繼續 Phase 2 |
-| 有依賴但不同步 | **AskUserQuestion**：要順便更新 binary 嗎？ |
+| 有依賴但不同步 | **ask the user directly and wait for the answer**：要順便更新 binary 嗎？ |
 
 **為什麼 plugin-update 是 prompt-then-sync 而 plugin-deploy 是 block**：
 
@@ -204,10 +192,10 @@ MCP_SOURCE=$(find ~/Developer -maxdepth 3 -name "Package.swift" -exec grep -l "$
 if [ -n "$MCP_SOURCE" ]; then
     cd "$MCP_SOURCE"
     # 呼叫 mcp-deploy skill（建議用 Skill tool，不是 shell）
-    echo "Invoking /mcp-tools:mcp-deploy in $MCP_SOURCE..."
-    # Skill invocation: Skill(skill="mcp-tools:mcp-deploy")
+    echo "Invoking /harness-devtools:mcp-deploy in $MCP_SOURCE..."
+    # Invoke mcp-tools:mcp-deploy through the runtime's skill capability.
 else
-    echo "MCP source repo not found. Please run /mcp-tools:mcp-deploy manually from the MCP repo."
+    echo "MCP source repo not found. Please run /harness-devtools:mcp-deploy manually from the MCP repo."
 fi
 ```
 
@@ -215,7 +203,7 @@ fi
 
 ```bash
 # cli-upgrade 已知如何找 repo（從 ~/bin/$BINARY 偵測）
-# Skill invocation: Skill(skill="cli-tools:cli-upgrade", args="$BINARY_NAME")
+# Invoke cli-tools:cli-upgrade through the runtime's skill capability with $BINARY_NAME.
 ```
 
 完成後回到 Phase 2 繼續 marketplace.json sync。

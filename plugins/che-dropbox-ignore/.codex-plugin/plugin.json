@@ -15,19 +15,19 @@
     "node_modules",
     "hooks"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "che-dropbox-ignore",
-    "shortDescription": "Auto-detect and exclude build artifacts from Dropbox sync (node_modules, .build, *.xcodeproj, *.profraw, etc.) using com.dropbox.ignored xattr — Swift CLI with zero fork overhead",
+    "displayName": "Dropbox Ignore",
+    "shortDescription": "Find and exclude build artifacts from Dropbox synchronization.",
     "longDescription": "Auto-detect and exclude build artifacts from Dropbox sync (node_modules, .build, *.xcodeproj, *.profraw, etc.) using com.dropbox.ignored xattr — Swift CLI with zero fork overhead",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "掃描可排除同步的建置產物，套用前先列出所有路徑。"
     ]
-  },
-  "skills": "./commands/",
-  "hooks": "./hooks/hooks.json"
+  }
 }

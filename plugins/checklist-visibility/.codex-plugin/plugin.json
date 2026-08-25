@@ -1,0 +1,24 @@
+{
+  "name": "checklist-visibility",
+  "version": "0.1.0",
+  "description": "Intervention: auto-create TaskCreate checklists for multi-step tasks to prevent step-skipping (Gawande 2009; Hales & Pronovost 2006)",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Checklist Visibility",
+    "shortDescription": "Keep operational checklist state visible during long-running work.",
+    "longDescription": "Intervention: auto-create TaskCreate checklists for multi-step tasks to prevent step-skipping (Gawande 2009; Hales & Pronovost 2006)",
+    "developerName": "Che Cheng",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "把這項長任務整理成持續可見的檢查清單與完成狀態。"
+    ]
+  }
+}

@@ -1,17 +1,18 @@
 ---
 name: mcp-clone
-description: Clone 參考 MCP Server 到 references/ 並自動分析可升級功能
-argument-hint: <github-url> [target-mcp-project]
-allowed-tools: Bash(git:*), Bash(ls:*), Bash(mkdir:*), Bash(rm:*), Bash(gh:*), Read, Write, Edit, Grep, Glob, AskUserQuestion, Task, Skill, WebFetch
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run mcp-clone or perform its named state-changing action; never trigger automatically. Clone 參考 MCP Server 到 references/ 並自動分析可升級功能"
 ---
 
 # MCP Clone - 參考原始碼 Clone + 升級分析
 
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
+
 直接 clone 指定的 GitHub repo 到當前 MCP 專案的 `references/` 資料夾，自動分析可借鏡的功能並產生升級建議。
 
-**搜尋競品請用 `/mcp-tools:mcp-clone-references`**
-**手動升級分析請用 `/mcp-tools:mcp-upgrade`**
+**搜尋競品請用 `/harness-devtools:mcp-clone-references`**
+**手動升級分析請用 `/harness-devtools:mcp-upgrade`**
 
 ## 參數
 
@@ -24,16 +25,16 @@ disable-model-invocation: true
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="locate_target", description="Phase 0: 解析 GitHub URL + 確認目標 + 驗證存在")
-TaskCreate(name="clone_to_references", description="Phase 1: 建 references/ + .gitignore + clone + 驗證")
-TaskCreate(name="create_readme", description="Phase 2: 寫 references/README.md 記錄 ref repo 資訊")
-TaskCreate(name="auto_analyze", description="Phase 3: 快速掃描 ref + 比對自己的 MCP 專案")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="locate_target", description="Phase 0: 解析 GitHub URL + 確認目標 + 驗證存在")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="clone_to_references", description="Phase 1: 建 references/ + .gitignore + clone + 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_readme", description="Phase 2: 寫 references/README.md 記錄 ref repo 資訊")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="auto_analyze", description="Phase 3: 快速掃描 ref + 比對自己的 MCP 專案")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -69,7 +70,7 @@ MCP_PROJECT_DIR=~/Library/CloudStorage/Dropbox/che_workspace/projects/mcp/$2
 ls -d ~/Library/CloudStorage/Dropbox/che_workspace/projects/mcp/che-*/
 ```
 
-使用 `AskUserQuestion` 讓使用者選擇目標專案。
+使用 `ask the user directly and wait for the answer` 讓使用者選擇目標專案。
 
 ### Step 3: 驗證目標專案存在
 
@@ -241,8 +242,8 @@ head -20 "$CLONE_DIR/README.md"
 ## 下一步
 
 - [ ] 確認要實作哪些功能
-- [ ] 用 `/mcp-tools:mcp-upgrade features` 執行正式升級流程
-- [ ] 完成後用 `/mcp-tools:mcp-deploy` 部署新版
+- [ ] 用 `/harness-devtools:mcp-upgrade features` 執行正式升級流程
+- [ ] 完成後用 `/harness-devtools:mcp-deploy` 部署新版
 ```
 
 ### Step 2: 儲存報告
@@ -255,12 +256,12 @@ mkdir -p "$MCP_PROJECT_DIR/docs"
 
 ### Step 3: 詢問是否執行升級
 
-使用 `AskUserQuestion` 詢問：
+使用 `ask the user directly and wait for the answer` 詢問：
 
 > 分析完成！發現 {N} 個可借鏡的功能。要怎麼處理？
 
 **選項**：
-- **執行 mcp-upgrade** — 串接 `/mcp-tools:mcp-upgrade features` 正式升級
+- **執行 mcp-upgrade** — 串接 `/harness-devtools:mcp-upgrade features` 正式升級
 - **我先看報告** — 結束，使用者自行決定
 - **直接開始實作** — 從高優先功能開始實作
 
@@ -301,31 +302,31 @@ done
 
 ```bash
 # Clone 指定 repo 到當前 MCP 專案
-/mcp-tools:mcp-clone https://github.com/s-morgan-jeffries/apple-mail-mcp
+/harness-devtools:mcp-clone https://github.com/s-morgan-jeffries/apple-mail-mcp
 
 # Clone 到指定 MCP 專案
-/mcp-tools:mcp-clone https://github.com/user/repo che-apple-mail-mcp
+/harness-devtools:mcp-clone https://github.com/user/repo che-apple-mail-mcp
 
 # 列出所有 references
-/mcp-tools:mcp-clone --list
+/harness-devtools:mcp-clone --list
 ```
 
 ### 與其他命令的關係
 
 ```
-/mcp-tools:mcp-clone <url>           直接 clone + 分析
+/harness-devtools:mcp-clone <url>           直接 clone + 分析
         │
         ├── 自動產生功能比較和升級建議
         │
         ▼
-/mcp-tools:mcp-upgrade features  （可選）正式升級流程
+/harness-devtools:mcp-upgrade features  （可選）正式升級流程
         │
         ▼
-/mcp-tools:mcp-deploy            部署新版
+/harness-devtools:mcp-deploy            部署新版
 ```
 
 | 命令 | 用途 | 輸入 |
 |------|------|------|
-| `/mcp-tools:mcp-clone` | 給 URL，clone + 分析 | GitHub URL |
-| `/mcp-tools:mcp-clone-references` | 搜尋競品，批次 clone | 關鍵字 |
-| `/mcp-tools:mcp-upgrade` | 正式升級流程 | focus area |
+| `/harness-devtools:mcp-clone` | 給 URL，clone + 分析 | GitHub URL |
+| `/harness-devtools:mcp-clone-references` | 搜尋競品，批次 clone | 關鍵字 |
+| `/harness-devtools:mcp-upgrade` | 正式升級流程 | focus area |

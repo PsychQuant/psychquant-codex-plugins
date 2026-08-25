@@ -1,17 +1,6 @@
 ---
 name: plugin-health
-description: 檢查所有已安裝 plugin 的健康狀態（載入錯誤、版本不同步、hook 格式、腳本權限、MCP binary 缺失）。當用戶提到「plugin 有問題」、「plugin 載不出來」、「檢查 plugin 狀態」、「plugin failed to load」、「plugin 診斷」時使用。
-allowed-tools:
-  - Bash(claude:*)
-  - Bash(ls:*)
-  - Bash(file:*)
-  - Bash(chmod:*)
-  - Bash(python3:*)
-  - Bash(jq:*)
-  - Read
-  - Grep
-  - Glob
-  - AskUserQuestion
+description: "檢查所有已安裝 plugin 的健康狀態（載入錯誤、版本不同步、hook 格式、腳本權限、MCP binary 缺失）。當用戶提到「plugin 有問題」、「plugin 載不出來」、「檢查 plugin 狀態」、「plugin failed to load」、「plugin 診斷」時使用。 Use when the user asks for plugin-health or needs this workflow's documented capabilities."
 ---
 
 # Plugin Health Check
@@ -22,20 +11,20 @@ allowed-tools:
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list：
 
 ```
-TaskCreate(name="list_plugins_and_status", description="Phase 1: claude plugin list + claude plugin marketplace list")
-TaskCreate(name="check_hook_format", description="Phase 2 Check 1: 掃 hooks.json 格式錯誤")
-TaskCreate(name="check_script_permissions", description="Phase 2 Check 2: .sh 檔是否 executable")
-TaskCreate(name="check_plugin_json", description="Phase 2 Check 3: plugin.json 必要欄位")
-TaskCreate(name="check_mcp_binaries", description="Phase 2 Check 4: MCP wrapper 引用的 binary 是否存在 + universal")
-TaskCreate(name="check_directory_structure", description="Phase 2 Check 5: .claude-plugin 等目錄結構")
-TaskCreate(name="check_version_sync", description="Phase 3: marketplace.json vs installed 版本同步")
-TaskCreate(name="report_summary", description="Phase 4: 彙整所有 issue，排優先級，列修復步驟")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="list_plugins_and_status", description="Phase 1: claude plugin list + claude plugin marketplace list")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_hook_format", description="Phase 2 Check 1: 掃 hooks.json 格式錯誤")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_script_permissions", description="Phase 2 Check 2: .sh 檔是否 executable")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_plugin_json", description="Phase 2 Check 3: plugin.json 必要欄位")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_mcp_binaries", description="Phase 2 Check 4: MCP wrapper 引用的 binary 是否存在 + universal")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_directory_structure", description="Phase 2 Check 5: .claude-plugin 等目錄結構")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_version_sync", description="Phase 3: marketplace.json vs installed 版本同步")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_summary", description="Phase 4: 彙整所有 issue，排優先級，列修復步驟")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：plugin-health 跑很多獨立檢查，沒 task list 容易少做（特別是 MCP binary check 和 version sync），這些 silent failure 最傷。
 
@@ -150,15 +139,26 @@ claude plugin validate {plugin_source_path} 2>&1
 cat {plugin_source_path}/.mcp.json | python3 -c "
 import json, sys, os
 d = json.load(sys.stdin)
-for name, cfg in d.items():
+if set(d) != {'mcpServers'}:
+    raise SystemExit('INVALID: top level must contain only mcpServers')
+servers = d.get('mcpServers', {})
+if not isinstance(servers, dict):
+    raise SystemExit('INVALID: mcpServers must be an object')
+if not servers:
+    print('OK: no MCP servers declared')
+for name, cfg in servers.items():
     cmd = cfg.get('command', '')
-    # 替換 CLAUDE_PLUGIN_ROOT
-    cmd = cmd.replace('\${CLAUDE_PLUGIN_ROOT}', '{plugin_source_path}')
-    if cmd.startswith('/') or cmd.startswith('./'):
-        if os.path.isfile(cmd) and os.access(cmd, os.X_OK):
-            print(f'OK: {name} → {cmd}')
+    if os.path.isabs(cmd):
+        resolved = cmd
+    elif cmd.startswith('./'):
+        resolved = os.path.normpath(os.path.join('{plugin_source_path}', cmd[2:]))
+    else:
+        resolved = ''
+    if resolved:
+        if os.path.isfile(resolved) and os.access(resolved, os.X_OK):
+            print(f'OK: {name} → {resolved}')
         else:
-            print(f'MISSING: {name} → {cmd}')
+            print(f'MISSING: {name} → {resolved}')
     else:
         # 外部命令，用 which 檢查
         import shutil
@@ -189,7 +189,7 @@ ls {plugin_source_path}/.claude-plugin/hooks/ 2>/dev/null && echo "ERROR: hooks/
 ### psychquant-claude-plugins
 
 ```bash
-cd /Users/che/Developer/psychquant-claude-plugins
+cd "${MARKETPLACE_ROOT:-$(git rev-parse --show-toplevel)}"
 python3 -c "
 import json, os
 

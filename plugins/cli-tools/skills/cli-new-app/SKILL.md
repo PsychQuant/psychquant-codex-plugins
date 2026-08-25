@@ -1,8 +1,6 @@
 ---
 name: cli-new-app
-description: 建立新的 Swift CLI 專案骨架（Package.swift + ArgumentParser + Version.swift + .gitignore）
-argument-hint: <project-name>
-allowed-tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
+description: "建立新的 Swift CLI 專案骨架（Package.swift + ArgumentParser + Version.swift + .gitignore） Use when the user asks for cli-new-app or needs this workflow's documented capabilities."
 ---
 
 # CLI New App — 建立 Swift CLI 專案
@@ -17,7 +15,7 @@ Scaffold 一個新的 Swift CLI 專案，包含完整的開發結構。
 
 ## Phase 0: 收集資訊
 
-如果沒有提供專案名稱，用 AskUserQuestion 詢問：
+如果沒有提供專案名稱，用 ask the user directly and wait for the answer 詢問：
 
 1. **專案名稱**（kebab-case）
 2. **Binary 名稱**（預設同專案名稱）
@@ -124,7 +122,7 @@ git commit -m "init: {binary-name} — {description}"
 
 ### 建立 GitHub Repo（可選）
 
-用 AskUserQuestion 詢問是否建立 GitHub repo：
+用 ask the user directly and wait for the answer 詢問是否建立 GitHub repo：
 
 ```bash
 gh repo create {owner}/{project-name} --public --source=. --push
@@ -158,5 +156,5 @@ swift build
 下一步：
 1. 加入你的 subcommands
 2. `swift build` 測試
-3. `/cli-tools:cli-deploy` 發布
+3. `/harness-devtools:cli-deploy` 發布
 ```

@@ -1,16 +1,17 @@
 ---
 name: mcp-install
-description: 從 GitHub Release 安裝 MCP Server 到 ~/bin
-argument-hint: [version]
-allowed-tools: Bash(gh:*), Bash(curl:*), Bash(chmod:*), Bash(ls:*), Bash(mkdir:*), Bash(rm:*), Read, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run mcp-install or perform its named state-changing action; never trigger automatically. 從 GitHub Release 安裝 MCP Server 到 ~/bin"
 ---
 
 # MCP Install - 從 GitHub 安裝 MCP Server
 
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
+
 從 GitHub Release 下載並安裝 MCP Server binary 到 `~/bin`。
 
-**部署新版本請用 `/mcp-tools:mcp-deploy`**
+**部署新版本請用 `/harness-devtools:mcp-deploy`**
 
 ## 參數
 
@@ -23,16 +24,16 @@ disable-model-invocation: true
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 讀專案資訊 + 確認 GitHub repo")
-TaskCreate(name="version_selection", description="Phase 1: 選版本（latest / 指定 / list）")
-TaskCreate(name="download_and_install", description="Phase 2: 確認 ~/bin + 取 binary 名 + 下載 + 設權限 + 驗證")
-TaskCreate(name="report", description="Phase 3: 輸出完成報告")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 讀專案資訊 + 確認 GitHub repo")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="version_selection", description="Phase 1: 選版本（latest / 指定 / list）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="download_and_install", description="Phase 2: 確認 ~/bin + 取 binary 名 + 下載 + 設權限 + 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report", description="Phase 3: 輸出完成報告")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 

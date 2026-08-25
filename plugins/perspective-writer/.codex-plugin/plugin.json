@@ -1,24 +1,24 @@
 {
   "name": "perspective-writer",
-  "version": "2.3.0",
+  "version": "4.2.0",
   "description": "Write letters, emails, autobiographies, and formal documents by simulating the writer's authentic voice. Uses Tarski's T-Schema to ensure every sentence has a concrete referent, and a 6-phase process (understand writer, understand recipient, simulate, write, anti-pattern check, iterate) to produce writing that sounds like a real person, not AI.",
   "author": {
     "name": "Che Cheng"
   },
-  "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "perspective-writer",
-    "shortDescription": "Write letters, emails, autobiographies, and formal documents by simulating the writer's authentic voice. Uses Tarski's T-Schema to ensure every sentence has a concrete referent, and a 6-phase process (understand writer, understand recipient, simulate, write, anti-pattern check, iterate) to produce writing that sounds like a real person, not AI.",
+    "displayName": "Perspective Writer",
+    "shortDescription": "Draft authentic letters, email, and formal personal writing.",
     "longDescription": "Write letters, emails, autobiographies, and formal documents by simulating the writer's authentic voice. Uses Tarski's T-Schema to ensure every sentence has a concrete referent, and a 6-phase process (understand writer, understand recipient, simulate, write, anti-pattern check, iterate) to produce writing that sounds like a real person, not AI.",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Communication",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "依我的語氣與具體情境草擬這封信，避免空泛或機械式措辭。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

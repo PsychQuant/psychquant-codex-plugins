@@ -1,0 +1,24 @@
+{
+  "name": "che-pptx-mcp",
+  "version": "0.1.2",
+  "description": "PowerPoint (.pptx) MCP server — PresentationML 解析與生成：slides、shapes、tables、notes、theme、markdown 匯出。 v0.1.0: 首次 marketplace 發布。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "UNSPECIFIED",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "PowerPoint MCP",
+    "shortDescription": "Inspect, create, and modify PowerPoint presentations through MCP.",
+    "longDescription": "PowerPoint (.pptx) MCP server — PresentationML 解析與生成：slides、shapes、tables、notes、theme、markdown 匯出。 v0.1.0: 首次 marketplace 發布。",
+    "developerName": "Che Cheng",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這份簡報的結構與版面，提出可直接套用的修改。"
+    ]
+  }
+}

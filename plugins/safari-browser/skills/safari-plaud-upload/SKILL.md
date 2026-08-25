@@ -1,9 +1,6 @@
 ---
 name: safari-plaud-upload
-description: Upload audio files to Plaud via Safari. Use when the user asks to upload a recording to Plaud, add tracks to a Plaud folder, or trigger Plaud transcription from a file that is already on disk.
-allowed-tools:
-  - Bash(safari-browser:*)
-  - Bash(safari-browser *)
+description: "Upload audio files to Plaud via Safari. Use when the user asks to upload a recording to Plaud, add tracks to a Plaud folder, or trigger Plaud transcription from a file that is already on disk. Use when the user asks for safari-plaud-upload or needs this workflow's documented capabilities."
 ---
 
 # safari-plaud-upload
@@ -18,8 +15,8 @@ Trigger phrases:
 - "send this file to Plaud for transcription"
 
 Do NOT trigger for:
-- Querying Plaud transcription status → use `plaud-transcriber:plaud-status` instead.
-- Downloading transcripts → use `plaud-transcriber:plaud-download` instead.
+- Querying transcription status → use a compatible status skill exposed in the current runtime instead.
+- Downloading transcripts → use a compatible transcript-download skill exposed in the current runtime instead.
 - Chrome / non-Safari browser automation → use a Chrome-based tool.
 
 ## Preconditions

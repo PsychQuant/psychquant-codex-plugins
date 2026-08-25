@@ -1,7 +1,7 @@
 {
   "name": "che-word-mcp",
-  "version": "1.17.0",
-  "description": "Word MCP Server - Swift 原生 OOXML 操作，148 個工具，支援 Dual-Mode + Session 狀態管理",
+  "version": "3.22.0",
+  "description": "Word (.docx) MCP server — Swift-native OOXML 讀寫，245 tools（段落/表格/樣式/註腳/追蹤修訂/方程式/內容控制/欄位/腳本管線 export_script·get_script_coverage·execute_script 等），無需安裝 Word。Built on ooxml-swift v1.5.0。release history 見 CHANGELOG。",
   "author": {
     "name": "Che Cheng"
   },
@@ -14,18 +14,20 @@
     "document",
     "swift"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-word-mcp",
-    "shortDescription": "Word MCP Server - Swift 原生 OOXML 操作，148 個工具，支援 Dual-Mode + Session 狀態管理",
-    "longDescription": "Word MCP Server - Swift 原生 OOXML 操作，148 個工具，支援 Dual-Mode + Session 狀態管理",
+    "displayName": "Word MCP",
+    "shortDescription": "Inspect, create, and edit Word documents with native OOXML tools.",
+    "longDescription": "Word (.docx) MCP server — Swift-native OOXML 讀寫，245 tools（段落/表格/樣式/註腳/追蹤修訂/方程式/內容控制/欄位/腳本管線 export_script·get_script_coverage·execute_script 等），無需安裝 Word。Built on ooxml-swift v1.5.0。release history 見 CHANGELOG。",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這份 Word 文件的結構與格式，保留原檔並提出修改。"
     ]
-  },
-  "mcpServers": "./.mcp.json"
+  }
 }

@@ -1,0 +1,26 @@
+{
+  "name": "bestocr",
+  "version": "0.10.0",
+  "description": "bestOCR for agents: the bestocr-mcp MCP server (evidence-based multi-engine OCR — triage: per-page measurement of whether a file needs OCR at all (text-layer / structure probe, route recommendation, optional pdftotext-vs-Vision divergence); pipeline: one call from input to a deliverable docx, with never-overwrite and output validation enforced in the binary; ocr with auto routing + fallback chain; consensus with six pluggable adjudicators (ds-lite/majority/ds-full/prior-weighted/irt/rover, selectable via adjudicator param, tradeoffs never ranked); recommend/list_engines/list_models; ocr_status/ocr_result async polling; notarized binary auto-downloaded on install) plus workflow skills (ocr — the single entry point: triage first, then text-direct / render-and-read / OCR-chain routing; ocr-to — thin shell over pipeline, math → native OMath via pandoc when available, macdoc otherwise; compare — local vs cloud reference; evidence-ingest — runlog → T2 gate). Document-assembly engines (doc.paddleocr-pipeline, doc.marker) are routed by document class. Recommendations are evidence-labelled, never guesses.",
+  "author": {
+    "name": "PsychQuant",
+    "url": "https://github.com/PsychQuant/bestOCR"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "bestOCR",
+    "shortDescription": "Triage documents and route OCR through measured engines and fallbacks.",
+    "longDescription": "bestOCR for agents: the bestocr-mcp MCP server (evidence-based multi-engine OCR — triage: per-page measurement of whether a file needs OCR at all (text-layer / structure probe, route recommendation, optional pdftotext-vs-Vision divergence); pipeline: one call from input to a deliverable docx, with never-overwrite and output validation enforced in the binary; ocr with auto routing + fallback chain; consensus with six pluggable adjudicators (ds-lite/majority/ds-full/prior-weighted/irt/rover, selectable via adjudicator param, tradeoffs never ranked); recommend/list_engines/list_models; ocr_status/ocr_result async polling; notarized binary auto-downloaded on install) plus workflow skills (ocr — the single entry point: triage first, then text-direct / render-and-read / OCR-chain routing; ocr-to — thin shell over pipeline, math → native OMath via pandoc when available, macdoc otherwise; compare — local vs cloud reference; evidence-ingest — runlog → T2 gate). Document-assembly engines (doc.paddleocr-pipeline, doc.marker) are routed by document class. Recommendations are evidence-labelled, never guesses.",
+    "developerName": "PsychQuant",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "先判斷這份文件是否需要 OCR，再依證據選擇引擎與備援流程。"
+    ]
+  }
+}

@@ -1,16 +1,14 @@
 ---
 name: mcp-debug
-description: MCP Server 功能除錯（框架分析、權限問題、錯誤診斷）
-argument-hint: <mcp-server-name> [error-message]
-allowed-tools: Bash(sdef:*), Bash(osascript:*), Bash(claude mcp:*), Bash(pkill:*), Bash(swift:*), Bash(tccutil:*), Bash(open:*), Bash(lipo:*), Bash(file:*), Bash(shasum:*), Bash(cp:*), Bash(chmod:*), Bash(rm:*), Bash(ls:*), Bash(grep:*), Bash(codesign:*), Read, Write, Grep, Glob
+description: "MCP Server 功能除錯（框架分析、權限問題、錯誤診斷） Use when the user asks for mcp-debug or needs this workflow's documented capabilities."
 ---
 
 # MCP Debug - 功能除錯
 
 當 MCP Server 功能有問題時，使用此流程診斷。
 
-**連線問題請用 `/mcp-tools:mcp-diagnose`**
-**完整測試請用 `/mcp-tools:mcp-test`**
+**連線問題請用 `/harness-devtools:mcp-diagnose`**
+**完整測試請用 `/harness-devtools:mcp-test`**
 
 ## 參數
 
@@ -21,16 +19,16 @@ allowed-tools: Bash(sdef:*), Bash(osascript:*), Bash(claude mcp:*), Bash(pkill:*
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="quick_diagnose", description="Phase 0: 建除錯日誌目錄 + 檢查連線 + 快速測試 + 錯誤分析")
-TaskCreate(name="identify_framework", description="Phase 1: 找原始碼 + 判斷框架（Swift/Python/TS）")
-TaskCreate(name="diagnosis_report", description="Phase 2: 產生報告 + 儲存")
-TaskCreate(name="post_fix_verify", description="Phase 3: 若修復了，重新 build + sync binary 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="quick_diagnose", description="Phase 0: 建除錯日誌目錄 + 檢查連線 + 快速測試 + 錯誤分析")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="identify_framework", description="Phase 1: 找原始碼 + 判斷框架（Swift/Python/TS）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="diagnosis_report", description="Phase 2: 產生報告 + 儲存")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="post_fix_verify", description="Phase 3: 若修復了，重新 build + sync binary 驗證")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -62,7 +60,7 @@ claude mcp list 2>&1 | grep -A1 "$1"
 
 **結果判讀**：
 - `✓ Connected` → 連線正常，進入 Phase 1
-- `✗ Failed` 或找不到 → 先用 `/mcp-tools:mcp-diagnose`
+- `✗ Failed` 或找不到 → 先用 `/harness-devtools:mcp-diagnose`
 
 ### Step 2: 快速測試（3 個讀取類 tools）
 

@@ -1,10 +1,6 @@
 ---
 name: grind
-description: |
-  Lean 4 自動證明磨削。廣度優先掃描所有 sorry，按難度排序，
-  逐一嘗試證明，每解一個就 commit。搭配 lean-prover agent 做深度嘗試。
-  當用戶說「開始證明」、「grind」、「消除 sorry」、「prove all」時觸發。
-argument-hint: "[lean_project_path] [--max-attempts N] [--dry-run]"
+description: "Lean 4 自動證明磨削。廣度優先掃描所有 sorry，按難度排序， 逐一嘗試證明，每解一個就 commit。搭配 lean-prover agent 做深度嘗試。 當用戶說「開始證明」、「grind」、「消除 sorry」、「prove all」時觸發。 Use when the user asks for grind or needs this workflow's documented capabilities."
 ---
 
 # Lean 4 Proof Grinder
@@ -145,7 +141,7 @@ for sorry in sorted_sorries:
 
 #### P4: Deep
 
-啟動 `lean-prover` agent（見 agents/lean-prover.md），給它：
+啟動 `lean-prover` adapter（見 `../lean-prover/SKILL.md`），給它：
 - 完整的定理陳述
 - 周圍的定義和相關 lemma
 - 之前失敗的嘗試和錯誤

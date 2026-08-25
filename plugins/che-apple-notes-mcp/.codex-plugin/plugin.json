@@ -1,6 +1,6 @@
 {
   "name": "che-apple-notes-mcp",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "macOS Apple Notes MCP server — SQLite fast read + AppleScript write, 18 tools, FDA fallback",
   "author": {
     "name": "Che Cheng"
@@ -15,20 +15,20 @@
     "sqlite",
     "productivity"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-apple-notes-mcp",
-    "shortDescription": "macOS Apple Notes MCP server — SQLite fast read + AppleScript write, 18 tools, FDA fallback",
+    "displayName": "Apple Notes MCP",
+    "shortDescription": "Search, read, create, and organize notes in Apple Notes.",
     "longDescription": "macOS Apple Notes MCP server — SQLite fast read + AppleScript write, 18 tools, FDA fallback",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "搜尋 Apple Notes 中與這個主題相關的筆記並整理重點。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json",
-  "mcpServers": "./.mcp.json"
+  }
 }

@@ -5,20 +5,23 @@
   "author": {
     "name": "Che Cheng"
   },
-  "license": "MIT",
-  "keywords": [],
   "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
   "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "license": "MIT",
+  "keywords": [],
+  "skills": "./skills/",
   "interface": {
-    "displayName": "cli-tools",
-    "shortDescription": "CLI tool lifecycle management — build, deploy, install, upgrade Swift CLI tools via GitHub Releases",
+    "displayName": "CLI Tools",
+    "shortDescription": "Build, release, install, and upgrade command-line tools.",
     "longDescription": "CLI tool lifecycle management — build, deploy, install, upgrade Swift CLI tools via GitHub Releases",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "規劃這個 CLI 的建置與發布流程；任何發布動作前先確認。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

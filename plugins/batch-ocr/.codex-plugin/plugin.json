@@ -1,0 +1,34 @@
+{
+  "name": "batch-ocr",
+  "version": "0.1.0",
+  "description": "Orchestration layer for batch OCR pipelines — PDF→PNG split, parallel macdoc OCR with SSH-tunnel health check + auto-retry, per-page md merge, idempotent resume, structured progress logs. Wraps the boilerplate that every 'OCR a folder of PDFs' task otherwise re-derives.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "ocr",
+    "batch",
+    "pipeline",
+    "macdoc",
+    "ollama",
+    "pdf",
+    "parallel",
+    "ssh-tunnel"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Batch OCR",
+    "shortDescription": "Run resumable, parallel OCR pipelines for folders of PDF files.",
+    "longDescription": "Orchestration layer for batch OCR pipelines — PDF→PNG split, parallel macdoc OCR with SSH-tunnel health check + auto-retry, per-page md merge, idempotent resume, structured progress logs. Wraps the boilerplate that every 'OCR a folder of PDFs' task otherwise re-derives.",
+    "developerName": "Che Cheng",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "把這批 PDF 做成可續跑的 OCR 工作，先檢查輸出位置與既有進度。"
+    ]
+  }
+}

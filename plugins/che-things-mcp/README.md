@@ -165,8 +165,17 @@ This plugin requires macOS permissions:
 
 ## Version
 
-Plugin version: 1.6.1 (matches MCP server version)
+Plugin version: 1.6.2 (matches MCP server version)
+
+### Changelog
+
+- **1.6.2** (2026-04-22) — Wrapper auto-download now version-aware (re-downloads when `~/bin/CheThingsMCP` lags upstream)
+- **1.6.1** — Earlier patch releases tracked in [upstream CHANGELOG](https://github.com/PsychQuant/che-things-mcp/blob/main/CHANGELOG.md)
 
 ## Author
 
 Created by **Che Cheng** ([@kiki830621](https://github.com/kiki830621))
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before first use, setup, or stale-version diagnosis, consult `hooks/check-mcp.sh` and run `"$PLUGIN_ROOT/hooks/check-mcp.sh"` only after authorizing its possible binary download and legacy Claude registration side effects. That script is the exact availability/update reference; the plugin's `.mcp.json` is the Codex server declaration. Do not treat availability as permission to create or modify Things tasks: preserve the confirmation behavior of the relevant task skill.

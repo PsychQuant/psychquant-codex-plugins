@@ -1,0 +1,25 @@
+{
+  "name": "che-pdf-mcp",
+  "version": "0.1.3",
+  "description": "PDF 文件處理 MCP server — PDFKit 解析與文字提取、Vision OCR（原生 macOS）、圖片/區域擷取、亂碼區域偵測。 v0.1.0: 首次 marketplace 發布。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "PDF MCP",
+    "shortDescription": "Inspect, convert, OCR, and edit PDF documents through MCP.",
+    "longDescription": "PDF 文件處理 MCP server — PDFKit 解析與文字提取、Vision OCR（原生 macOS）、圖片/區域擷取、亂碼區域偵測。 v0.1.0: 首次 marketplace 發布。",
+    "developerName": "Che Cheng",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這份 PDF 的文字層與頁面結構，再建議適合的處理方式。"
+    ]
+  }
+}

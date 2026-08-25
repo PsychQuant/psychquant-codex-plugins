@@ -13,18 +13,19 @@
     "macos",
     "automation"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "che-archive-lines",
-    "shortDescription": "歸檔 LINE macOS 聊天記錄到文字檔",
+    "displayName": "LINE Chat Archive",
+    "shortDescription": "Archive the current LINE for macOS conversation to a text file.",
     "longDescription": "歸檔 LINE macOS 聊天記錄到文字檔",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Communication",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查目前 LINE 對話的歸檔設定，儲存前先確認目的地。"
     ]
-  },
-  "skills": "./commands/"
+  }
 }

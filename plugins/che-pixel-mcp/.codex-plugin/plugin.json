@@ -1,6 +1,6 @@
 {
   "name": "che-pixel-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pixel MCP Server — Swift 原生 Core Image 操作，36 個工具，200+ 濾鏡，Session-based 點陣圖形編輯",
   "author": {
     "name": "Che Cheng"
@@ -14,18 +14,19 @@
     "core-image",
     "swift"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-pixel-mcp",
-    "shortDescription": "Pixel MCP Server — Swift 原生 Core Image 操作，36 個工具，200+ 濾鏡，Session-based 點陣圖形編輯",
+    "displayName": "Pixel MCP",
+    "shortDescription": "Create and edit raster images with Core Image operations.",
     "longDescription": "Pixel MCP Server — Swift 原生 Core Image 操作，36 個工具，200+ 濾鏡，Session-based 點陣圖形編輯",
     "developerName": "Che Cheng",
-    "category": "creative",
+    "category": "Creativity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "規劃這張點陣圖的編修流程，保留原檔並輸出新版本。"
     ]
-  },
-  "mcpServers": "./.mcp.json"
+  }
 }

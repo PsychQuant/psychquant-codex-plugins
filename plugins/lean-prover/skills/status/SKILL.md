@@ -1,9 +1,6 @@
 ---
 name: status
-description: |
-  顯示 Lean 4 專案的證明進度：sorry/axiom 數量、已證明定理、lake build 狀態。
-  當用戶說「proof status」、「進度」、「還剩多少 sorry」時觸發。
-argument-hint: "[lean_project_path]"
+description: "顯示 Lean 4 專案的證明進度：sorry/axiom 數量、已證明定理、lake build 狀態。 當用戶說「proof status」、「進度」、「還剩多少 sorry」時觸發。 Use when the user asks for status or needs this workflow's documented capabilities."
 ---
 
 # Lean 4 Proof Status

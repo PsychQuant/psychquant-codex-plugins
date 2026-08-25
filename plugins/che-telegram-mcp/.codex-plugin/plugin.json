@@ -1,7 +1,7 @@
 {
   "name": "che-telegram-mcp",
-  "version": "1.1.0",
-  "description": "Telegram MCP Server Plugin — Bot API + 個人帳號 TDLib 全功能存取，28+ 工具，Keychain 密鑰管理",
+  "version": "1.3.2",
+  "description": "Telegram MCP Server Plugin — Bot API + 個人帳號 TDLib 全功能存取，28+ 工具，Keychain 密鑰管理。v1.3.2: lock-refused 分支 emit MCP JSON-RPC error envelope，取代通用 -32000",
   "author": {
     "name": "Che Cheng"
   },
@@ -16,20 +16,20 @@
     "macos",
     "keychain"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-telegram-mcp",
-    "shortDescription": "Telegram MCP Server Plugin — Bot API + 個人帳號 TDLib 全功能存取，28+ 工具，Keychain 密鑰管理",
-    "longDescription": "Telegram MCP Server Plugin — Bot API + 個人帳號 TDLib 全功能存取，28+ 工具，Keychain 密鑰管理",
+    "displayName": "Telegram MCP",
+    "shortDescription": "Search chats and manage Telegram messages with confirmation gates.",
+    "longDescription": "Telegram MCP Server Plugin — Bot API + 個人帳號 TDLib 全功能存取，28+ 工具，Keychain 密鑰管理。v1.3.2: lock-refused 分支 emit MCP JSON-RPC error envelope，取代通用 -32000",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Communication",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "搜尋相關 Telegram 對話並草擬訊息；實際傳送前先讓我確認。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json",
-  "mcpServers": "./.mcp.json"
+  }
 }

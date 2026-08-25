@@ -1,0 +1,34 @@
+{
+  "name": "plaud-mcp-connector",
+  "version": "0.8.1",
+  "description": "Full-text transcript search and audio upload on top of the official Plaud MCP. Runs @plaud-ai/mcp (fetched from npm at launch), then adds the two things it cannot do. Independent third-party plugin — not affiliated with or supported by Plaud Inc.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "homepage": "https://plaud-mcp-connector.vercel.app",
+  "repository": "https://github.com/PsychQuant/plaud-mcp-connector",
+  "license": "MIT",
+  "keywords": [
+    "plaud",
+    "mcp",
+    "transcription",
+    "full-text-search",
+    "voice-notes"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Plaud MCP Connector",
+    "shortDescription": "Search Plaud transcripts and upload audio through an MCP bridge.",
+    "longDescription": "Full-text transcript search and audio upload on top of the official Plaud MCP. Runs @plaud-ai/mcp (fetched from npm at launch), then adds the two things it cannot do. Independent third-party plugin — not affiliated with or supported by Plaud Inc.",
+    "developerName": "Che Cheng",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "搜尋 Plaud 逐字稿中的相關片段，整理時間點與上下文。"
+    ]
+  }
+}

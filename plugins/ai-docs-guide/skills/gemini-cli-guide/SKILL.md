@@ -1,18 +1,6 @@
 ---
 name: gemini-cli-guide
-description: |
-  Query Google Gemini CLI configuration, features, and documentation.
-  Use this skill proactively when the conversation involves:
-  - Gemini CLI installation, setup, or authentication
-  - Gemini CLI configuration (GEMINI.md, settings, themes)
-  - Gemini CLI commands, flags, slash commands
-  - Gemini CLI features (sandbox, plan mode, yolo, skills, hooks)
-  - Gemini CLI model routing, model steering
-  - Gemini CLI extensions, MCP, ACP mode
-  - Gemini CLI headless/non-interactive mode
-  - Gemini CLI policy engine, trusted folders
-  - Gemini CLI session management, checkpointing, rewind
-allowed-tools: Bash, WebFetch
+description: "Query Google Gemini CLI configuration, features, and documentation. Use this skill proactively when the conversation involves: - Gemini CLI installation, setup, or authentication - Gemini CLI configuration (GEMINI.md, settings, themes) - Gemini CLI commands, flags, slash commands - Gemini CLI features (sandbox, plan mode, yolo, skills, hooks) - Gemini CLI model routing, model steering - Gemini CLI extensions, MCP, ACP mode - Gemini CLI headless/non-interactive mode - Gemini CLI policy engine, trusted folders - Gemini CLI session management, checkpointing, rewind Use when the user asks for gemini-cli-guide or needs this workflow's documented capabilities."
 ---
 
 # Gemini CLI Docs Guide
@@ -133,7 +121,7 @@ Prepend `https://geminicli.com` to paths:
 | Headless mode | /docs/cli/headless |
 
 ```
-WebFetch("https://geminicli.com/docs/cli/cli-reference", "Extract documentation about...")
+Use the available web-fetch capability to retrieve `https://geminicli.com/docs/cli/cli-reference` and extract the relevant documentation.
 ```
 
 ### Step 3: Parse and respond

@@ -1,0 +1,24 @@
+{
+  "name": "propositions",
+  "version": "0.2.1",
+  "description": "Author-claim infrastructure for academic LaTeX manuscripts: line-addressable propositions (JSONL), R1-R13 mechanical validator, audit chain (symbols / citations / code-manuscript / prop-iso), extraction discipline, and the domain-general manuscript-QA skills (clarity-audit, proofread, manuscript-audit). Supports propositions-ledger schema versions up to 1.5 (v1.2+/v1.4+ rules applied conditionally). Originally developed as the 'Locke project'.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Propositions",
+    "shortDescription": "Maintain line-addressable claims and audit academic manuscripts.",
+    "longDescription": "Author-claim infrastructure for academic LaTeX manuscripts: line-addressable propositions (JSONL), R1-R13 mechanical validator, audit chain (symbols / citations / code-manuscript / prop-iso), extraction discipline, and the domain-general manuscript-QA skills (clarity-audit, proofread, manuscript-audit). Supports propositions-ledger schema versions up to 1.5 (v1.2+/v1.4+ rules applied conditionally). Originally developed as the 'Locke project'.",
+    "developerName": "Che Cheng",
+    "category": "Education & Research",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "把稿件中的主張整理成可定位的命題，並執行一致性稽核。"
+    ]
+  }
+}

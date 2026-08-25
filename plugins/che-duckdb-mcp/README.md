@@ -51,6 +51,16 @@ cp .build/release/CheDuckDBMCP ~/bin/
 
 然後再 `/plugin install` 即可（wrapper 會偵測到 `~/bin/CheDuckDBMCP` 已存在）。
 
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| v2.2.1 | 2026-04-22 | Wrapper auto-download now version-aware (re-downloads `~/bin/CheDuckDBMCP` when binary lags upstream) |
+| v2.2.0 | 2026-04-14 | SessionStart hook for binary version check + MCP server key rename for namespace consistency |
+| v2.1.1 | 2026-04-14 | Rename MCP server to `che-duckdb-mcp` for namespace unification across plugin / wrapper / settings |
+| v2.1.0 | 2026-04-14 | Add `che-duckdb-mcp` guidance Skill — auto-loads when conversation mentions DuckDB / SQL queries / 文檔 |
+| v2.0.0 | 2026-04-14 | TF-IDF search engine + dual-source docs (llms.txt + full) + Levenshtein fuzzy matching + pinned duckdb-swift + native error messages |
+
 ## v2.0.0 重點
 
 - **TF-IDF 搜尋引擎**：倒排索引 + cosine similarity，比 substring match 精準一個數量級
@@ -88,3 +98,7 @@ cp .build/release/CheDuckDBMCP ~/bin/
 - **原始碼**: https://github.com/PsychQuant/che-duckdb-mcp
 - **Releases**: https://github.com/PsychQuant/che-duckdb-mcp/releases
 - **Issues**: https://github.com/PsychQuant/che-duckdb-mcp/issues
+
+## Codex hook limitations
+
+Codex does **not** run this plugin's `SessionStart` hook automatically. Before first use or when the local server may be stale, run `"$PLUGIN_ROOT/hooks/check-duckdb.sh"` manually. The exact replacement reference is `hooks/check-duckdb.sh`; it checks the wrapper's supported binary locations, performs a bounded version probe, and reports an available update or the first-call auto-download behavior. It does not prove that a database mutation is safe; continue to apply the `che-duckdb-mcp` skill's path and query safeguards.

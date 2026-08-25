@@ -1,24 +1,24 @@
 {
   "name": "che-apple-dev",
-  "version": "0.1.0",
-  "description": "",
+  "version": "1.2.0",
+  "description": "Apple platform development toolkit — build, deploy, debug, device management for Xcode projects; Apple Developer Portal automation via Safari (Sign In / OAuth setup, and agreement acceptance to unblock notarization when the Program License Agreement updates)",
   "author": {
     "name": "Che Cheng"
   },
   "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "che-apple-dev",
-    "shortDescription": "",
-    "longDescription": "",
+    "displayName": "Apple Developer Toolkit",
+    "shortDescription": "Build, deploy, and diagnose Apple-platform projects and devices.",
+    "longDescription": "Apple platform development toolkit — build, deploy, debug, device management for Xcode projects; Apple Developer Portal automation via Safari (Sign In / OAuth setup, and agreement acceptance to unblock notarization when the Program License Agreement updates)",
     "developerName": "Che Cheng",
-    "category": "Development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這個 Xcode 專案的建置與部署問題，列出最小可驗證修正。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

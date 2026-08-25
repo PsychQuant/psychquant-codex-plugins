@@ -1,0 +1,4 @@
+key,focus,needsSrt
+api-compat,"檢查對外 API 的破壞性變更：移除或改名欄位、改變回傳型別、語意悄悄改變、預設值變動、版本契約是否守住",false
+migration-safety,"檢查 DB migration 是否可逆、有無資料遺失風險、線上 schema 變更是否長時間鎖表、有無明確 rollback 路徑",false
+flaky-tests,"檢查測試的決定性：對時間/亂數/執行順序/外部服務的隱性依賴、共享狀態、race condition，找會 flaky 的根源",false

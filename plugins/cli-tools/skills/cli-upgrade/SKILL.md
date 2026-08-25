@@ -1,8 +1,6 @@
 ---
 name: cli-upgrade
-description: 檢查已安裝的 CLI 工具是否有新版本，如有則從 GitHub Release 升級
-argument-hint: [binary-name]
-allowed-tools: Bash, Read, Grep, Glob, AskUserQuestion
+description: "檢查已安裝的 CLI 工具是否有新版本，如有則從 GitHub Release 升級 Use when the user asks for cli-upgrade or needs this workflow's documented capabilities."
 ---
 
 # CLI Upgrade — 升級已安裝的 CLI 工具
@@ -53,7 +51,7 @@ LATEST_VERSION=$(curl -fsSL --max-time 5 "https://api.github.com/repos/$REPO/rel
 
 ## Phase 2: 升級
 
-如果有更新可用，用 AskUserQuestion 確認：
+如果有更新可用，用 ask the user directly and wait for the answer 確認：
 
 > 以下工具有新版本：
 > - gfh v0.1.0 → v0.2.0

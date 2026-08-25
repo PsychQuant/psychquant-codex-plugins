@@ -1,12 +1,13 @@
 ---
 name: cli-deploy
-description: 部署 Swift CLI 工具（編譯 universal binary、建立 GitHub Release、安裝到 ~/bin）。在 Swift CLI 專案目錄中使用。
-argument-hint: [version]
-allowed-tools: Read, Write, Edit, Bash(swift:*), Bash(lipo:*), Bash(file:*), Bash(shasum:*), Bash(git:*), Bash(gh:*), Bash(rm:*), Bash(cp:*), Bash(mkdir:*), Bash(ls:*), Bash(chmod:*), Bash(codesign:*), Bash(xattr:*), Grep, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run cli-deploy or perform its named state-changing action; never trigger automatically. 部署 Swift CLI 工具（編譯 universal binary、建立 GitHub Release、安裝到 ~/bin）。在 Swift CLI 專案目錄中使用。"
 ---
 
 # CLI Deploy — 部署 Swift CLI 工具
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 完整的 CLI 工具部署流程：版本更新 → 編譯 universal binary → GitHub Release。
 
@@ -57,7 +58,7 @@ echo "Binary: $BINARY_NAME"
 
 ### Step 4: 確認新版本號
 
-如果提供了 `$1`，使用該版本。否則用 AskUserQuestion 詢問，預設 patch bump。
+如果提供了 `$1`，使用該版本。否則用 ask the user directly and wait for the answer 詢問，預設 patch bump。
 
 ---
 
@@ -92,7 +93,7 @@ echo "Binary: $BINARY_NAME"
   - ...
   ```
 
-在沒有 `[Unreleased]` 的情況下，用 AskUserQuestion 詢問變更摘要。
+在沒有 `[Unreleased]` 的情況下，用 ask the user directly and wait for the answer 詢問變更摘要。
 
 ### Step 3: 更新 README.md（如適用）
 

@@ -1,8 +1,6 @@
 ---
 name: cli-install
-description: 從 GitHub Release 安裝 CLI 工具到 ~/bin/（下載 binary、設定權限、驗證）
-argument-hint: <owner/repo> [version]
-allowed-tools: Bash, Read, AskUserQuestion
+description: "從 GitHub Release 安裝 CLI 工具到 ~/bin/（下載 binary、設定權限、驗證） Use when the user asks for cli-install or needs this workflow's documented capabilities."
 ---
 
 # CLI Install — 從 GitHub Release 安裝
@@ -18,7 +16,7 @@ allowed-tools: Bash, Read, AskUserQuestion
 
 ## Phase 0: 解析參數
 
-如果沒有提供 repo，用 AskUserQuestion 詢問。
+如果沒有提供 repo，用 ask the user directly and wait for the answer 詢問。
 
 ```bash
 REPO="{owner/repo}"
@@ -49,7 +47,7 @@ echo "$RELEASE_INFO" | grep '"name"' | head -10
 ```
 
 找到 binary asset（排除 `.mcpb`、`.zip`、`.tar.gz`）。
-如果有多個 binary，用 AskUserQuestion 讓使用者選。
+如果有多個 binary，用 ask the user directly and wait for the answer 讓使用者選。
 
 ---
 

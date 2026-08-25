@@ -1,0 +1,24 @@
+{
+  "name": "claude-hot-limit",
+  "version": "1.19.0",
+  "description": "規劃保守的 fan-out 與 retry 節奏。Codex 使用者依 README 手動執行 pacing preflight；來源 PreToolUse metadata 僅供參考。",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "UNSPECIFIED",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Rate Limit Pacing",
+    "shortDescription": "Plan a safe work pace around current model usage limits.",
+    "longDescription": "規劃保守的 fan-out 與 retry 節奏，避免 back-to-back 暴衝撞上 acceleration-limit 或 short-burst 節流。Codex 需手動執行 pacing preflight；來源 event metadata 僅保留為 snapshot。",
+    "developerName": "Che Cheng",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "根據目前用量與剩餘工作，安排保守且可持續的執行節奏。"
+    ]
+  }
+}

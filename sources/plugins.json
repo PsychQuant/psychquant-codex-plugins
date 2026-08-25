@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "codexOnlyNames": [
+    "ai-docs-guide",
+    "claude-config-guide",
+    "cli-tools",
+    "codex-batch",
+    "mcp-tools",
+    "plugin-tools"
+  ],
+  "plugins": [
+    {
+      "name": "agent-cacher",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/agent-cacher",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "akashic-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/akashic-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.4.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "anything-downloader",
+      "sourceRepo": "PsychQuant/anything-downloader",
+      "sourcePath": "plugins/anything-downloader",
+      "sourceRef": "95447f134dcb33e69c54d7ec46456e6a5f55a1ef",
+      "sourceVersion": "0.2.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "archive-first",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/archive-first",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "2.2.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "batch-ocr",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/batch-ocr",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "bestasr",
+      "sourceRepo": "PsychQuant/bestASR",
+      "sourcePath": "plugins/bestasr",
+      "sourceRef": "c9c1aa777ed0e5a0f3f0ebec2b8197bcb23127e6",
+      "sourceVersion": "0.16.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "bestocr",
+      "sourceRepo": "PsychQuant/bestOCR",
+      "sourcePath": "plugins/bestocr",
+      "sourceRef": "86b4b3b5fee2bf3a5c510b578d1d2cc137722684",
+      "sourceVersion": "0.10.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-apple-dev",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-apple-dev",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.2.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-apple-mail-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-apple-mail-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "2.44.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-apple-notes-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-apple-notes-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.2.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-archive-lines",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-archive-lines",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-axiom-systems",
+      "sourceRepo": "PsychQuant/che-axiom-systems",
+      "sourcePath": "plugins/che-axiom-systems",
+      "sourceRef": "34764672acd4ef0886358bab9525c7842a0a815d",
+      "sourceVersion": "1.5.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-biblatex-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-biblatex-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.4.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-bot-toolkit",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-bot-toolkit",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-creative-suite",
+      "sourceRepo": "PsychQuant/macreate",
+      "sourcePath": "plugins/che-creative-suite",
+      "sourceRef": "3425b498b01cce4d8a894c12327435baba00b571",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-dropbox-ignore",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-dropbox-ignore",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "2.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-duckdb-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-duckdb-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "2.3.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-ical-mcp",
+      "sourceRepo": "PsychQuant/che-ical-mcp",
+      "sourcePath": "plugin",
+      "sourceRef": "756a70cfbc15411ca80274c5d7fea6636eb9623a",
+      "sourceVersion": "1.15.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-keychain",
+      "sourceRepo": "PsychQuant/che-keychain",
+      "sourcePath": "plugin",
+      "sourceRef": "6da3af60b8458b28f7c5239b5e49b4e1fe8e099d",
+      "sourceVersion": "0.2.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-latex-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-latex-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.5.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-pdf-mcp",
+      "sourceRepo": "PsychQuant/macdoc",
+      "sourcePath": "plugins/che-pdf-mcp",
+      "sourceRef": "f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5",
+      "sourceVersion": "0.1.3",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-pixel-mcp",
+      "sourceRepo": "PsychQuant/macreate",
+      "sourcePath": "plugins/che-pixel-mcp",
+      "sourceRef": "3425b498b01cce4d8a894c12327435baba00b571",
+      "sourceVersion": "0.1.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-pptx-mcp",
+      "sourceRepo": "PsychQuant/macdoc",
+      "sourcePath": "plugins/che-pptx-mcp",
+      "sourceRef": "f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5",
+      "sourceVersion": "0.1.2",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-svg-mcp",
+      "sourceRepo": "PsychQuant/macreate",
+      "sourcePath": "plugins/che-svg-mcp",
+      "sourceRef": "3425b498b01cce4d8a894c12327435baba00b571",
+      "sourceVersion": "0.1.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-telegram-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-telegram-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.3.2",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-things-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-things-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.6.2",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-word-mcp",
+      "sourceRepo": "PsychQuant/macdoc",
+      "sourcePath": "plugins/che-word-mcp",
+      "sourceRef": "f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5",
+      "sourceVersion": "3.22.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-xcode-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-xcode-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "che-zotero-mcp",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/che-zotero-mcp",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.2",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "checklist-visibility",
+      "sourceRepo": "PsychQuant/claude-code-logos",
+      "sourcePath": "lab/checklist-visibility",
+      "sourceRef": "0e58dd04a2accf0c827e65c7340bb6be4874c0e4",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "claude-hot-limit",
+      "sourceRepo": "PsychQuant/claude-hot-limit",
+      "sourcePath": "plugins/claude-hot-limit",
+      "sourceRef": "c7fe5abe8dbedda1eabe33ac5a3df63448ff5782",
+      "sourceVersion": "1.19.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "claude-switch",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/claude-switch",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "codex-pro",
+      "sourceRepo": "PsychQuant/codex-pro",
+      "sourcePath": "plugins/codex-pro",
+      "sourceRef": "96ecb15b4724c1eab9d2e2c2944b6ba7811faf26",
+      "sourceVersion": "0.7.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "doc-guardian",
+      "sourceRepo": "PsychQuant/che-plugin-devtools",
+      "sourcePath": "plugins/doc-guardian",
+      "sourceRef": "b3c5129c059f540cc9aa57201e466dd8e8f2e024",
+      "sourceVersion": "2.0.2",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "docflow",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/docflow",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "gifthub",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/gifthub",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.2.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "harness-devtools",
+      "sourceRepo": "PsychQuant/che-plugin-devtools",
+      "sourcePath": "plugins/harness-devtools",
+      "sourceRef": "b3c5129c059f540cc9aa57201e466dd8e8f2e024",
+      "sourceVersion": "2.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "idd-route",
+      "sourceRepo": "PsychQuant/issue-driven-development",
+      "sourcePath": "plugins/idd-route",
+      "sourceRef": "8d0ec33df4134e5f324f5154c2eb3c6edfbd0f80",
+      "sourceVersion": "0.2.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "issue-driven-dev",
+      "sourceRepo": "PsychQuant/issue-driven-development",
+      "sourcePath": "plugins/issue-driven-dev",
+      "sourceRef": "8d0ec33df4134e5f324f5154c2eb3c6edfbd0f80",
+      "sourceVersion": "2.103.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "lean-prover",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/lean-prover",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "live-submission-guidelines",
+      "sourceRepo": "PsychQuant/live-submission-guidelines",
+      "sourcePath": "plugins/live-submission-guidelines",
+      "sourceRef": "554d75cb8635dec054286820bb301cc16076612c",
+      "sourceVersion": "0.2.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "livedocs",
+      "sourceRepo": "PsychQuant/livedocs",
+      "sourcePath": "plugins/livedocs",
+      "sourceRef": "f4c0c3c5bb83180638c8514814b5b20aa2f5662d",
+      "sourceVersion": "0.9.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "macdoc",
+      "sourceRepo": "PsychQuant/macdoc",
+      "sourcePath": "plugins/macdoc",
+      "sourceRef": "f3efc3fa8ca1831a4900e55d6f0578e3fbd1a9b5",
+      "sourceVersion": "1.2.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "math-tools",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/math-tools",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "0.5.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "mic-frequency-response",
+      "sourceRepo": "PsychQuantMusic/mic-frequency-response",
+      "sourcePath": ".",
+      "sourceRef": "01274bca66e5bc5d07276aca9a029a78db9b2d29",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "pai-lenses",
+      "sourceRepo": "PsychQuant/pai-lenses",
+      "sourcePath": ".",
+      "sourceRef": "b550683111c8ddcc4d359741bc649981cad43f49",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "parallel-ai-agents",
+      "sourceRepo": "PsychQuant/parallel-ai-agents",
+      "sourcePath": "plugins/parallel-ai-agents",
+      "sourceRef": "6fc6883ef1d655f5f782a97accc0a5adacc76226",
+      "sourceVersion": "2.22.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "perspective-writer",
+      "sourceRepo": "PsychQuant/perspective-writer",
+      "sourcePath": "plugins/perspective-writer",
+      "sourceRef": "327f43698335d8f126f9a34b95206096cd890779",
+      "sourceVersion": "4.2.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "plaud-mcp-connector",
+      "sourceRepo": "PsychQuant/plaud-mcp-connector",
+      "sourcePath": ".",
+      "sourceRef": "911fc85813ecd177f81f0b0b07a2d6fc124304ab",
+      "sourceVersion": "0.8.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "postgresql-guide",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/postgresql-guide",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "propositions",
+      "sourceRepo": "PsychQuantHsu/propositions-projects",
+      "sourcePath": "plugins/propositions",
+      "sourceRef": "37003e9ffb506b53ef0ae8c9278c42474067ace5",
+      "sourceVersion": "0.2.1",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "r-docs-guide",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/r-docs-guide",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "r-shiny-debugger",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/r-shiny-debugger",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.3.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "rush",
+      "sourceRepo": "PsychQuant/rush",
+      "sourcePath": "plugin",
+      "sourceRef": "1f2b49385e954ce5dbeca31070182883c6cd6c71",
+      "sourceVersion": "1.0.2",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "safari-browser",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/safari-browser",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "2.6.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "skill-best-practices",
+      "sourceRepo": "PsychQuant/claude-code-logos",
+      "sourcePath": "plugins/skill-best-practices",
+      "sourceRef": "0e58dd04a2accf0c827e65c7340bb6be4874c0e4",
+      "sourceVersion": "0.1.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "tool-finder",
+      "sourceRepo": "PsychQuant/psychquant-claude-plugins",
+      "sourcePath": "plugins/tool-finder",
+      "sourceRef": "a8c4c5200f508f5aa6c1a3c3e06b0e98f9a71600",
+      "sourceVersion": "1.0.0",
+      "visibility": "public",
+      "license": "MIT",
+      "syncMode": "overlay"
+    },
+    {
+      "name": "truth-conditions",
+      "sourceRepo": "PsychQuant/truth-conditions",
+      "sourcePath": "plugins/truth-conditions",
+      "sourceRef": "edb4856543580a95121d5caa846b5d321bd46ed8",
+      "sourceVersion": "0.3.0",
+      "visibility": "public",
+      "license": "UNSPECIFIED",
+      "syncMode": "overlay"
+    }
+  ]
+}

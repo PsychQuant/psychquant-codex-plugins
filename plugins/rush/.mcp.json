@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rush": {
+      "type": "stdio",
+      "command": "./bin/rush-wrapper.sh",
+      "description": "Rush — Taiwan TDX transport routing MCP (rail / bus / bike / air / traffic / parking)",
+      "cwd": "."
+    }
+  }
+}

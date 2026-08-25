@@ -1,0 +1,817 @@
+{
+  "schemaVersion": 1,
+  "plugins": [
+    {
+      "name": "agent-cacher",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "agent-cacher"
+      ]
+    },
+    {
+      "name": "akashic-mcp",
+      "skills": [
+        "akashic-bootstrap",
+        "akashic-bootstrap-workspace"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "akashic"
+      ]
+    },
+    {
+      "name": "anything-downloader",
+      "skills": [
+        "add-download-recipe",
+        "download-from",
+        "verify-recipes"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "archive-first",
+      "skills": [],
+      "commands": {
+        "archive-files": "skill:archive-files",
+        "archived-lock": "skill:archived-lock",
+        "archived-unlock": "skill:archived-unlock"
+      },
+      "agents": {},
+      "hooks": {
+        "PreToolUse": "preflight:archive-first-preflight"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "batch-ocr",
+      "skills": [
+        "batch-ocr"
+      ],
+      "commands": {
+        "batch-ocr": "skill:batch-ocr-command",
+        "batch-ocr-resume": "skill:batch-ocr-resume",
+        "batch-ocr-status": "skill:batch-ocr-status"
+      },
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "bestasr",
+      "skills": [
+        "bench-contribute",
+        "context-ingest",
+        "srt-proofread",
+        "transcript",
+        "transcript-record"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "bestasr"
+      ]
+    },
+    {
+      "name": "bestocr",
+      "skills": [
+        "compare",
+        "consensus",
+        "evidence-ingest",
+        "ocr",
+        "ocr-to"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "bestocr"
+      ]
+    },
+    {
+      "name": "che-apple-dev",
+      "skills": [
+        "apple-agreement-accept",
+        "apple-oauth-setup",
+        "build-deploy",
+        "debug-crash",
+        "device-manage"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "che-apple-mail-mcp",
+      "skills": [
+        "bulk-operation-preview",
+        "confirmation-protocol",
+        "email-search-disambiguation"
+      ],
+      "commands": {
+        "archive-mail": "skill:archive-mail",
+        "archive-mail-migrate": "skill:archive-mail-migrate",
+        "archive-mail-rebuild-threads": "skill:archive-mail-rebuild-threads",
+        "archive-mail-repair-synthetic-ids": "skill:archive-mail-repair-synthetic-ids",
+        "archive-mail-view": "skill:archive-mail-view"
+      },
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "mail"
+      ]
+    },
+    {
+      "name": "che-apple-notes-mcp",
+      "skills": [
+        "notes-management"
+      ],
+      "commands": {
+        "list-folders": "skill:list-folders",
+        "new-note": "skill:new-note",
+        "search-notes": "skill:search-notes"
+      },
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "notes"
+      ]
+    },
+    {
+      "name": "che-archive-lines",
+      "skills": [],
+      "commands": {
+        "archive-lines": "skill:archive-lines"
+      },
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "che-axiom-systems",
+      "skills": [
+        "axiom-based",
+        "axiom-capture",
+        "axiom-create",
+        "axiom-validate"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "che-biblatex-mcp",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "biblatex"
+      ]
+    },
+    {
+      "name": "che-bot-toolkit",
+      "skills": [
+        "inbox-pipeline"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "che-creative-suite",
+      "skills": [
+        "creative-router"
+      ],
+      "commands": {},
+      "agents": {
+        "creative-agent": "skill:creative-agent"
+      },
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "che-dropbox-ignore",
+      "skills": [],
+      "commands": {
+        "dropbox-ignore": "skill:dropbox-ignore"
+      },
+      "agents": {},
+      "hooks": {
+        "SessionStart": "skill:dropbox-ignore"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "che-duckdb-mcp",
+      "skills": [
+        "che-duckdb-mcp"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "duckdb"
+      ]
+    },
+    {
+      "name": "che-ical-mcp",
+      "skills": [
+        "calendar-management",
+        "troubleshoot-tcc"
+      ],
+      "commands": {
+        "check-tcc": "skill:check-tcc",
+        "quick-event": "skill:quick-event",
+        "remind": "skill:remind",
+        "today": "skill:today",
+        "week": "skill:week"
+      },
+      "agents": {},
+      "hooks": {
+        "PreToolUse": "documented:README.md#codex-hook-limitations",
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "ical"
+      ]
+    },
+    {
+      "name": "che-keychain",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "SessionStart": "preflight:keychain-preflight"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "che-latex-mcp",
+      "skills": [
+        "latex-precompile",
+        "latex-preview-chunk",
+        "latex-validate",
+        "latex-visual-diff"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "che-latex-mcp"
+      ]
+    },
+    {
+      "name": "che-pdf-mcp",
+      "skills": [
+        "che-pdf-mcp"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "pdf"
+      ]
+    },
+    {
+      "name": "che-pixel-mcp",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "pixel"
+      ]
+    },
+    {
+      "name": "che-pptx-mcp",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "pptx"
+      ]
+    },
+    {
+      "name": "che-svg-mcp",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "svg"
+      ]
+    },
+    {
+      "name": "che-telegram-mcp",
+      "skills": [
+        "telegram-messaging"
+      ],
+      "commands": {
+        "auth": "skill:auth",
+        "chats": "skill:chats",
+        "search": "skill:search",
+        "send": "skill:send"
+      },
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "telegram-all",
+        "telegram-bot"
+      ]
+    },
+    {
+      "name": "che-things-mcp",
+      "skills": [
+        "task-management"
+      ],
+      "commands": {
+        "inbox": "skill:inbox",
+        "projects": "skill:projects",
+        "quick-task": "skill:quick-task",
+        "today": "skill:today",
+        "upcoming": "skill:upcoming"
+      },
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "things"
+      ]
+    },
+    {
+      "name": "che-word-mcp",
+      "skills": [
+        "che-word-mcp"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "word"
+      ]
+    },
+    {
+      "name": "che-xcode-mcp",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "xcode"
+      ]
+    },
+    {
+      "name": "che-zotero-mcp",
+      "skills": [
+        "che-zotero-mcp"
+      ],
+      "commands": {
+        "add-doi": "skill:add-doi",
+        "cite": "skill:cite",
+        "recent": "skill:recent",
+        "search": "skill:search"
+      },
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "zotero"
+      ]
+    },
+    {
+      "name": "checklist-visibility",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "claude-hot-limit",
+      "skills": [
+        "pacing-playbook"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "PreToolUse": "preflight:pacing-preflight",
+        "SessionStart": "preflight:pacing-preflight",
+        "StopFailure": "preflight:pacing-preflight"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "claude-switch",
+      "skills": [],
+      "commands": {
+        "current": "skill:current",
+        "list": "skill:list",
+        "setup": "skill:setup",
+        "switch": "skill:switch"
+      },
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "codex-pro",
+      "skills": [
+        "codex-adversarial-review",
+        "codex-batch",
+        "codex-cancel",
+        "codex-config",
+        "codex-rescue",
+        "codex-result",
+        "codex-review",
+        "codex-setup",
+        "codex-status"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "doc-guardian",
+      "skills": [
+        "changelog-init",
+        "changelog-migrate",
+        "changelog-validate",
+        "doc-guardian"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "PostToolUse": "preflight:doc-guardian-preflight",
+        "Stop": "preflight:doc-guardian-preflight"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "docflow",
+      "skills": [
+        "doc-synth"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "gifthub",
+      "skills": [
+        "gfh-import",
+        "gfh-status"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "PostToolUse": "documented:README.md#codex-hook-limitations",
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "harness-devtools",
+      "skills": [
+        "cli-deploy",
+        "cli-install",
+        "cli-new-app",
+        "cli-upgrade",
+        "mcp-clone",
+        "mcp-clone-references",
+        "mcp-debug",
+        "mcp-deploy",
+        "mcp-diagnose",
+        "mcp-install",
+        "mcp-issue",
+        "mcp-new-app",
+        "mcp-publish",
+        "mcp-sign-pipeline",
+        "mcp-sync",
+        "mcp-test",
+        "mcp-to-plugin",
+        "mcp-upgrade",
+        "plugin-create",
+        "plugin-debug",
+        "plugin-deploy",
+        "plugin-health",
+        "plugin-update",
+        "plugin-upgrade"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "PostToolUse": "preflight:harness-preflight"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "idd-route",
+      "skills": [
+        "idd-route-backfill",
+        "idd-route-recommend",
+        "idd-route-stats"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "issue-driven-dev",
+      "skills": [
+        "idd-all",
+        "idd-all-chain",
+        "idd-ask",
+        "idd-clarify",
+        "idd-close",
+        "idd-comment",
+        "idd-config",
+        "idd-diagnose",
+        "idd-edit",
+        "idd-find",
+        "idd-implement",
+        "idd-issue",
+        "idd-list",
+        "idd-plan",
+        "idd-report",
+        "idd-update",
+        "idd-verify"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "SessionStart": "preflight:idd-preflight"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "lean-prover",
+      "skills": [
+        "codex-prove-assist",
+        "grind",
+        "status"
+      ],
+      "commands": {},
+      "agents": {
+        "lean-prover": "skill:lean-prover"
+      },
+      "hooks": {
+        "PostToolUse": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "live-submission-guidelines",
+      "skills": [
+        "add-venue",
+        "submit-to"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "livedocs",
+      "skills": [
+        "look-up"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": [
+        "livedocs"
+      ]
+    },
+    {
+      "name": "macdoc",
+      "skills": [
+        "macdoc"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "math-tools",
+      "skills": [
+        "clarity-audit",
+        "manuscript-audit",
+        "proofread",
+        "propositions"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "mic-frequency-response",
+      "skills": [
+        "digitize-frequency-response",
+        "digitize-polar-pattern"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "pai-lenses",
+      "skills": [],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "parallel-ai-agents",
+      "skills": [
+        "ensemble-academic-review",
+        "ensemble-code-review",
+        "ensemble-compose",
+        "ensemble-eval",
+        "ensemble-lecture-review",
+        "ensemble-minutes-review"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "perspective-writer",
+      "skills": [
+        "draft-learner",
+        "perspective-writer",
+        "perspective-writer-email",
+        "role-calibrator",
+        "save-feedback"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "plaud-mcp-connector",
+      "skills": [
+        "plaud-audio",
+        "plaud-grep",
+        "plaud-index",
+        "plaud-outline",
+        "plaud-proofread",
+        "plaud-repo-audit",
+        "plaud-srt",
+        "plaud-upload"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "plaud"
+      ]
+    },
+    {
+      "name": "postgresql-guide",
+      "skills": [
+        "postgresql-guide"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "propositions",
+      "skills": [
+        "clarity-audit",
+        "manuscript-audit",
+        "proofread",
+        "propositions"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "r-docs-guide",
+      "skills": [
+        "cran-guide",
+        "r-docs-guide",
+        "shiny-guide",
+        "tidyverse-guide"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "r-shiny-debugger",
+      "skills": [],
+      "commands": {
+        "connect-cloud-logs": "skill:connect-cloud-logs",
+        "shiny-adaptive-walk": "skill:shiny-adaptive-walk",
+        "shiny-debug": "skill:shiny-debug"
+      },
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "rush",
+      "skills": [
+        "nearby-bike",
+        "setup-tdx",
+        "today-rail"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "SessionStart": "documented:README.md#codex-hook-limitations"
+      },
+      "mcpServers": [
+        "rush"
+      ]
+    },
+    {
+      "name": "safari-browser",
+      "skills": [
+        "safari-browser",
+        "safari-github-star",
+        "safari-plaud-upload"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {
+        "SessionStart": "preflight:safari-preflight"
+      },
+      "mcpServers": []
+    },
+    {
+      "name": "skill-best-practices",
+      "skills": [
+        "skill-best-practices"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "tool-finder",
+      "skills": [
+        "which",
+        "which-better"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    },
+    {
+      "name": "truth-conditions",
+      "skills": [
+        "tschema-check"
+      ],
+      "commands": {},
+      "agents": {},
+      "hooks": {},
+      "mcpServers": []
+    }
+  ]
+}

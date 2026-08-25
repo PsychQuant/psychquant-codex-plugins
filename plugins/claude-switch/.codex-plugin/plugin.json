@@ -14,18 +14,19 @@
     "config",
     "multi-account"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "claude-switch",
-    "shortDescription": "Claude Code 多帳號管理：switch（切換帳號）、list（列出帳號）、current（目前帳號）、setup（設定新帳號）",
+    "displayName": "Account Switcher",
+    "shortDescription": "Inspect and switch among configured command-line agent accounts.",
     "longDescription": "Claude Code 多帳號管理：switch（切換帳號）、list（列出帳號）、current（目前帳號）、setup（設定新帳號）",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "列出目前可用的 CLI 帳號並說明安全切換步驟。"
     ]
-  },
-  "skills": "./commands/"
+  }
 }

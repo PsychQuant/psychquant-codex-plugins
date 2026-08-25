@@ -1,0 +1,33 @@
+{
+  "name": "agent-cacher",
+  "version": "0.1.0",
+  "description": "Explicit-lookup cache for AI agent shell calls — records every invocation to SQLite, exposes cache.{lookup,fetch,recent,diff} via MCP so the agent decides when to reuse cached output instead of re-running.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "cache",
+    "agent",
+    "shell",
+    "sqlite",
+    "macos",
+    "swift"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Agent Cacher",
+    "shortDescription": "Cache and compare repeatable shell-call results through SQLite and MCP.",
+    "longDescription": "Explicit-lookup cache for AI agent shell calls — records every invocation to SQLite, exposes cache.{lookup,fetch,recent,diff} via MCP so the agent decides when to reuse cached output instead of re-running.",
+    "developerName": "Che Cheng",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "查找最近相同指令的快取結果，並比較本次是否值得重新執行。"
+    ]
+  }
+}

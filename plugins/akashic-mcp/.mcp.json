@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "akashic": {
+      "type": "stdio",
+      "command": "./bin/akashic-mcp-wrapper.sh",
+      "description": "User-supplied Akashic-compatible literature store runtime（查詢／關係／圖形／衍生層寫入／Zotero pull）",
+      "cwd": "."
+    }
+  }
+}

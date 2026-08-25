@@ -1,16 +1,6 @@
 ---
 name: apple-oauth-setup
-description: |
-  Set up Apple Sign In for Web on Apple Developer Portal via Safari + AppleScript.
-  Use when user says "Apple Sign In", "Apple OAuth", "設定 Apple 登入",
-  "建立 Services ID", "generate .p8 key", "Apple client secret",
-  "developer.apple.com 設定", or needs to configure Apple OAuth for Supabase/web apps.
-  Also handles JWT client secret generation from .p8 keys.
-allowed-tools:
-  - Bash
-  - Read
-  - Write
-  - AskUserQuestion
+description: "Set up Apple Sign In for Web on Apple Developer Portal via Safari + AppleScript. Use when user says \"Apple Sign In\", \"Apple OAuth\", \"設定 Apple 登入\", \"建立 Services ID\", \"generate .p8 key\", \"Apple client secret\", \"developer.apple.com 設定\", or needs to configure Apple OAuth for Supabase/web apps. Also handles JWT client secret generation from .p8 keys. Use when the user asks for apple-oauth-setup or needs this workflow's documented capabilities."
 ---
 
 # Apple OAuth Setup

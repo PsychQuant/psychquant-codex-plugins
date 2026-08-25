@@ -1,24 +1,24 @@
 {
   "name": "gifthub",
-  "version": "1.1.0",
-  "description": "GiftHub CLI integration — auto-detect .gfh.json, inject usage context, auto-install after build",
+  "version": "1.2.1",
+  "description": "GiftHub CLI integration — auto-detect GiftHub config (v2 .claude/.gfs/config.json or v1 .gfh.json), inject usage context, auto-install after build",
   "author": {
     "name": "Che Cheng"
   },
   "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "gifthub",
-    "shortDescription": "GiftHub CLI integration — auto-detect .gfh.json, inject usage context, auto-install after build",
-    "longDescription": "GiftHub CLI integration — auto-detect .gfh.json, inject usage context, auto-install after build",
+    "displayName": "GiftHub",
+    "shortDescription": "Import and inspect GiftHub repositories through the gfh CLI.",
+    "longDescription": "GiftHub CLI integration — auto-detect GiftHub config (v2 .claude/.gfs/config.json or v1 .gfh.json), inject usage context, auto-install after build",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這個 GiftHub 專案的匯入狀態與可用內容。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

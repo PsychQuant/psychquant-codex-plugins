@@ -1,17 +1,18 @@
 ---
 name: mcp-upgrade
-description: 分析並提議 MCP Server 專案升級（依賴更新、結構優化、新功能建議）
-argument-hint: [focus-area]
-allowed-tools: Read, Write, Edit, Bash(swift:*), Bash(git:*), Bash(npm:*), Bash(pip:*), Bash(cat:*), Bash(grep:*), Bash(file:*), Bash(lipo:*), Bash(shasum:*), Bash(ls:*), Bash(rm:*), Grep, Glob, WebFetch, AskUserQuestion
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run mcp-upgrade or perform its named state-changing action; never trigger automatically. 分析並提議 MCP Server 專案升級（依賴更新、結構優化、新功能建議）"
 ---
 
 # MCP Upgrade - 專案升級建議
 
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
+
 分析現有 MCP 專案，提出升級和改進建議，等待核可後執行。
 
-**建立新專案請用 `/mcp-tools:mcp-new-app`**
-**部署專案請用 `/mcp-tools:mcp-deploy`**
+**建立新專案請用 `/harness-devtools:mcp-new-app`**
+**部署專案請用 `/harness-devtools:mcp-deploy`**
 
 ## 參數
 
@@ -25,18 +26,18 @@ disable-model-invocation: true
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="project_analysis", description="Phase 0: 確認專案位置 + 識別語言/框架 + 收集資訊")
-TaskCreate(name="dependency_analysis", description="Phase 1: 依賴分析（過時、安全漏洞、版本差距）")
-TaskCreate(name="structure_analysis", description="Phase 2: 目錄結構 + 程式碼品質 + Binary 一致性（Swift only）")
-TaskCreate(name="feature_analysis", description="Phase 3: 現有工具 + API 能力對比 + 建議新功能")
-TaskCreate(name="generate_upgrade_report", description="Phase 4: 彙整報告，列出所有建議 + 優先級")
-TaskCreate(name="await_approval_and_execute", description="Phase 5: AskUserQuestion 讓使用者挑選後執行")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="project_analysis", description="Phase 0: 確認專案位置 + 識別語言/框架 + 收集資訊")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="dependency_analysis", description="Phase 1: 依賴分析（過時、安全漏洞、版本差距）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="structure_analysis", description="Phase 2: 目錄結構 + 程式碼品質 + Binary 一致性（Swift only）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="feature_analysis", description="Phase 3: 現有工具 + API 能力對比 + 建議新功能")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="generate_upgrade_report", description="Phase 4: 彙整報告，列出所有建議 + 優先級")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="await_approval_and_execute", description="Phase 5: ask the user directly and wait for the answer 讓使用者挑選後執行")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -239,7 +240,7 @@ lipo -info mcpb/server/$BINARY_NAME 2>/dev/null
 在報告中記錄以下資訊：
 - mcpb/server 和 ~/bin 的 hash 是否一致
 - 兩者的架構是否相同
-- 是否需要同步（建議使用 `/mcp-tools:mcp-sync`）
+- 是否需要同步（建議使用 `/harness-devtools:mcp-sync`）
 
 ---
 
@@ -369,7 +370,7 @@ swift package update
 | ~/bin/{Binary} | ✅/❌ | universal/arm64 | abc123... | - |
 
 - mcpb/server ↔ ~/bin: ✅ 一致 / ❌ 不一致
-- 建議: {如需同步，使用 `/mcp-tools:mcp-sync`}
+- 建議: {如需同步，使用 `/harness-devtools:mcp-sync`}
 
 ---
 
@@ -393,7 +394,7 @@ swift package update
 
 ### Step 1: 詢問用戶
 
-使用 AskUserQuestion 詢問要執行哪些項目：
+使用 ask the user directly and wait for the answer 詢問要執行哪些項目：
 
 **選項**：
 - [ ] 更新依賴
@@ -458,16 +459,16 @@ npm run build
 
 ### Step 4: 串接部署（可選）
 
-如果有執行任何升級項目，使用 AskUserQuestion 詢問：
+如果有執行任何升級項目，使用 ask the user directly and wait for the answer 詢問：
 
 > 升級完成！是否要繼續部署新版本？
 
 **選項**：
-- **是，繼續部署** - 執行 `/mcp-tools:mcp-deploy`
+- **是，繼續部署** - 執行 `/harness-devtools:mcp-deploy`
 - **否，稍後部署** - 結束 upgrade 流程
 
 如果選擇「是」：
-1. 使用 AskUserQuestion 詢問新版本號（建議根據變更類型：功能 → MINOR+1，修復 → PATCH+1）
+1. 使用 ask the user directly and wait for the answer 詢問新版本號（建議根據變更類型：功能 → MINOR+1，修復 → PATCH+1）
 2. 呼叫 Skill tool 執行 `mcp-deploy {version}`
 
 ```

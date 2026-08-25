@@ -1,21 +1,6 @@
 ---
 name: which-better
-description: |
-  找出最適合任務的工具，不限於已安裝的。先掃本機，再上網搜尋更好的替代方案，
-  比較優劣，並提供安裝指令。
-  當用戶說「有沒有更好的工具」「best tool for」「推薦工具」「有什麼替代方案」時觸發。
-argument-hint: "[task description]"
-allowed-tools:
-  - Bash(claude:*)
-  - Bash(brew:*)
-  - Bash(npm:*)
-  - Bash(pip:*)
-  - Bash(pip3:*)
-  - Bash(cargo:*)
-  - Bash(apt:*)
-  - Bash(Rscript:*)
-  - Bash(ls:*)
-  - AskUserQuestion
+description: "找出最適合任務的工具，不限於已安裝的。先掃本機，再上網搜尋更好的替代方案， 比較優劣，並提供安裝指令。 當用戶說「有沒有更好的工具」「best tool for」「推薦工具」「有什麼替代方案」時觸發。 Use when the user asks for which-better or needs this workflow's documented capabilities."
 ---
 
 # Which Better — 全面工具探索
@@ -45,7 +30,8 @@ PY_PKGS=$(command -v pip3 >/dev/null 2>&1 && pip3 list --format=freeze 2>/dev/nu
 ### Step 2: 呼叫 claude -p（有 WebSearch + WebFetch 能力）
 
 ```bash
-claude -p "任務：$ARGUMENTS
+USER_REQUEST="<insert the user's explicit request>"
+claude -p "任務：$USER_REQUEST
 
 你的工作分三步：
 
@@ -110,7 +96,7 @@ B. WebSearch（補充搜尋）：
 
 把 `claude -p` 的回傳顯示給使用者。
 
-然後用 AskUserQuestion 詢問：「要安裝哪些推薦的工具？」（multiSelect）
+然後用 ask the user directly and wait for the answer 詢問：「要安裝哪些推薦的工具？」（multiSelect）
 
 ### Step 4: 自動安裝
 

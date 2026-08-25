@@ -1,24 +1,33 @@
 {
   "name": "che-axiom-systems",
-  "version": "0.1.0",
-  "description": "",
+  "version": "1.5.0",
+  "description": "Axiomatization Systems — 跨領域形式化公理體系的捕捉、建立、驗證與帶入（axiom-based 自動引用）。基於 ASBE (Axiomatic Specification by Example) 方法論。",
   "author": {
     "name": "Che Cheng"
   },
+  "homepage": "https://github.com/PsychQuant/che-axiom-systems",
+  "repository": "https://github.com/PsychQuant/che-axiom-systems",
   "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "keywords": [
+    "axiomatization",
+    "formal-systems",
+    "asbe",
+    "knowledge-graph",
+    "domain-modeling"
+  ],
+  "skills": "./skills/",
   "interface": {
-    "displayName": "che-axiom-systems",
-    "shortDescription": "",
-    "longDescription": "",
+    "displayName": "Axiom Systems",
+    "shortDescription": "Capture, create, and validate domain knowledge as explicit axioms.",
+    "longDescription": "Axiomatization Systems — 跨領域形式化公理體系的捕捉、建立、驗證與帶入（axiom-based 自動引用）。基於 ASBE (Axiomatic Specification by Example) 方法論。",
     "developerName": "Che Cheng",
-    "category": "Productivity",
+    "category": "Education & Research",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "把這份領域知識整理成可檢查的公理，並找出矛盾或缺口。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

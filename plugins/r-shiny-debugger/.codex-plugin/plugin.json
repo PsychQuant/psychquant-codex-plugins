@@ -1,7 +1,7 @@
 {
   "name": "r-shiny-debugger",
-  "version": "1.0.0",
-  "description": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）",
+  "version": "1.3.0",
+  "description": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）+ shiny-adaptive-walk 自我收斂測試 loop + connect-cloud-logs 部署後 Posit Connect Cloud runtime log 診斷",
   "author": {
     "name": "Che Cheng"
   },
@@ -11,20 +11,26 @@
     "shiny",
     "debug",
     "testing",
-    "agent-browser"
+    "agent-browser",
+    "safari-browser",
+    "adaptive-testing",
+    "mp165",
+    "posit-connect-cloud",
+    "deployment-logs"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "r-shiny-debugger",
-    "shortDescription": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）",
-    "longDescription": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）",
+    "displayName": "R Shiny Debugger",
+    "shortDescription": "Test R Shiny apps across browser behavior and server logs.",
+    "longDescription": "功能測試導向的 R Shiny App Debug 工具，整合 agent-browser（前端）與 R console（後端）+ shiny-adaptive-walk 自我收斂測試 loop + connect-cloud-logs 部署後 Posit Connect Cloud runtime log 診斷",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "重現這個 Shiny 問題，同時檢查瀏覽器互動與 R console。"
     ]
-  },
-  "skills": "./commands/"
+  }
 }

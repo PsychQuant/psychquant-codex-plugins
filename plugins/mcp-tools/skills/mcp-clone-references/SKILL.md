@@ -1,12 +1,13 @@
 ---
 name: mcp-clone-references
-description: Clone 競品 MCP Server 原始碼到 references/ 進行分析
-argument-hint: [search-query]
-allowed-tools: Bash(gh:*), Bash(git:*), Bash(ls:*), Bash(mkdir:*), Bash(rm:*), Read, Write, Edit, Grep, Glob, AskUserQuestion, Task
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run mcp-clone-references or perform its named state-changing action; never trigger automatically. Clone 競品 MCP Server 原始碼到 references/ 進行分析"
 ---
 
 # MCP Clone References - 競品原始碼分析
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 搜尋並 clone 相關 MCP Server 的原始碼到 `references/` 資料夾，用於競品分析。
 
@@ -21,18 +22,18 @@ disable-model-invocation: true
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="detect_project", description="Phase 0: 確認 MCP 專案 + 推斷搜尋關鍵字")
-TaskCreate(name="search_competitors", description="Phase 1: GitHub 搜尋 + 補充搜尋 + 讓使用者選")
-TaskCreate(name="setup_references_folder", description="Phase 2: 建 references/ + .gitignore")
-TaskCreate(name="clone_selected_repos", description="Phase 3: 逐一 clone + 驗證")
-TaskCreate(name="competitor_analysis", description="Phase 4 (可選): 分析競品")
-TaskCreate(name="report", description="Phase 5: 完成報告")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_project", description="Phase 0: 確認 MCP 專案 + 推斷搜尋關鍵字")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="search_competitors", description="Phase 1: GitHub 搜尋 + 補充搜尋 + 讓使用者選")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="setup_references_folder", description="Phase 2: 建 references/ + .gitignore")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="clone_selected_repos", description="Phase 3: 逐一 clone + 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="competitor_analysis", description="Phase 4 (可選): 分析競品")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report", description="Phase 5: 完成報告")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -104,7 +105,7 @@ gh search repos "{keyword} model context protocol" --sort stars --limit 10 ...
 請選擇要 clone 的 repos（輸入編號，用逗號分隔，例如 `1,2,4`）：
 ```
 
-使用 `AskUserQuestion` 讓使用者選擇。
+使用 `ask the user directly and wait for the answer` 讓使用者選擇。
 
 **排除自己的 repo**：如果搜尋結果包含當前專案，自動排除。
 
@@ -164,7 +165,7 @@ ls -la references/
 
 ### 詢問使用者是否要執行分析
 
-使用 `AskUserQuestion` 詢問：
+使用 `ask the user directly and wait for the answer` 詢問：
 
 > 已 clone {N} 個 repos。要執行自動競品分析嗎？
 > - 是，分析所有 repos
@@ -215,7 +216,7 @@ done
 ```bash
 # 先確認
 echo "將刪除 references/ 下所有 clone 的 repos"
-# AskUserQuestion 確認
+# ask the user directly and wait for the answer 確認
 rm -rf references/*/
 # 保留 .gitignore
 ```

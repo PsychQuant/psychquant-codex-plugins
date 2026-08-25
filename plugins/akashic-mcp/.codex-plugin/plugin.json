@@ -1,0 +1,34 @@
+{
+  "name": "akashic-mcp",
+  "version": "0.4.0",
+  "description": "Akashic-compatible MCP server — user-supplied executable for a file-based literature store with search, relations, graphs, derived-layer writes, entity resolution, and Zotero pull.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "swift",
+    "akashic",
+    "literature",
+    "bibliography",
+    "zotero",
+    "graph"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Akashic MCP",
+    "shortDescription": "Search and maintain a canonical literature, people, and organizations store.",
+    "longDescription": "Runs the user-provided executable named by AKASHIC_MCP_EXECUTABLE. The executable supplies literature search, relations, graphs, derived-layer writes, entity resolution, divergence recording, and Zotero pull capabilities.",
+    "developerName": "Che Cheng",
+    "category": "Education & Research",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "搜尋文獻庫中的相關研究，整理人物、組織與概念關係。"
+    ]
+  }
+}

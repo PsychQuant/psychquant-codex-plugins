@@ -1,11 +1,6 @@
 ---
 name: gfh-status
-description: Show GiftHub status — pointer file count, registry info, and Drive connection status. Use when user asks about GiftHub state in current repo.
-allowed-tools:
-  - Bash
-  - Read
-  - Grep
-  - Glob
+description: "Show GiftHub status — pointer file count, registry info, and Drive connection status. Use when user asks about GiftHub state in current repo. Use when the user asks for gfh-status or needs this workflow's documented capabilities."
 ---
 
 # /gfh-status — GiftHub Repo Status

@@ -1,15 +1,6 @@
 ---
 name: postgresql-guide
-description: |
-  Query PostgreSQL official documentation for accurate SQL syntax, configuration, and best practices.
-  Use this skill proactively when the conversation involves:
-  - PostgreSQL SQL syntax, commands, queries
-  - Data types, functions, operators
-  - Database configuration, postgresql.conf
-  - Performance tuning, EXPLAIN, indexes
-  - Backup, restore, replication
-  - PL/pgSQL, stored procedures, triggers
-allowed-tools: WebFetch, Read, Glob, Grep
+description: "Query PostgreSQL official documentation for accurate SQL syntax, configuration, and best practices. Use this skill proactively when the conversation involves: - PostgreSQL SQL syntax, commands, queries - Data types, functions, operators - Database configuration, postgresql.conf - Performance tuning, EXPLAIN, indexes - Backup, restore, replication - PL/pgSQL, stored procedures, triggers Use when the user asks for postgresql-guide or needs this workflow's documented capabilities."
 ---
 
 # PostgreSQL Guide

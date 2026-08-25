@@ -1,0 +1,32 @@
+{
+  "name": "che-keychain",
+  "version": "0.2.0",
+  "description": "Trust-isolated macOS keychain credential prompt. Native NSAlert renders inside a signed binary's own process — caller (LLM / MCP / script) never sees the typed value. Wrapper auto-downloads CheKeychain binary from PsychQuant/che-keychain GitHub Release to ~/bin/che-keychain so consumers (CheTransportMCP --setup, etc.) can find it via PATH.",
+  "author": {
+    "name": "Che Cheng"
+  },
+  "license": "MIT",
+  "keywords": [
+    "keychain",
+    "credential",
+    "macos",
+    "security",
+    "cli",
+    "trust-isolation"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Keychain",
+    "shortDescription": "Check and use macOS Keychain integrations without exposing secrets.",
+    "longDescription": "Trust-isolated macOS keychain credential prompt. Native NSAlert renders inside a signed binary's own process — caller (LLM / MCP / script) never sees the typed value. Wrapper auto-downloads CheKeychain binary from PsychQuant/che-keychain GitHub Release to ~/bin/che-keychain so consumers (CheTransportMCP --setup, etc.) can find it via PATH.",
+    "developerName": "Che Cheng",
+    "category": "Security",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "檢查金鑰圈整合是否就緒；不要顯示或記錄任何秘密值。"
+    ]
+  }
+}

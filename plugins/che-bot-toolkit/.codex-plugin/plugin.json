@@ -18,18 +18,19 @@
     "disambiguation",
     "conflict-resolution"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "che-bot-toolkit",
-    "shortDescription": "Telegram 群組訊息監控 → GitHub Issue 自動化 pipeline。支援多專案、多人消歧義、衝突解決、launchd 定時背景檢查。",
+    "displayName": "Bot Toolkit",
+    "shortDescription": "Build Telegram-to-GitHub issue intake and routing pipelines.",
     "longDescription": "Telegram 群組訊息監控 → GitHub Issue 自動化 pipeline。支援多專案、多人消歧義、衝突解決、launchd 定時背景檢查。",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Developer Tools",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "設計一個 Telegram 訊息進 GitHub issue 的可稽核處理流程。"
     ]
-  },
-  "skills": "./skills/"
+  }
 }

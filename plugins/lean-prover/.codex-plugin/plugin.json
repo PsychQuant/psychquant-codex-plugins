@@ -6,20 +6,19 @@
     "name": "Che Cheng"
   },
   "license": "MIT",
-  "keywords": [],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
   "interface": {
-    "displayName": "lean-prover",
-    "shortDescription": "Lean 4 automated proof grinding — breadth-first sorry elimination with Mathlib API rules, codex-prove-assist, lean-prover agent, and auto-commit",
+    "displayName": "Lean Prover",
+    "shortDescription": "Develop and repair Lean 4 proofs with Mathlib-aware guidance.",
     "longDescription": "Lean 4 automated proof grinding — breadth-first sorry elimination with Mathlib API rules, codex-prove-assist, lean-prover agent, and auto-commit",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Education & Research",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這段 Lean 證明的缺口，利用現有 Mathlib API 完成它。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json"
+  }
 }

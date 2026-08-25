@@ -1,16 +1,17 @@
 ---
 name: mcp-publish
-description: 發布或更新 MCP Server 到官方 MCP Registry 及第三方平台（Glama、awesome-mcp-servers）
-argument-hint: [project-name]
-allowed-tools: Read, Write, Edit, Bash(brew:*), Bash(curl:*), Bash(mcp-publisher:*), Bash(shasum:*), Bash(git:*), Bash(gh:*), Bash(ls:*), Bash(cat:*), Bash(which:*), Bash(open:*), Bash(python3:*), Bash(cd:*), Bash(osascript:*), Bash(sleep:*), Bash(agent-browser:*), Grep, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run mcp-publish or perform its named state-changing action; never trigger automatically. 發布或更新 MCP Server 到官方 MCP Registry 及第三方平台（Glama、awesome-mcp-servers）"
 ---
 
 # MCP Publish - 發布到 MCP Registry 及公開平台
 
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
+
 將 MCP Server 發布（或更新）到 [官方 MCP Registry](https://registry.modelcontextprotocol.io)，並可選擇提交到第三方平台。
 
-**前置作業**：請先用 `/mcp-tools:mcp-deploy` 完成 GitHub Release。
+**前置作業**：請先用 `/harness-devtools:mcp-deploy` 完成 GitHub Release。
 
 ## 參數
 
@@ -20,17 +21,17 @@ disable-model-invocation: true
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="env_check", description="Phase 0: 確認專案 + 檢查 GitHub Release + 安裝 mcp-publisher + Registry 狀態")
-TaskCreate(name="create_server_json", description="Phase 1 (首次): 收集資訊 + 算 SHA-256 + 寫 server.json + Registry API 驗證")
-TaskCreate(name="update_server_json", description="Phase 1-U (更新): 讀現有 server.json + 取新版本 binary 資訊")
-TaskCreate(name="publish_to_registry", description="Phase 2: 實際 publish 到 MCP Registry")
-TaskCreate(name="verify_publication", description="Phase 3: 驗證已上架 + 測試安裝")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="env_check", description="Phase 0: 確認專案 + 檢查 GitHub Release + 安裝 mcp-publisher + Registry 狀態")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="create_server_json", description="Phase 1 (首次): 收集資訊 + 算 SHA-256 + 寫 server.json + Registry API 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="update_server_json", description="Phase 1-U (更新): 讀現有 server.json + 取新版本 binary 資訊")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_to_registry", description="Phase 2: 實際 publish 到 MCP Registry")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_publication", description="Phase 3: 驗證已上架 + 測試安裝")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -56,7 +57,7 @@ gh release list --repo "$OWNER_REPO" --limit 3
 ```
 
 **沒有 Release？** 提示：
-> 請先執行 `/mcp-tools:mcp-deploy` 建立 GitHub Release。
+> 請先執行 `/harness-devtools:mcp-deploy` 建立 GitHub Release。
 
 ### Step 3: 取得專案資訊
 
@@ -453,7 +454,7 @@ git push origin main
 
 ## Phase 4: 第三方平台
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 > 是否要提交到第三方平台？（可多選）
 > 1. 不需要（只發布到官方 Registry）
 > 2. Glama（glama.ai — 有 Docker 檢查流程）
@@ -482,7 +483,7 @@ agent-browser snapshot -i --session glama --headed
 agent-browser open "https://glama.ai/auth/sign-in" --session glama --headed
 ```
 
-使用 AskUserQuestion 提示使用者：
+使用 ask the user directly and wait for the answer 提示使用者：
 > 請在彈出的瀏覽器視窗中完成 GitHub 登入（點 GitHub 圖示）。登入完成後告訴我。
 
 `--session glama` 會保存登入狀態，後續操作不需要再登入。
@@ -607,8 +608,8 @@ open "https://mcpservers.org"
 
 ## 後續版本更新
 更新版本時：
-1. 執行 `/mcp-tools:mcp-deploy` 部署新版本
-2. 執行 `/mcp-tools:mcp-publish` 更新 Registry（自動偵測需要更新）
+1. 執行 `/harness-devtools:mcp-deploy` 部署新版本
+2. 執行 `/harness-devtools:mcp-publish` 更新 Registry（自動偵測需要更新）
 ```
 
 ---

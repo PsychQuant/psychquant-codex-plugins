@@ -1,0 +1,9 @@
+# Domain manifest — read by axiom-based / axiom-validate / axiom-create
+# format:   yaml(結構化 ASBE schema) | markdown(散文公理) | freeform(自訂體系)
+# maturity: bootstrapped(已符合 ASBE YAML schema，validate 跑 ERROR 級) | legacy(未遷移，validate 降級 WARNING)
+domain: musical-composition
+description: 音樂作曲與理論（日文）
+format: freeform
+maturity: legacy
+entry_points:
+  - 音楽作曲と理論の公理化.md

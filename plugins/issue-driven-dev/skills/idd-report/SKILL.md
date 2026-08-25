@@ -1,16 +1,6 @@
 ---
 name: idd-report
-description: |
-  產出進度報告到 GitHub Discussions。
-  可指定 issue 清單、來源檔案、或 milestone，彙整所有相關 issue 的處理狀態。
-  Use when: milestone 完成、Sprint review、向客戶/主管匯報進度。
-argument-hint: "#157 #158 ... 或 source:檔案名 或 milestone:名稱 [@tag1 @tag2]"
-allowed-tools:
-  - Bash(gh:*)
-  - Read
-  - Grep
-  - Glob
-  - WebFetch
+description: "產出進度報告到 GitHub Discussions。 可指定 issue 清單、來源檔案、或 milestone，彙整所有相關 issue 的處理狀態。 Use when: milestone 完成、Sprint review、向客戶/主管匯報進度。 防止的失敗：進度只散落在各 issue 的流水帳裡，要匯報時臨時人工翻一遍，還漏掉幾條。 Use when the user asks for idd-report or needs this workflow's documented capabilities."
 ---
 
 # /idd-report — 進度報告
@@ -29,47 +19,76 @@ allowed-tools:
 /idd-report milestone:UX Redesign             → milestone 下所有 issues
 /idd-report #157 #158 @Hardy1Yang @che        → 指定 issues + tag 人
 /idd-report milestone:UX Redesign @hardy      → milestone + tag
+/idd-report --rollup                          → 跨 open issue 的 human rollup（#134，讀 dashboard comments）
 ```
+
+## Rollup mode（`--rollup`，v2.97.0+，#134）
+
+聚合所有 open issue 的 dashboard comment（[#133 契約](../../references/dashboard-comment.md)）成一份「人這週該看什麼」的視圖。**Pull-only：snapshot-only、不寫回任何 issue、不發任何通知** — 這條 invariant 進 drift-guard（#116 教訓：push 通知的誘惑一律擋在設計層）。
+
+流程：
+
+1. `gh issue list --state open --json number,title,updatedAt,comments`（一次抓，不 N+1）
+2. 每個 issue 找 `<!-- idd:dashboard -->` marker comment（#133 格式；≥2 則取最早、印警告）；無 marker → 以 body `**Phase**:` 降級呈現（標 `(no dashboard)`）
+3. 依 dashboard 內容 + phase 分四組輸出：
+
+| 分組 | 判準 |
+|------|------|
+| 🎯 **need attention this week** | `verified`（awaiting merge）或 dashboard「你該做什麼」指名讀者行動（blocked-on-you） |
+| 🚧 **in progress** | `diagnosed` / `planning` / `implemented` 且 14 天內有活動 |
+| ⏸ **stalled**（>14d） | open 且 `updatedAt` 距今 > 14 天 |
+| ✅ **recently closed**（7d） | closed 且 `closedAt` 距今 ≤ 7 天（`--state all` 補抓） |
+
+4. 責任人映射：dashboard「你該做什麼」有指名時，經 config `collaborators` registry（#86）解析 alias → `@login`（僅顯示、**不**真的 @-mention — rollup 是 pull 視圖，通知不是它的事）
+5. 輸出到 stdout（預設）或 `--publish` 走既有 Step 6–8 Discussions 流程
+
+**與逐 issue 模式的分工**：逐 issue 模式（上方參數）回答「這批 issue 做了什麼」（narrative 報告）；rollup 回答「我現在該把注意力放哪」（triage 視圖）。rollup 不讀 diagnosis / IC comments 全文 — 只消費 dashboard snapshot（single source = #133 契約），所以成本是 O(1 comment/issue)。
 
 ## Configuration
 
-讀取 `.claude/issue-driven-dev.local.md` frontmatter：
+按 [config-protocol](../../references/config-protocol.md) 解析 target repo:
 
-```yaml
----
-github_repo: "owner/repo"
-github_owner: "owner"
-attachments_release: "attachments"
----
+- `--repo owner/repo` flag → per-invocation override
+- Walk-up `.claude/issue-driven-dev.local.json`(從 cwd 往上找)
+- Path / git predicates 自動匹配
+
+```json
+{
+  "github_repo": "owner/repo",
+  "github_owner": "owner",
+  "attachments_release": "attachments"
+}
 ```
+
+**Group/predicate 行為**:`idd-report` 是 read-only 多 issue 報告,只用 path/git 類 predicate。Group config 預設只報 primary repo,加 `--all-tracked` 可同時報所有 tracking repos。
 
 ## Execution
 
 ### Step 0: Bootstrap Stage Task List（強制)
 
-**在動任何事之前**先用 `TaskCreate` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
+**在動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 為這個 stage 建 todo list,確保每個 sub-step 都被追蹤:
 
 ```
-TaskCreate(name="parse_args", description="Parse #NNN list / source:file / milestone:name / @user tags")
-TaskCreate(name="gather_issues", description="依方式 A/B/C 用 gh issue list 蒐集目標 issue set")
-TaskCreate(name="validate_completeness", description="對每個 issue 找對應 commits 與 PR，產出驗證表（issue / PR / 變更量 / 狀態）")
-TaskCreate(name="read_issue_details", description="對每個 CLOSED issue 展開 body / closing comment / PR diff stats")
-TaskCreate(name="generate_report", description="按報告模板組 markdown（標題 / 統計 / 每個 issue 的 section / 量化成果）")
-TaskCreate(name="check_existing_discussion", description="gh api 查既有同標題 Discussion 決定 CREATE vs UPDATE")
-TaskCreate(name="confirm_category", description="AskUserQuestion 確認 Discussion category（避免 post 到錯類別）")
-TaskCreate(name="publish_discussion", description="gh api 建立 / 更新 GitHub Discussion")
-TaskCreate(name="report_result", description="輸出 Discussion URL 與 issue 涵蓋統計")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="parse_args", description="Parse #NNN list / source:file / milestone:name / @user tags")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="gather_issues", description="依方式 A/B/C 用 gh issue list 蒐集目標 issue set")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="validate_completeness", description="對每個 issue 找對應 commits 與 PR，產出驗證表（issue / PR / 變更量 / 狀態）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="read_issue_details", description="對每個 CLOSED issue 展開 body / closing comment / PR diff stats")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="generate_report", description="按報告模板組 markdown（標題 / 統計 / 每個 issue 的 section / 量化成果）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="check_existing_discussion", description="gh api 查既有同標題 Discussion 決定 CREATE vs UPDATE")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="confirm_category", description="ask the user directly and wait for the answer 確認 Discussion category（避免 post 到錯類別）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_discussion", description="gh api 建立 / 更新 GitHub Discussion")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_result", description="輸出 Discussion URL 與 issue 涵蓋統計")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。**TaskCreate 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 TaskCreate 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。**在目前可用的 Codex plan/task tracker 中新增項目 清單 = 真實的步驟清單；任何寫在 skill 裡但沒列進 在目前可用的 Codex plan/task tracker 中新增項目 的步驟，都視為 skill 的 bug，必須補進 Task 清單。**
 
-特別提醒：`idd-report` 是 9 步流程，最容易在中段（validate_completeness / read_issue_details / check_existing_discussion）失去追蹤。每完成一步 `TaskUpdate → completed`，避免 9 個步驟混在 reasoning 裡看不清進度。
+特別提醒：`idd-report` 是 9 步流程，最容易在中段（validate_completeness / read_issue_details / check_existing_discussion）失去追蹤。每完成一步 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`，避免 9 個步驟混在 reasoning 裡看不清進度。
 
 ---
 
 ### Step 1: Parse Arguments
 
-從 `$ARGUMENTS` 解析：
+從 `the arguments supplied with the skill invocation` 解析：
 
 1. **Issues**：所有 `#NNN` → issue number 清單
 2. **Source file**：`source:檔案名` → 搜尋 issue body 含該檔案名的 issues

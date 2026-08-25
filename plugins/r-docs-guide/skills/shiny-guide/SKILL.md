@@ -1,17 +1,6 @@
 ---
 name: shiny-guide
-description: |
-  Query Shiny framework documentation for building interactive web applications in R.
-  Use this skill proactively when the conversation involves:
-  - Shiny app development (ui, server, reactive)
-  - Shiny UI components (fluidPage, navbarPage, tabsetPanel)
-  - Reactive programming (reactive, observe, eventReactive, reactiveVal)
-  - Shiny modules (moduleServer, NS)
-  - shinydashboard, bslib, shinyWidgets
-  - Deploying Shiny apps (shinyapps.io, Posit Connect)
-  - R Shiny debugging, testing (shinytest2)
-argument-hint: "[Shiny topic or function to look up]"
-allowed-tools: WebFetch
+description: "Query Shiny framework documentation for building interactive web applications in R. Use this skill proactively when the conversation involves: - Shiny app development (ui, server, reactive) - Shiny UI components (fluidPage, navbarPage, tabsetPanel) - Reactive programming (reactive, observe, eventReactive, reactiveVal) - Shiny modules (moduleServer, NS) - shinydashboard, bslib, shinyWidgets - Deploying Shiny apps (shinyapps.io, Posit Connect) - R Shiny debugging, testing (shinytest2) Use when the user asks for shiny-guide or needs this workflow's documented capabilities."
 ---
 
 # Shiny Docs Guide
@@ -28,7 +17,7 @@ When the user builds or debugs Shiny applications.
 
 ### Step 1: Identify the topic
 
-The user's query: $ARGUMENTS
+The user's query: the arguments supplied with the skill invocation
 
 ### Step 2: WebFetch from the correct source
 

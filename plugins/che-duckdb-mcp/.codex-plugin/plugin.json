@@ -1,6 +1,6 @@
 {
   "name": "che-duckdb-mcp",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Swift-native DuckDB MCP — dual-source docs (llms.txt + full docs) with TF-IDF search and fuzzy function matching, plus 6 local DB tools (14 total). Pinned duckdb-swift, surfaces real DuckDB error messages. SessionStart hook for version check.",
   "author": {
     "name": "Che Cheng"
@@ -15,20 +15,20 @@
     "documentation",
     "swift"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-duckdb-mcp",
-    "shortDescription": "Swift-native DuckDB MCP — dual-source docs (llms.txt + full docs) with TF-IDF search and fuzzy function matching, plus 6 local DB tools (14 total). Pinned duckdb-swift, surfaces real DuckDB error messages. SessionStart hook for version check.",
+    "displayName": "DuckDB MCP",
+    "shortDescription": "Query local DuckDB databases and search DuckDB documentation.",
     "longDescription": "Swift-native DuckDB MCP — dual-source docs (llms.txt + full docs) with TF-IDF search and fuzzy function matching, plus 6 local DB tools (14 total). Pinned duckdb-swift, surfaces real DuckDB error messages. SessionStart hook for version check.",
     "developerName": "Che Cheng",
-    "category": "development",
+    "category": "Data & Analytics",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "檢查這個 DuckDB 資料庫的結構，並撰寫可重現的查詢。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json",
-  "mcpServers": "./.mcp.json"
+  }
 }

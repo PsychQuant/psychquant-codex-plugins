@@ -1,12 +1,13 @@
 ---
 name: mcp-sync
-description: 同步 MCP Binary（.build → mcpb/server → ~/bin 一致性檢查和修復）
-argument-hint: [--check-only]
-allowed-tools: Read, Bash(swift:*), Bash(lipo:*), Bash(file:*), Bash(shasum:*), Bash(cp:*), Bash(rm:*), Bash(ls:*), Bash(chmod:*), Bash(mkdir:*), Bash(grep:*), Bash(cat:*), Bash(zip:*), Bash(unzip:*), Bash(codesign:*), Grep, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run mcp-sync or perform its named state-changing action; never trigger automatically. 同步 MCP Binary（.build → mcpb/server → ~/bin 一致性檢查和修復）"
 ---
 
 # MCPB Sync - Binary 一致性同步
+
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
 
 確保 MCP 專案的三個 binary 副本保持一致。
 
@@ -32,17 +33,17 @@ disable-model-invocation: true
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 todo list：
 
 ```
-TaskCreate(name="detect_project", description="Phase 0: 確認 MCP 專案 + 取 binary 名 + 偵測三位置 binary")
-TaskCreate(name="consistency_check", description="Phase 1: hash + 架構比對 + 輸出一致性報告")
-TaskCreate(name="execute_sync", description="Phase 2: 從 source of truth 同步到其他位置")
-TaskCreate(name="repackage_mcpb", description="Phase 2.5: 刪舊 .mcpb + 重新打包 + 驗證")
-TaskCreate(name="post_sync_verify", description="Phase 3: 最終驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_project", description="Phase 0: 確認 MCP 專案 + 取 binary 名 + 偵測三位置 binary")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="consistency_check", description="Phase 1: hash + 架構比對 + 輸出一致性報告")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="execute_sync", description="Phase 2: 從 source of truth 同步到其他位置")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="repackage_mcpb", description="Phase 2.5: 刪舊 .mcpb + 重新打包 + 驗證")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="post_sync_verify", description="Phase 3: 最終驗證")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 ---
 
@@ -170,7 +171,7 @@ Binary: {BINARY_NAME}
 
 ## Phase 2: 執行同步
 
-如果有任何不一致，使用 AskUserQuestion 詢問同步方式：
+如果有任何不一致，使用 ask the user directly and wait for the answer 詢問同步方式：
 
 **選項**：
 

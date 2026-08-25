@@ -1,6 +1,6 @@
 {
   "name": "che-zotero-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zotero reference manager + academic search + knowledge graph MCP Server",
   "author": {
     "name": "Che Cheng"
@@ -15,20 +15,20 @@
     "bibliography",
     "knowledge-graph"
   ],
-  "homepage": "https://github.com/PsychQuant/psychquant-codex-plugins",
-  "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "che-zotero-mcp",
-    "shortDescription": "Zotero reference manager + academic search + knowledge graph MCP Server",
+    "displayName": "Zotero MCP",
+    "shortDescription": "Search and maintain Zotero references and academic knowledge graphs.",
     "longDescription": "Zotero reference manager + academic search + knowledge graph MCP Server",
     "developerName": "Che Cheng",
-    "category": "productivity",
+    "category": "Education & Research",
     "capabilities": [
       "Read",
       "Write"
+    ],
+    "defaultPrompt": [
+      "搜尋 Zotero 中的相關文獻，整理引文資料與研究關聯。"
     ]
-  },
-  "skills": "./skills/",
-  "hooks": "./hooks/hooks.json",
-  "mcpServers": "./.mcp.json"
+  }
 }

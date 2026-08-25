@@ -1,16 +1,17 @@
 ---
 name: mcp-deploy
-description: 部署 MCP Server 專案（編譯、打包 mcpb、建立 GitHub Release）
-argument-hint: [version]
-allowed-tools: Read, Write, Edit, Bash(swift:*), Bash(lipo:*), Bash(file:*), Bash(shasum:*), Bash(git:*), Bash(gh:*), Bash(zip:*), Bash(rm:*), Bash(cp:*), Bash(mkdir:*), Bash(ls:*), Bash(chmod:*), Bash(npm:*), Bash(python:*), Bash(pip:*), Bash(codesign:*), Grep, Glob, AskUserQuestion
-disable-model-invocation: true
+description: "Use only when the user explicitly asks to run mcp-deploy or perform its named state-changing action; never trigger automatically. 部署 MCP Server 專案（編譯、打包 mcpb、建立 GitHub Release）"
 ---
 
 # MCP Deploy - 部署 MCP 專案
 
+## Direct-request-only gate
+
+Proceed only when the current user explicitly asks to run this skill or perform its named state-changing action. Do not infer permission from context, a dependency, a related workflow, or the fact that the action seems useful. Without that direct request, stop: do not publish, install, deploy, clone, synchronize, upgrade, create a project, or otherwise change local or external state. This gate does not replace any later confirmation, preview, validation, rollback, or verification step.
+
 完整的 MCP 專案部署流程：編譯 → 打包 → 發布。
 
-**建立新專案請用 `/mcp-tools:mcp-new-app`**
+**建立新專案請用 `/harness-devtools:mcp-new-app`**
 
 ## 參數
 
@@ -20,19 +21,19 @@ disable-model-invocation: true
 
 ## Step 0: Bootstrap Stage Task List（強制）
 
-**動任何事之前**先用 `TaskCreate` 建 stage-level todo list：
+**動任何事之前**先用 `在目前可用的 Codex plan/task tracker 中新增項目` 建 stage-level todo list：
 
 ```
-TaskCreate(name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 識別語言 + 讀當前版本 + 確認新版本號")
-TaskCreate(name="compile_binary", description="Phase 1: 編譯（Swift/Python/TS），Swift 要做 universal binary + codesign")
-TaskCreate(name="update_version_and_package", description="Phase 2: manifest.json + CHANGELOG + README + 打包 .mcpb + 驗證格式")
-TaskCreate(name="publish_to_github", description="Phase 3: git commit/push + gh release create + curl upload assets（大 binary 必須 curl）")
-TaskCreate(name="verify_binary_consistency", description="Phase 3.5 (Swift only)：hash 比對 + 架構確認")
-TaskCreate(name="publish_plugin", description="Phase 4 (可選)：發布為 Claude Code Plugin，更新 marketplace.json + cache 同步")
-TaskCreate(name="report_completion", description="Phase 5: 輸出版本資訊、Release URL、下一步提示")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="detect_project", description="Phase 0: 確認 MCP 專案目錄 + 識別語言 + 讀當前版本 + 確認新版本號")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="compile_binary", description="Phase 1: 編譯（Swift/Python/TS），Swift 要做 universal binary + codesign")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="update_version_and_package", description="Phase 2: manifest.json + CHANGELOG + README + 打包 .mcpb + 驗證格式")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_to_github", description="Phase 3: git commit/push + gh release create + curl upload assets（大 binary 必須 curl）")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="verify_binary_consistency", description="Phase 3.5 (Swift only)：hash 比對 + 架構確認")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="publish_plugin", description="Phase 4 (可選)：發布為 Claude Code Plugin，更新 marketplace.json + cache 同步")
+在目前可用的 Codex plan/task tracker 中新增項目，欄位如下 (name="report_completion", description="Phase 5: 輸出版本資訊、Release URL、下一步提示")
 ```
 
-完成每一步立即 `TaskUpdate → completed`。**靜默完成 = 違規**。
+完成每一步立即 `在目前可用的 Codex plan/task tracker 中更新對應項目 → completed`。**靜默完成 = 違規**。
 
 **為什麼強制**：mcp-deploy 有 5+ phases、每個 phase 有多個 step（總共 ~30 sub-steps），沒 task list 很容易漏步——特別是 Phase 3.5 binary consistency check 和 Phase 4 Phase 4 的 plugin sync（兩者都是 silent failure 的常見點）。
 
@@ -54,7 +55,7 @@ ls -la
 - `mcpb/manifest.json`
 
 如果不存在，提示使用者：
-> 請先 `cd` 到 MCP 專案目錄，或使用 `/mcp-tools:mcp-new-app` 建立新專案
+> 請先 `cd` 到 MCP 專案目錄，或使用 `/harness-devtools:mcp-new-app` 建立新專案
 
 ### Step 2: 識別語言類型
 
@@ -73,7 +74,7 @@ cat mcpb/manifest.json | grep '"version"'
 ### Step 4: 確認版本號
 
 如果提供了 `$1`，使用該版本號。
-否則使用 AskUserQuestion 詢問新版本號。
+否則使用 ask the user directly and wait for the answer 詢問新版本號。
 
 **版本號規則**（Semantic Versioning）：
 - `MAJOR.MINOR.PATCH`
@@ -223,7 +224,7 @@ chmod +x mcpb/server/run.sh
 - 修復描述
 ```
 
-使用 AskUserQuestion 詢問這個版本的變更摘要。
+使用 ask the user directly and wait for the answer 詢問這個版本的變更摘要。
 
 ### Step 4: 更新 README.md 版本歷史
 
@@ -256,7 +257,7 @@ chmod +x mcpb/server/run.sh
 
 如果此版本新增了重要功能或 breaking change，除了 Version History 表格外，還需更新 README 中的功能說明。
 
-使用 AskUserQuestion 確認：
+使用 ask the user directly and wait for the answer 確認：
 > 這個版本有需要更新 README 功能文檔的重大變更嗎？
 > - 是（新增工具參數 / response format 變更 / 新功能）
 > - 否（只是 bug fix 或小改動，Version History 就夠了）
@@ -376,7 +377,7 @@ git push origin main
 
 ### Step 4: 建立 GitHub Release
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 1. Release 標題（預設：`v{version}`）
 2. Release 說明（可從 CHANGELOG.md 複製）
 
@@ -489,7 +490,7 @@ gh repo edit {owner}/{repo} --description "{updated-description}"
 
 ### Step 5: 本地安裝（可選）
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 > 是否要將 binary 安裝到 ~/bin？（如果使用 plugin wrapper 的自動下載機制，可以跳過）
 
 如果選擇「是」：
@@ -542,13 +543,13 @@ lipo -info ~/bin/$BINARY_NAME
 如果 hash 不一致，**停止並報錯**：
 
 > ❌ Binary 一致性驗證失敗！mcpb/server 和 ~/bin 的 binary 不一致。
-> 請使用 `/mcp-tools:mcp-sync` 修復。
+> 請使用 `/harness-devtools:mcp-sync` 修復。
 
 ---
 
 ## Phase 4: 發布為 Claude Code Plugin（可選）
 
-使用 AskUserQuestion 詢問：
+使用 ask the user directly and wait for the answer 詢問：
 > 是否要同時發布為 Claude Code Plugin？
 
 如果選擇「否」，跳到 Phase 5。
@@ -572,7 +573,7 @@ PLUGIN_DIR="$PLUGINS_REPO/plugins/{project-name}"
 MARKETPLACE_JSON="$PLUGINS_REPO/.claude-plugin/marketplace.json"
 ```
 
-**如果 `PLUGINS_REPO` 找不到**，使用 AskUserQuestion 詢問 plugins marketplace repo 的本地路徑。
+**如果 `PLUGINS_REPO` 找不到**，使用 ask the user directly and wait for the answer 詢問 plugins marketplace repo 的本地路徑。
 
 ### Step 1: 確認 Plugin 目錄存在
 
@@ -586,10 +587,14 @@ mkdir -p "$PLUGIN_DIR/bin"
 ```bash
 cat > "$PLUGIN_DIR/.mcp.json" << 'EOF'
 {
-  "{project-name}": {
-    "type": "stdio",
-    "command": "${CLAUDE_PLUGIN_ROOT}/bin/{project-name}-wrapper.sh",
-    "description": "{description}"
+  "mcpServers": {
+    "{project-name}": {
+      "type": "stdio",
+      "command": "./bin/{project-name}-wrapper.sh",
+      "args": [],
+      "cwd": ".",
+      "description": "{description}"
+    }
   }
 }
 EOF

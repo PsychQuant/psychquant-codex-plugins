@@ -1,17 +1,6 @@
 ---
 name: openai-docs-guide
-description: |
-  Query OpenAI API documentation with accurate, up-to-date information.
-  Use this skill proactively when the conversation involves:
-  - OpenAI API usage (Responses API, Chat Completions, models, pricing)
-  - OpenAI SDK (Python, Node.js, Go, Java, C#)
-  - Function calling, structured outputs, tool use
-  - Agents SDK, Agent Builder, ChatKit
-  - Realtime API, WebRTC, WebSocket
-  - Fine-tuning, embeddings, moderation
-  - Image/video/audio generation, speech-to-text, text-to-speech
-  - OpenAI model selection (GPT-4.1, GPT-5, o3, gpt-oss)
-allowed-tools: WebFetch
+description: "Query OpenAI API documentation with accurate, up-to-date information. Use this skill proactively when the conversation involves: - OpenAI API usage (Responses API, Chat Completions, models, pricing) - OpenAI SDK (Python, Node.js, Go, Java, C#) - Function calling, structured outputs, tool use - Agents SDK, Agent Builder, ChatKit - Realtime API, WebRTC, WebSocket - Fine-tuning, embeddings, moderation - Image/video/audio generation, speech-to-text, text-to-speech - OpenAI model selection (GPT-4.1, GPT-5, o3, gpt-oss) Use when the user asks for openai-docs-guide or needs this workflow's documented capabilities."
 ---
 
 # OpenAI Docs Guide
@@ -152,7 +141,7 @@ Base URL: `https://developers.openai.com/docs`
 Prepend `https://developers.openai.com` to the path:
 
 ```
-WebFetch("https://developers.openai.com/docs/guides/function-calling", "Extract the documentation content about...")
+Use the available web-fetch capability to retrieve `https://developers.openai.com/docs/guides/function-calling` and extract the relevant documentation.
 ```
 
 ### Step 3: Parse and respond
@@ -164,7 +153,7 @@ Extract relevant information from WebFetch results and answer the user directly.
 If you can't find the right URL:
 1. Try the `mcp__openai-docs__search_openai_docs` tool (search works, only fetch is broken)
 2. Use the URL from search results with WebFetch
-3. Fall back to `WebFetch("https://developers.openai.com/docs/overview", "...")` for the main index
+3. Fall back to the available web-fetch capability for `https://developers.openai.com/docs/overview`, the main index
 
 ## Important Reminders
 
