@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_codex_compat import audit_repository
+from scripts.audit_codex_compat import audit_repository, read_denylist
 
 
 EXPECTED_PUBLIC_SOURCE_NAMES = (
@@ -873,6 +873,136 @@ class PublicAuditTest(unittest.TestCase):
     def test_rejects_external_denylist_match(self):
         root = self.make_fixture(marketplace_names=["private-alpha"])
         self.assertIn("denylisted public plugin: private-alpha", audit_repository(root, {"private-alpha"}))
+
+    def test_structured_denylist_extracts_only_private_names_for_the_audit(self):
+        root = self.make_fixture(marketplace_names=["alpha"])
+        (root / "plugins/alpha/README.md").write_text(
+            "See repository/example/beta for details.\n",
+            encoding="utf-8",
+        )
+        denylist_path = root / "private-inventory.json"
+        denylist_path.write_text(
+            json.dumps(
+                {
+                    "privateOnlyNames": ["alpha", "beta"],
+                    "publicClaudeNames": ["alpha-public"],
+                    "codexOnlyNames": ["beta-codex"],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+        denylist = read_denylist(denylist_path)
+        errors = audit_repository(root, denylist)
+
+        self.assertEqual({"alpha", "beta"}, denylist)
+        self.assertIn("denylisted public plugin: alpha", errors)
+        self.assertIn(
+            "denylisted public content: plugins/alpha/README.md:1: beta",
+            errors,
+        )
+        combined_errors = "\n".join(errors)
+        self.assertNotIn("alpha-public", combined_errors)
+        self.assertNotIn("beta-codex", combined_errors)
+        self.assertNotIn("privateOnlyNames", combined_errors)
+        self.assertNotIn("{", denylist)
+        self.assertNotIn("}", denylist)
+        self.assertFalse(
+            any(
+                field in token
+                for field in ("publicClaudeNames", "codexOnlyNames")
+                for token in denylist
+            )
+        )
+
+    def test_structured_denylist_rejects_malformed_or_unrecognized_json(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+        cases = (
+            ('{"privateOnlyNames": ["alpha",}', "invalid JSON denylist"),
+            ('["alpha"]', "JSON denylist must contain an object"),
+            (
+                '{"privateOnlyNames": ["alpha"], "unexpected": []}',
+                "JSON denylist contains unrecognized fields",
+            ),
+            (
+                '{"privateOnlyNames": ["alpha"], "privateOnlyNames": ["beta"]}',
+                "duplicate JSON key in denylist",
+            ),
+        )
+
+        for raw_json, expected_error in cases:
+            with self.subTest(expected=expected_error):
+                denylist_path.write_text(raw_json, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, expected_error):
+                    read_denylist(denylist_path)
+
+    def test_structured_denylist_requires_valid_unique_private_names(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+        cases = (
+            ({"publicClaudeNames": ["alpha"]}, "missing privateOnlyNames"),
+            ({"privateOnlyNames": "alpha"}, "privateOnlyNames must be a list"),
+            (
+                {"privateOnlyNames": ["alpha", 7]},
+                "privateOnlyNames entries must be strings",
+            ),
+            (
+                {"privateOnlyNames": ["alpha", ""]},
+                "privateOnlyNames entries must be non-empty",
+            ),
+            (
+                {"privateOnlyNames": ["alpha", "   "]},
+                "privateOnlyNames entries must be non-empty",
+            ),
+            (
+                {"privateOnlyNames": ["alpha", "alpha"]},
+                "privateOnlyNames entries must be unique",
+            ),
+            (
+                {"privateOnlyNames": ["alpha", "beta\u0000"]},
+                "privateOnlyNames entries must not contain control characters",
+            ),
+        )
+
+        for payload, expected_error in cases:
+            with self.subTest(expected=expected_error):
+                write_json(denylist_path, payload)
+                with self.assertRaisesRegex(ValueError, expected_error):
+                    read_denylist(denylist_path)
+
+    def test_legacy_text_denylist_remains_supported(self):
+        root = self.make_fixture()
+        denylist_path = root / "denylist.txt"
+        denylist_path.write_text(" beta \n\nalpha\nalpha\n", encoding="utf-8")
+
+        self.assertEqual({"alpha", "beta"}, read_denylist(denylist_path))
+
+    def test_cli_reports_invalid_structured_denylist_without_values_or_traceback(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+        write_json(denylist_path, {"privateOnlyNames": ["alpha", "alpha"]})
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                "scripts/audit_codex_compat.py",
+                "--root",
+                str(root),
+                "--denylist",
+                str(denylist_path),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        self.assertEqual(1, result.returncode)
+        self.assertEqual("", result.stdout)
+        self.assertIn("privateOnlyNames entries must be unique", result.stderr)
+        self.assertNotIn("alpha", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_accepts_official_non_developer_category(self):
         root = self.make_fixture(marketplace_category="Productivity")

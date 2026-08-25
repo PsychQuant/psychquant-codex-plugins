@@ -2,6 +2,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 
@@ -41,6 +42,11 @@ ALLOWED_SKILL_FRONTMATTER_FIELDS = {
 }
 HOOK_TARGET_PREFIXES = {"skill", "preflight", "reference", "documented"}
 ORDINARY_WORD_TOKENS = {"educator", "errata", "peer-review", "proofread"}
+STRUCTURED_DENYLIST_FIELDS = {
+    "privateOnlyNames",
+    "publicClaudeNames",
+    "codexOnlyNames",
+}
 
 
 class DuplicateJsonKeyError(ValueError):
@@ -875,7 +881,45 @@ def audit_repository(root: Path, denylist: set[str] | None = None) -> list[str]:
 
 
 def read_denylist(path: Path) -> set[str]:
-    return {line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()}
+    text = path.read_text(encoding="utf-8")
+    stripped = text.lstrip()
+    try:
+        payload = json.loads(text, object_pairs_hook=reject_duplicate_json_keys)
+    except DuplicateJsonKeyError:
+        raise ValueError("duplicate JSON key in denylist") from None
+    except json.JSONDecodeError as error:
+        if stripped.startswith(("{", "[")):
+            raise ValueError(
+                "invalid JSON denylist: "
+                f"line {error.lineno} column {error.colno}: {error.msg}"
+            ) from None
+        return {line.strip() for line in text.splitlines() if line.strip()}
+
+    if not isinstance(payload, dict):
+        raise ValueError("JSON denylist must contain an object")
+    if "privateOnlyNames" not in payload:
+        raise ValueError("JSON denylist is missing privateOnlyNames")
+    if set(payload) - STRUCTURED_DENYLIST_FIELDS:
+        raise ValueError("JSON denylist contains unrecognized fields")
+
+    names = payload["privateOnlyNames"]
+    if not isinstance(names, list):
+        raise ValueError("JSON denylist privateOnlyNames must be a list")
+
+    result: set[str] = set()
+    for value in names:
+        if not isinstance(value, str):
+            raise ValueError("JSON denylist privateOnlyNames entries must be strings")
+        if not value.strip():
+            raise ValueError("JSON denylist privateOnlyNames entries must be non-empty")
+        if any(unicodedata.category(character) == "Cc" for character in value):
+            raise ValueError(
+                "JSON denylist privateOnlyNames entries must not contain control characters"
+            )
+        if value in result:
+            raise ValueError("JSON denylist privateOnlyNames entries must be unique")
+        result.add(value)
+    return result
 
 
 def main() -> int:
@@ -886,7 +930,7 @@ def main() -> int:
 
     try:
         denylist = read_denylist(args.denylist) if args.denylist else set()
-    except (OSError, UnicodeError) as error:
+    except (OSError, UnicodeError, ValueError) as error:
         print(f"unable to read denylist {args.denylist}: {error}", file=sys.stderr)
         return 1
     errors = audit_repository(args.root, denylist)
