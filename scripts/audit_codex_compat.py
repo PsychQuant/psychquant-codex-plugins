@@ -42,11 +42,15 @@ ALLOWED_SKILL_FRONTMATTER_FIELDS = {
 }
 HOOK_TARGET_PREFIXES = {"skill", "preflight", "reference", "documented"}
 ORDINARY_WORD_TOKENS = {"educator", "errata", "peer-review", "proofread"}
-STRUCTURED_DENYLIST_FIELDS = {
+STRUCTURED_DENYLIST_FIELDS = (
     "privateOnlyNames",
     "publicClaudeNames",
     "codexOnlyNames",
-}
+)
+JSON_FIELD_INTENT = re.compile(
+    r'(?m)^[ \t]*"?[A-Za-z_][A-Za-z0-9_-]*"?[ \t]*:[ \t]*'
+    r'(?:[\[{"-]|true\b|false\b|null\b|[0-9])'
+)
 
 
 class DuplicateJsonKeyError(ValueError):
@@ -880,46 +884,90 @@ def audit_repository(root: Path, denylist: set[str] | None = None) -> list[str]:
     return sorted(errors)
 
 
+def has_json_intent(text: str) -> bool:
+    stripped = text.lstrip("\ufeff \t\r\n")
+    return stripped.startswith(("{", "[", '"')) or bool(
+        JSON_FIELD_INTENT.search(text)
+    )
+
+
+def read_legacy_denylist(text: str) -> set[str]:
+    result: set[str] = set()
+    for line_number, line in enumerate(text.splitlines(), 1):
+        value = line.strip()
+        if not value:
+            continue
+        if any(
+            character.isspace() or unicodedata.category(character) == "Cc"
+            for character in value
+        ):
+            raise ValueError(f"invalid denylist text entry at line {line_number}")
+        result.add(value)
+    return result
+
+
+def validate_denylist_name_list(field: str, values: object) -> set[str]:
+    if not isinstance(values, list):
+        raise ValueError(f"JSON denylist {field} must be a list")
+
+    result: set[str] = set()
+    for value in values:
+        if not isinstance(value, str):
+            raise ValueError(f"JSON denylist {field} entries must be strings")
+        if not value.strip():
+            raise ValueError(f"JSON denylist {field} entries must be non-empty")
+        if value != value.strip():
+            raise ValueError(
+                f"JSON denylist {field} entries must not have surrounding whitespace"
+            )
+        if any(unicodedata.category(character) == "Cc" for character in value):
+            raise ValueError(
+                f"JSON denylist {field} entries must not contain control characters"
+            )
+        if value in result:
+            raise ValueError(f"JSON denylist {field} entries must be unique")
+        result.add(value)
+    return result
+
+
 def read_denylist(path: Path) -> set[str]:
-    text = path.read_text(encoding="utf-8")
-    stripped = text.lstrip()
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError("invalid UTF-8 denylist") from None
+
     try:
         payload = json.loads(text, object_pairs_hook=reject_duplicate_json_keys)
     except DuplicateJsonKeyError:
         raise ValueError("duplicate JSON key in denylist") from None
     except json.JSONDecodeError as error:
-        if stripped.startswith(("{", "[")):
+        if path.suffix.lower() == ".json" or has_json_intent(text):
             raise ValueError(
                 "invalid JSON denylist: "
                 f"line {error.lineno} column {error.colno}: {error.msg}"
             ) from None
-        return {line.strip() for line in text.splitlines() if line.strip()}
+        return read_legacy_denylist(text)
 
     if not isinstance(payload, dict):
         raise ValueError("JSON denylist must contain an object")
-    if "privateOnlyNames" not in payload:
-        raise ValueError("JSON denylist is missing privateOnlyNames")
-    if set(payload) - STRUCTURED_DENYLIST_FIELDS:
-        raise ValueError("JSON denylist contains unrecognized fields")
+    if set(payload) != set(STRUCTURED_DENYLIST_FIELDS):
+        raise ValueError(
+            "JSON denylist must contain exactly coordinator inventory fields"
+        )
 
-    names = payload["privateOnlyNames"]
-    if not isinstance(names, list):
-        raise ValueError("JSON denylist privateOnlyNames must be a list")
-
-    result: set[str] = set()
-    for value in names:
-        if not isinstance(value, str):
-            raise ValueError("JSON denylist privateOnlyNames entries must be strings")
-        if not value.strip():
-            raise ValueError("JSON denylist privateOnlyNames entries must be non-empty")
-        if any(unicodedata.category(character) == "Cc" for character in value):
+    names_by_field = {
+        field: validate_denylist_name_list(field, payload[field])
+        for field in STRUCTURED_DENYLIST_FIELDS
+    }
+    observed: set[str] = set()
+    for field in STRUCTURED_DENYLIST_FIELDS:
+        names = names_by_field[field]
+        if observed.intersection(names):
             raise ValueError(
-                "JSON denylist privateOnlyNames entries must not contain control characters"
+                "JSON denylist coordinator name sets must not overlap"
             )
-        if value in result:
-            raise ValueError("JSON denylist privateOnlyNames entries must be unique")
-        result.add(value)
-    return result
+        observed.update(names)
+    return names_by_field["privateOnlyNames"]
 
 
 def main() -> int:

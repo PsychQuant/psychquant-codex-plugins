@@ -605,6 +605,14 @@ def write_json(path: Path, payload: object) -> None:
     path.write_text(json.dumps(payload), encoding="utf-8")
 
 
+def structured_denylist_payload() -> dict[str, object]:
+    return {
+        "privateOnlyNames": ["alpha"],
+        "publicClaudeNames": ["alpha-public"],
+        "codexOnlyNames": ["beta-codex"],
+    }
+
+
 def write_fixture_repository(
     root: Path,
     names: list[str],
@@ -923,13 +931,14 @@ class PublicAuditTest(unittest.TestCase):
             ('{"privateOnlyNames": ["alpha",}', "invalid JSON denylist"),
             ('["alpha"]', "JSON denylist must contain an object"),
             (
-                '{"privateOnlyNames": ["alpha"], "unexpected": []}',
-                "JSON denylist contains unrecognized fields",
+                json.dumps({**structured_denylist_payload(), "unexpected": []}),
+                "JSON denylist must contain exactly coordinator inventory fields",
             ),
             (
                 '{"privateOnlyNames": ["alpha"], "privateOnlyNames": ["beta"]}',
                 "duplicate JSON key in denylist",
             ),
+            ("alpha\nbeta\n", "invalid JSON denylist"),
         )
 
         for raw_json, expected_error in cases:
@@ -938,38 +947,91 @@ class PublicAuditTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, expected_error):
                     read_denylist(denylist_path)
 
-    def test_structured_denylist_requires_valid_unique_private_names(self):
+    def test_structured_denylist_accepts_utf8_bom(self):
         root = self.make_fixture()
         denylist_path = root / "private-inventory.json"
+        encoded = json.dumps(structured_denylist_payload()).encode("utf-8")
+        denylist_path.write_bytes(b"\xef\xbb\xbf" + encoded)
+
+        self.assertEqual({"alpha"}, read_denylist(denylist_path))
+
+    def test_json_denylist_fails_closed_on_decode_and_document_errors(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+        valid = json.dumps(structured_denylist_payload()).encode("utf-8")
         cases = (
-            ({"publicClaudeNames": ["alpha"]}, "missing privateOnlyNames"),
-            ({"privateOnlyNames": "alpha"}, "privateOnlyNames must be a list"),
-            (
-                {"privateOnlyNames": ["alpha", 7]},
-                "privateOnlyNames entries must be strings",
-            ),
-            (
-                {"privateOnlyNames": ["alpha", ""]},
-                "privateOnlyNames entries must be non-empty",
-            ),
-            (
-                {"privateOnlyNames": ["alpha", "   "]},
-                "privateOnlyNames entries must be non-empty",
-            ),
-            (
-                {"privateOnlyNames": ["alpha", "alpha"]},
-                "privateOnlyNames entries must be unique",
-            ),
-            (
-                {"privateOnlyNames": ["alpha", "beta\u0000"]},
-                "privateOnlyNames entries must not contain control characters",
-            ),
+            (b"\xef\xbb\xbf{", "invalid JSON denylist"),
+            (b'{"privateOnlyNames": ["alpha"]', "invalid JSON denylist"),
+            (valid + b" trailing", "invalid JSON denylist"),
+            (b"\xffalpha", "invalid UTF-8 denylist"),
         )
 
-        for payload, expected_error in cases:
+        for raw_json, expected_error in cases:
             with self.subTest(expected=expected_error):
-                write_json(denylist_path, payload)
+                denylist_path.write_bytes(raw_json)
                 with self.assertRaisesRegex(ValueError, expected_error):
+                    read_denylist(denylist_path)
+
+    def test_structured_denylist_requires_exact_coordinator_fields(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+
+        for missing_field in structured_denylist_payload():
+            with self.subTest(missing=missing_field):
+                payload = structured_denylist_payload()
+                del payload[missing_field]
+                write_json(denylist_path, payload)
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "JSON denylist must contain exactly coordinator inventory fields",
+                ):
+                    read_denylist(denylist_path)
+
+    def test_structured_denylist_validates_every_coordinator_name_list(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+        invalid_values = (
+            ("alpha", "must be a list"),
+            (["alpha", 7], "entries must be strings"),
+            (["alpha", ""], "entries must be non-empty"),
+            (["alpha", "   "], "entries must be non-empty"),
+            (["alpha", " beta"], "entries must not have surrounding whitespace"),
+            (["alpha", "beta "], "entries must not have surrounding whitespace"),
+            (["alpha", "beta\u0000"], "entries must not contain control characters"),
+            (["alpha", "alpha"], "entries must be unique"),
+        )
+
+        for field in structured_denylist_payload():
+            for invalid_value, expected_error in invalid_values:
+                with self.subTest(field=field, expected=expected_error):
+                    payload = structured_denylist_payload()
+                    payload[field] = invalid_value
+                    write_json(denylist_path, payload)
+                    with self.assertRaisesRegex(
+                        ValueError,
+                        f"{field} {expected_error}",
+                    ):
+                        read_denylist(denylist_path)
+
+    def test_structured_denylist_rejects_names_shared_between_coordinator_sets(self):
+        root = self.make_fixture()
+        denylist_path = root / "private-inventory.json"
+        field_pairs = (
+            ("privateOnlyNames", "publicClaudeNames"),
+            ("privateOnlyNames", "codexOnlyNames"),
+            ("publicClaudeNames", "codexOnlyNames"),
+        )
+
+        for first, second in field_pairs:
+            with self.subTest(first=first, second=second):
+                payload = structured_denylist_payload()
+                payload[first] = ["alpha"]
+                payload[second] = ["alpha"]
+                write_json(denylist_path, payload)
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "JSON denylist coordinator name sets must not overlap",
+                ):
                     read_denylist(denylist_path)
 
     def test_legacy_text_denylist_remains_supported(self):
@@ -979,10 +1041,32 @@ class PublicAuditTest(unittest.TestCase):
 
         self.assertEqual({"alpha", "beta"}, read_denylist(denylist_path))
 
+    def test_legacy_text_denylist_rejects_json_intent_and_ambiguous_lines(self):
+        root = self.make_fixture()
+        denylist_path = root / "denylist.txt"
+        cases = (
+            "\ufeff{\"privateOnlyNames\": [\"alpha\"]",
+            '"alpha',
+            'privateOnlyNames: ["alpha"]',
+            "alpha beta\n",
+            "alpha\u0000\n",
+        )
+
+        for content in cases:
+            with self.subTest(content=content.encode("unicode_escape")):
+                denylist_path.write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "invalid (?:JSON )?denylist",
+                ):
+                    read_denylist(denylist_path)
+
     def test_cli_reports_invalid_structured_denylist_without_values_or_traceback(self):
         root = self.make_fixture()
         denylist_path = root / "private-inventory.json"
-        write_json(denylist_path, {"privateOnlyNames": ["alpha", "alpha"]})
+        payload = structured_denylist_payload()
+        payload["privateOnlyNames"] = ["alpha", "alpha"]
+        write_json(denylist_path, payload)
 
         result = subprocess.run(
             [
