@@ -1,7 +1,7 @@
 {
   "name": "macdoc",
-  "version": "1.1.0",
-  "description": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理",
+  "version": "1.1.1",
+  "description": "macOS 原生文件處理 CLI — 格式轉換（含 HTML→PDF via playwright）、VLM OCR（含 host profile 設定）、SRT 處理",
   "author": {
     "name": "Che Cheng"
   },
@@ -11,8 +11,8 @@
   "repository": "https://github.com/PsychQuant/psychquant-codex-plugins",
   "interface": {
     "displayName": "macdoc",
-    "shortDescription": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理",
-    "longDescription": "macOS 原生文件處理 CLI — 格式轉換、VLM OCR（含 host profile 設定）、SRT 處理",
+    "shortDescription": "macOS 原生文件處理 CLI — 格式轉換（含 HTML→PDF via playwright）、VLM OCR（含 host profile 設定）、SRT 處理",
+    "longDescription": "macOS 原生文件處理 CLI — 格式轉換（含 HTML→PDF via playwright）、VLM OCR（含 host profile 設定）、SRT 處理",
     "developerName": "Che Cheng",
     "category": "productivity",
     "capabilities": [
