@@ -831,7 +831,6 @@ r_H₂O 統計：
 - `carbon_equivalent.md`：碳當量框架
 - `daily_carbon_balance_v2.md`：每日碳平衡模型
 - `overnight_weight_decomposition.md`：夜間體重變化的物理分解
-- `analysis/src/estimate_r_co2_v3.R`：實證分析 R 腳本
 
 ---
 
